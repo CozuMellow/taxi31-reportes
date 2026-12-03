@@ -1,0 +1,46 @@
+rules_version = '2';
+// Reglas de seguridad de Taxi 31 Reportes.
+// Reemplaza OWNER_UID por el ID del dueño antes de publicarlas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'OWNER_UID';
+    }
+    function claveMarco() {
+      return get(/databases/$(database)/documents/privado/choferes).data.marco;
+    }
+    function isMarco() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/accesos/$(request.auth.uid))
+        && get(/databases/$(database)/documents/accesos/$(request.auth.uid)).data.clave == claveMarco();
+    }
+
+    // La clave secreta de la liga de Marco: solo el dueño.
+    match /privado/{d} {
+      allow read, write: if isOwner();
+    }
+
+    // Cada celular que abre la liga de Marco registra aquí la clave que usó.
+    match /accesos/{uid} {
+      allow read: if isOwner() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.clave is string
+        && request.resource.data.clave == claveMarco();
+      allow delete: if isOwner();
+    }
+
+    // Datos de pago: Marco los lee, solo el dueño los cambia.
+    match /ajustes/{d} {
+      allow read: if isOwner() || isMarco();
+      allow write: if isOwner();
+    }
+
+    // Reportes, avisos y fotos: el dueño ve todo; Marco solo lo suyo.
+    match /reportes/{chofer} {
+      allow read, write: if isOwner() || (chofer == 'marco' && isMarco());
+      match /{sub}/{id} {
+        allow read, write: if isOwner() || (chofer == 'marco' && isMarco());
+      }
+    }
+  }
+}

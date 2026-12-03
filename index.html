@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taxi 31 Reportes</title>
+<script>window.__t31=new Promise(r=>window.__t31r=r);window.claude={use:n=>window.__t31.then(x=>x?.[n]??null)};</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: práctico y directo, como la libreta del dueño del taxi.
+   IDEA: la puerta de un taxi de Cozumel: carrocería blanca, franja roja lateral, número 31 en la puerta, taxímetro de LED rojo.
+   PICTURE: chofer = el taxímetro donde teclea el monto; dueño = la gráfica de entradas diarias.
+   COLOUR and TYPE: blanco dominante, rojo Cozumel de franja, negro de apoyo, ámbar solo para alertas; Barlow Condensed + Barlow.
+   LAYOUT: puerta blanca con franja roja arriba, una columna tranquila para el chofer, panel en rejilla para el dueño. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#101112);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62605a,#a6a39b);--line:light-dark(#e2e4e7,#2c2e31);--y:#d71920;--yd:light-dark(#d71920,#ff4a4f);--led:#ff3b30;--red:light-dark(#b86e00,#ffb238);--grn:light-dark(#1c7c45,#5fd391);--blk:#141414}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+h2{font-size:28px;font-weight:800;margin-bottom:12px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:light-dark(#fff,#1a1b1d);color:var(--ink);border-bottom:1px solid var(--line)}
+header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.who{font-weight:600;font-size:15px;background:var(--y);color:#fff;padding:6px 12px;border-radius:999px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;background:var(--bg);gap:3px}
+.seg button{border:0;min-height:40px;background:transparent;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--y);color:#fff}
+.preview{background:light-dark(#fff3f3,#2a1516);border:1.5px dashed var(--y);border-radius:12px;padding:12px 14px;font-size:15px}
+.preview label{margin:10px 0 4px}
+.due{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.due .cal{grid-row:span 3;background:var(--y);color:#fff;border-radius:12px;padding:8px 14px;text-align:center;font:800 15px/1.1 "Barlow Condensed",sans-serif;text-transform:none}
+.due .cal b{display:block;font-size:38px;line-height:1}
+.due .big{font:800 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pay{margin:0;display:grid;gap:2px}
+.pay div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pay dt{font-size:13px;color:var(--mute)}.pay dd{margin:0;font-weight:600;font-size:18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:light-dark(#e8f6ee,#13281c);color:var(--grn);white-space:nowrap}
+.pill.no{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.fotobtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1.5px dashed var(--line);border-radius:10px;font-weight:600;cursor:pointer;margin:0;background:var(--bg)}
+.fotobtn svg{width:22px;height:22px}
+input:focus-visible+.fotobtn{outline:3px solid var(--yd);outline-offset:2px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs:empty{display:none}
+.th{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:block}
+.thw{position:relative}.thw button{position:absolute;top:-8px;right:-8px;min-height:28px;width:28px;padding:0;border-radius:50%;background:var(--blk);color:#fff;border:2px solid var(--card);font-size:15px;line-height:1}
+button.thb{padding:0;border:0;min-height:0;background:none;border-radius:10px}
+#ovFoto img{max-width:100%;max-height:80vh;border-radius:12px;display:block;margin:0 auto}
+.door{font:800 clamp(56px,10vw,88px)/.9 "Barlow Condensed",sans-serif;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:4px 14px 2px;letter-spacing:-.02em}
+.hd{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.checker{height:26px;background:linear-gradient(var(--y) 0 0) 0 4px/100% 18px no-repeat,light-dark(#fff,#1a1b1d)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.note{color:var(--mute);font-size:14px}
+.hide{display:none!important}
+label{display:block;font-weight:600;margin:18px 0 6px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid var(--yd);outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+button.pri{background:var(--y);color:#fff;border-color:var(--y);font-size:18px;width:100%;margin-top:22px}
+button:disabled{opacity:.5;cursor:default}
+.meter{background:var(--blk);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:8px;box-shadow:inset 0 -4px 0 #000,0 6px 18px rgba(0,0,0,.18)}
+.meter span{font:800 clamp(44px,12vw,72px)/1 "Barlow Condensed",sans-serif;color:var(--led);text-shadow:0 0 12px rgba(255,59,48,.45)}
+.meter input{background:transparent;border:0;color:var(--led);text-shadow:0 0 12px rgba(255,59,48,.45);font:800 clamp(44px,12vw,72px)/1 "Barlow Condensed",sans-serif;padding:0;min-height:0;letter-spacing:.02em}
+.meter input{-moz-appearance:textfield;appearance:textfield}.meter input::-webkit-inner-spin-button,.meter input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.meter input::placeholder{color:#5c1c18;text-shadow:none}
+.meter small{color:#c9827d;font-size:13px;align-self:flex-end;white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chips button{flex:1 1 48px;padding:0 6px}
+.warn{color:var(--red);font-weight:600;margin-top:8px}
+.ok{background:light-dark(#e8f6ee,#13281c);color:var(--grn);border-radius:10px;padding:12px 14px;font-weight:600;margin-top:16px}
+.driver{max-width:560px;margin:0 auto;display:grid;gap:20px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi b{display:block;font:800 clamp(30px,4vw,40px)/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:14px;color:var(--mute);font-weight:600}
+.kpi .s{font-size:13px;color:var(--mute)}
+.kpi.main{background:var(--y);color:#fff;border-color:var(--y)}
+.kpi.main b{color:#fff}.kpi.main .l,.kpi.main .s{color:#ffe1e2}
+.grid2{align-items:start;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1.5px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+th.num,td.num{text-align:right}
+.low{color:var(--red);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:light-dark(#fff1dc,#3a2a10);color:var(--red)}
+.rowbtn{min-height:36px;padding:0 10px;font-size:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.toolbar>*{flex:0 1 auto}.toolbar label{margin:0 0 4px;font-size:14px}
+.cm{border-bottom:1px solid var(--line);padding:12px 0}
+.cm p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm.new{border-left:4px solid var(--y);padding-left:12px}
+.stackv{display:grid;gap:16px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov .card{width:min(460px,100%)}
+.row{display:flex;gap:10px;margin-top:18px}.row button{flex:1}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.ok,.kpi b{animation:in .4s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="band wrap">
+    <div class="hd"><span class="door" aria-hidden="true">31</span><div><h1>Taxi 31 · Reportes</h1><div id="sub" style="font-weight:600;color:var(--mute)">Reporte diario del chofer · Cozumel</div></div></div>
+    <div class="hd"><div class="seg hide" id="views" role="group" aria-label="Cambiar vista"><button type="button" data-view="dueno" aria-pressed="true">Vista dueño</button><button type="button" data-view="chofer" aria-pressed="false">Vista de Marco</button></div><span class="who" id="who">Cargando…</span></div>
+  </div>
+  <div class="checker"></div>
+</header>
+
+<main class="band wrap">
+  <div id="status" class="card note">Conectando con los datos…</div>
+
+  <!-- VISTA CHOFER -->
+  <section id="vDriver" class="driver hide">
+    <div class="preview hide" id="dPrev"><strong>Así ve la app Marco.</strong> Lo que envíes aquí se guarda como un reporte real.
+      <label for="dFor">Registrar a nombre de</label><select id="dFor"></select></div>
+    <div class="card due" id="dDue"></div>
+    <form class="card" id="fDriver" novalidate>
+      <h2>Reporte del día</h2>
+      <label for="dAmt" style="margin-top:0">¿Cuánto entregas hoy?</label>
+      <div class="meter"><span>$</span><input id="dAmt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="35.00" aria-label="Cantidad en pesos"><small>mínimo $35</small></div>
+      <div class="chips" id="chips"></div>
+      <div id="dWarn" class="warn hide">El mínimo diario es $35. Escribe abajo el motivo.</div>
+      <label for="dDate">Fecha</label>
+      <input id="dDate" type="date">
+      <label for="dCom">Comentario o sugerencia <span class="note">(opcional)</span></label>
+      <textarea id="dCom" maxlength="1000" placeholder="Ej.: la llanta trasera está baja, el aire no enfría, servicio de aceite pronto…"></textarea>
+      <label for="dFoto">Fotos <span class="note">(opcional, hasta 4)</span></label>
+      <input id="dFoto" class="vh" type="file" accept="image/*" multiple>
+      <label for="dFoto" class="fotobtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Tomar o elegir fotos</label>
+      <p class="note" style="margin:6px 0 0">Para enseñar un rayón, un golpe o cualquier cosa del coche.</p>
+      <div class="thumbs" id="dThumbs"></div>
+      <button class="pri" id="dSend" type="submit">Enviar reporte</button>
+      <div id="dMsg"></div>
+    </form>
+    <div class="card" id="dPay">
+      <h2>Datos para transferencia</h2>
+      <p class="note" style="margin-top:-6px">Si no puedes entregar en efectivo, deposita o transfiere a esta cuenta y avísale al dueño.</p>
+      <dl class="pay" id="payList"></dl>
+      <button type="button" class="pri" id="dAviso">Ya te transferí · avisar al dueño</button>
+      <form id="fAviso" class="hide" novalidate>
+        <label for="aMonto">¿Cuánto transferiste?</label><input id="aMonto" type="number" inputmode="decimal" min="0" step="0.5">
+        <label for="aMet">¿Cómo?</label><select id="aMet"><option>Transferencia</option><option>Depósito</option></select>
+        <label for="aRef">Referencia o nota <span class="note">(opcional)</span></label><input id="aRef" maxlength="200" placeholder="Ej.: folio 12345, desde BBVA">
+        <div class="row"><button type="button" id="aCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="aOk">Enviar aviso</button></div>
+      </form>
+      <div id="payMsg" style="margin-top:6px"></div>
+      <ul class="list" id="dAvisos"></ul>
+    </div>
+    <div class="card">
+      <h2>Mis últimos reportes</h2>
+      <ul class="list" id="dList"></ul>
+    </div>
+  </section>
+
+  <!-- VISTA DUEÑO -->
+  <section id="vOwner" class="stackv hide">
+    <div class="toolbar" id="drvBar">
+      <div><label for="oDrv">Chofer</label><select id="oDrv"></select></div>
+      <button id="oAdd" type="button">+ Registrar un reporte</button>
+      <button id="oPaid" type="button">✓ Registrar entrega recibida</button>
+      <button id="oCsv" type="button">Copiar datos (CSV)</button>
+      <span id="oCsvMsg" class="note"></span>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Entradas diarias, últimos 30 días</h2>
+        <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
+        <div class="legend"><span><i style="background:var(--y)"></i>Reporte del día</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="background:var(--ink);height:3px"></i>Promedio de 7 días</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span></div>
+      </div>
+      <div class="card">
+        <h2>Comentarios de Marco</h2>
+        <div id="cms" style="max-height:420px;overflow:auto"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Total por semana</h2>
+        <div class="fig" style="min-height:240px"><svg id="cWeek" role="img" aria-label="Gráfica de totales por semana"></svg></div>
+        <p class="note">Semanas de lunes a domingo, últimas 12.</p>
+      </div>
+      <div class="card">
+        <h2>Resumen por mes</h2>
+        <div class="scroll"><table id="tMonth"></table></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Entregas · lunes y jueves</h2>
+        <div id="oDue"></div>
+      </div>
+      <div class="card">
+        <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Datos de pago</h2><button id="oBank" type="button" class="rowbtn">Editar</button></div>
+        <p class="note" style="margin-top:4px">Marco los ve en su vista para depositarte o transferirte.</p>
+        <dl class="pay" id="oPayList"></dl>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0" id="yTitle">Resumen anual</h2>
+        <div><label for="oYear">Año</label><select id="oYear"></select></div></div>
+      <div class="kpis" id="yKpis" style="margin-bottom:18px"></div>
+      <div class="grid2">
+        <div><div class="fig" style="min-height:260px"><svg id="cYear" role="img" aria-label="Gráfica de totales por mes del año"></svg></div>
+          <div class="legend"><span><i style="background:var(--y)"></i>Total del mes</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo del mes (días × $35)</span></div></div>
+        <div><h3 style="font-size:20px;margin-bottom:8px">Todos los años</h3><div class="scroll"><table id="tYear"></table></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Récord de reportes</h2>
+        <div><label for="oMonth">Mes</label><select id="oMonth"></select></div></div>
+      <table class="stack" id="tAll"></table>
+    </div>
+  </section>
+</main>
+
+<div class="ov hide" id="ov">
+  <form class="card" id="fEdit" novalidate>
+    <h2 id="eTitle">Editar reporte</h2>
+    <label for="eDrv" id="eDrvL">Chofer</label><select id="eDrv"></select>
+    <label for="eDate">Fecha</label><input id="eDate" type="date">
+    <label for="eAmt">Cantidad ($)</label><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.5">
+    <label for="eCom">Comentario</label><textarea id="eCom" maxlength="1000"></textarea>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="ePaid" style="width:22px;min-height:22px;height:22px"> Ya me lo entregó</label>
+    <div id="eMsg" class="warn"></div>
+    <div class="row"><button type="button" id="eDel" style="color:var(--red)">Borrar</button><button type="button" id="eCancel">Cancelar</button><button type="submit" class="pri" style="margin:0">Guardar</button></div>
+  </form>
+</div>
+
+<div class="ov hide" id="ovFoto" role="dialog" aria-label="Foto">
+  <div class="card" style="width:min(900px,100%)"><img id="fotoBig" alt="Foto enviada por el chofer"><div class="row"><button type="button" id="fotoClose">Cerrar</button></div></div>
+</div>
+<div class="ov hide" id="ovPay">
+  <form class="card" id="fPay" novalidate>
+    <h2>Registrar entrega recibida</h2>
+    <label for="pDrv" id="pDrvL">Chofer</label><select id="pDrv"></select>
+    <div id="pSum" style="margin-top:14px"></div>
+    <label for="pMet">¿Cómo te pagó?</label>
+    <select id="pMet"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option></select>
+    <label for="pDate">Fecha de la entrega</label><input id="pDate" type="date">
+    <div id="pMsg" class="warn"></div>
+    <div class="row"><button type="button" id="pCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="pOk">Marcar como entregado</button></div>
+  </form>
+</div>
+<div class="ov hide" id="ovBank">
+  <form class="card" id="fBank" novalidate>
+    <h2>Datos de pago</h2>
+    <label for="bBen">Beneficiario</label><input id="bBen" maxlength="120">
+    <label for="bClabe">CLABE</label><input id="bClabe" inputmode="numeric" maxlength="22">
+    <label for="bInst">Banco o institución</label><input id="bInst" maxlength="80">
+    <label for="bCel">Celular para transferir (Dimo)</label><input id="bCel" inputmode="tel" maxlength="20">
+    <label for="bNota">Nota para el chofer <span class="note">(opcional)</span></label><input id="bNota" maxlength="200" placeholder="Ej.: manda captura del comprobante por WhatsApp">
+    <div id="bMsg" class="warn"></div>
+    <div class="row"><button type="button" id="bCancel">Cancelar</button><button type="submit" class="pri" style="margin:0">Guardar</button></div>
+  </form>
+</div>
+
+<script>
+{
+const MIN = 35;
+const ENTREGA = [1, 4]; // lunes y jueves
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + (Math.round(n * 100) / 100).toLocaleString('es-MX', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const monday = s => { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
+const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIA = ['dom','lun','mar','mié','jue','vie','sáb'];
+const nice = s => { const d = parse(s); return DIA[d.getDay()] + ' ' + d.getDate() + ' ' + MES[d.getMonth()].slice(0, 3); };
+const monthName = k => { const [y, m] = k.split('-'); return MES[m - 1][0].toUpperCase() + MES[m - 1].slice(1) + ' ' + y; };
+const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+
+let db = null, user = null, me = null;
+let drivers = {};      // uid -> {name, days: {fecha: data}}
+let unsubs = {};
+let sel = 'all';
+let names = {};
+
+const status = (t) => { const s = $('status'); s.textContent = t; s.classList.toggle('hide', !t); };
+
+/* ---------- arranque ---------- */
+(async () => {
+  let timer;
+  try {
+    [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+  } catch (e) { db = null; }
+  timer = setTimeout(() => status('Los datos tardan en llegar. Revisa tu conexión; la página seguirá intentando.'), 10000);
+  if (!db || !user) { clearTimeout(timer); status('No se pudo conectar. Vuelve a abrir la liga que te mandó el dueño.'); $('who').textContent = 'Sin sesión'; return; }
+  me = await user.id();
+  const owner = (await user.isOwner()) ?? false;
+  if (owner) { initDriverUI(); startOwner(timer); setupViews(); setupOwnerPay(); } else startDriver(timer);
+  watchPay();
+})();
+
+/* ---------- CHOFER ---------- */
+let dUid = null, isOwnerView = false;
+function initDriverUI() {
+  $('dDate').value = today();
+  $('dDate').max = today();
+  $('chips').innerHTML = [35, 40, 50, 60, 80].map(v => `<button type="button" data-v="${v}">$${v}</button>`).join('');
+  $('chips').onclick = e => { const v = e.target.dataset.v; if (v) { $('dAmt').value = v; checkMin(); } };
+  $('dAmt').oninput = checkMin;
+  $('dDate').onchange = fillExisting;
+  $('fDriver').onsubmit = sendDriver;
+  $('dFoto').onchange = addFotos;
+  $('dThumbs').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { pendFotos.splice(+b.dataset.rm, 1); renderPend(); } };
+  $('fotoClose').onclick = () => $('ovFoto').classList.add('hide');
+  $('ovFoto').onclick = e => { if (e.target.id === 'ovFoto') $('ovFoto').classList.add('hide'); };
+  $('dAviso').onclick = () => {
+    const tot = Object.values(drivers[dUid]?.days || {}).filter(r => !r.pagado).reduce((s, r) => s + (+r.monto || 0), 0);
+    $('aMonto').value = tot || ''; $('aRef').value = ''; $('payMsg').innerHTML = '';
+    $('fAviso').classList.remove('hide'); $('dAviso').classList.add('hide'); $('aMonto').focus(); };
+  $('aCancel').onclick = () => { $('fAviso').classList.add('hide'); $('dAviso').classList.remove('hide'); };
+  $('fAviso').onsubmit = async e => {
+    e.preventDefault();
+    const monto = parseFloat($('aMonto').value);
+    if (!(monto > 0)) { $('payMsg').innerHTML = '<div class="warn">Escribe cuánto transferiste.</div>'; return; }
+    $('aOk').disabled = true;
+    try {
+      await db.doc('reportes/' + (dUid || me)).collection('avisos').add({monto, metodo: $('aMet').value, ref: $('aRef').value.trim(), fecha: today(), creado: new Date().toISOString(), por: me, estado: null});
+      $('fAviso').classList.add('hide'); $('dAviso').classList.remove('hide');
+      $('payMsg').innerHTML = `<div class="ok">Aviso enviado: ${esc(money(monto))}. El dueño lo confirmará cuando le llegue.</div>`;
+    } catch { $('payMsg').innerHTML = '<div class="warn">No se pudo enviar el aviso. Intenta otra vez.</div>'; }
+    $('aOk').disabled = false;
+  };
+}
+function startDriver(timer) {
+  $('who').textContent = 'Chofer';
+  $('sub').textContent = 'Hola, Marco. Envía tu reporte de hoy';
+  initDriverUI();
+  dUid = me;
+  if (me) watchAvisos(me, renderDriverList);
+  if (!me) { clearTimeout(timer); status('No se pudo identificar tu cuenta. Vuelve a abrir la página.'); return; }
+  const col = db.doc('reportes/' + me).collection('dias');
+  col.onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    status('');
+    $('vDriver').classList.remove('hide');
+    const days = {};
+    snap.docs.forEach(d => { if (d.exists && validDate(d.id)) days[d.id] = d.data(); });
+    drivers[me] = {...drivers[me], days};
+    renderDriverList();
+    fillExisting();
+  }, err => { clearTimeout(timer); status('No se pudieron cargar tus reportes (' + err.code + '). Pide al dueño una liga nueva.'); $('vDriver').classList.remove('hide'); });
+}
+function watchAvisos(uid, after) {
+  return db.doc('reportes/' + uid).collection('avisos').onSnapshot(snap => {
+    const av = {};
+    snap.docs.forEach(d => { if (d.exists) av[d.id] = d.data(); });
+    drivers[uid] = {...(drivers[uid] || {days: {}}), avisos: av};
+    after();
+  }, () => {});
+}
+function checkMin() {
+  const v = parseFloat($('dAmt').value);
+  $('dWarn').classList.toggle('hide', !(v >= 0 && v < MIN));
+}
+let lastFilled = '';
+function fillExisting() {
+  const f = $('dDate').value, ex = drivers[dUid]?.days?.[f];
+  const key = dUid + '|' + f + '|' + (ex ? ex.monto + ex.comentario : '');
+  if (key === lastFilled) return;
+  lastFilled = key;
+  $('dSend').textContent = ex ? 'Actualizar reporte de ese día' : 'Enviar reporte';
+  if (ex) { $('dAmt').value = ex.monto; $('dCom').value = ex.comentario || ''; $('dMsg').innerHTML = `<div class="ok">Ya enviaste el reporte del ${esc(nice(f))}: ${esc(money(ex.monto))}. Puedes corregirlo si te equivocaste.</div>`; }
+  else { $('dMsg').innerHTML = ''; }
+  checkMin();
+}
+async function sendDriver(e) {
+  e.preventDefault();
+  const monto = parseFloat($('dAmt').value), fecha = $('dDate').value, comentario = $('dCom').value.trim();
+  const msg = $('dMsg');
+  if (!(monto >= 0)) { msg.innerHTML = '<div class="warn">Escribe la cantidad que entregas.</div>'; $('dAmt').focus(); return; }
+  if (!validDate(fecha) || fecha > today()) { msg.innerHTML = '<div class="warn">Elige una fecha válida (hoy o antes).</div>'; return; }
+  if (pendBusy) { msg.innerHTML = '<div class="note">Espera, se están preparando las fotos…</div>'; return; }
+  if (monto < MIN && !comentario) { msg.innerHTML = '<div class="warn">Como es menos de $35, escribe el motivo en el comentario.</div>'; $('dCom').focus(); return; }
+  $('dSend').disabled = true;
+  try {
+    const uid = dUid || me, prev = drivers[uid]?.days?.[fecha];
+    const now = new Date().toISOString();
+    const nuevas = [];
+    for (const img of pendFotos) { const id = fecha + '_' + Math.random().toString(36).slice(2, 9); msg.innerHTML = `<div class="note">Subiendo foto ${nuevas.length + 1} de ${pendFotos.length}…</div>`; await db.doc('reportes/' + uid + '/fotos/' + id).set({img, fecha, creado: now}); nuevas.push(id); }
+    const fotos = (Array.isArray(prev?.fotos) ? prev.fotos : []).concat(nuevas);
+    await db.doc('reportes/' + uid + '/dias/' + fecha).set({fotos, monto, comentario, fecha, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (prev && prev.comentario === comentario ? !!prev.leido : false), pagado: !!prev?.pagado, pagadoEl: prev?.pagadoEl || null, metodo: prev?.metodo || null});
+    await db.doc('reportes/' + uid).set({ultimo: fecha, actualizado: now});
+    lastFilled = '';
+    pendFotos = []; renderPend();
+    msg.innerHTML = `<div class="ok">¡Listo! Reporte del ${esc(nice(fecha))} enviado: ${esc(money(monto))}${nuevas.length ? ' con ' + nuevas.length + (nuevas.length === 1 ? ' foto' : ' fotos') : ''}.</div>`;
+  } catch (err) {
+    msg.innerHTML = `<div class="warn">${err.code === 'invalid_argument' ? 'No tienes permiso para enviar. Pide al dueño una liga nueva.' : 'No se pudo enviar. Intenta otra vez.'}</div>`;
+  }
+  $('dSend').disabled = false;
+}
+function renderDriverList() {
+  renderDueDriver();
+  const av = Object.entries(drivers[dUid]?.avisos || {}).sort((a, b) => String(b[1].creado).localeCompare(String(a[1].creado))).slice(0, 3);
+  $('dAvisos').innerHTML = av.map(([, a]) => `<li><span>${esc(a.metodo || 'Transferencia')} · ${validDate(a.fecha) ? esc(nice(a.fecha)) : ''} <span class="note">${a.estado === 'confirmado' ? '' : a.estado === 'descartado' ? '· no confirmado' : '· esperando confirmación'}</span></span><span class="num">${esc(money(+a.monto || 0))} ${a.estado === 'confirmado' ? '<span class="pill">Recibido ✓</span>' : ''}</span></li>`).join('');
+  const days = Object.entries(drivers[dUid]?.days || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
+  $('dList').innerHTML = days.length ? days.map(([f, d]) => `<li><span>${esc(nice(f))}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${d.monto < MIN ? 'low' : ''}">${esc(money(+d.monto || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
+}
+
+/* ---------- DUEÑO ---------- */
+function setupViews() {
+  $('views').classList.remove('hide');
+  $('views').onclick = e => { const v = e.target.closest('[data-view]')?.dataset.view; if (v) { location.hash = v === 'chofer' ? 'chofer' : ''; setView(v); } };
+  window.addEventListener('hashchange', () => setView(location.hash === '#chofer' ? 'chofer' : 'dueno'));
+  $('dFor').onchange = () => { dUid = $('dFor').value; dChosen = true; renderDriverPreview(); };
+  setView(location.hash === '#chofer' ? 'chofer' : 'dueno');
+}
+function setView(v) {
+  isOwnerView = v === 'chofer';
+  for (const b of $('views').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === v));
+  $('vOwner').classList.toggle('hide', isOwnerView || !ownerReady);
+  $('vDriver').classList.toggle('hide', !isOwnerView || !ownerReady);
+  $('dPrev').classList.toggle('hide', !isOwnerView);
+  $('sub').textContent = isOwnerView ? 'Vista de Marco (chofer)' : 'Panel de control de los reportes';
+  if (isOwnerView) renderDriverPreview(); else { drawDaily(); drawWeek(); drawYear(); }
+}
+function renderDriverPreview() {
+  const ids = Object.keys(drivers).filter(id => id !== me).concat(me);
+  if (!dChosen || !ids.includes(dUid)) dUid = ids[0];
+  $('dFor').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
+  $('dFor').value = dUid;
+  renderDriverList(); fillExisting();
+}
+let ownerReady = false, dChosen = false;
+function startOwner(timer) {
+  $('who').textContent = 'Dueño';
+  $('sub').textContent = 'Panel de control de los reportes';
+  db.collection('reportes').onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    const ids = snap.docs.filter(d => d.exists).map(d => d.id);
+    ids.forEach(watchDriver);
+    Object.keys(unsubs).forEach(id => { if (!ids.includes(id)) { unsubs[id](); delete unsubs[id]; delete drivers[id]; } });
+    status('');
+    ownerReady = true;
+    setView(isOwnerView ? 'chofer' : 'dueno');
+    resolveNames().then(renderOwner);
+  }, err => { clearTimeout(timer); status('No se pudieron cargar los reportes (' + err.code + ').'); });
+  $('oDrv').onchange = () => { sel = $('oDrv').value; renderOwner(); };
+  $('oMonth').onchange = renderTable;
+  $('oYear').onchange = renderYear;
+  $('oAdd').onclick = () => openEdit(null);
+  $('oCsv').onclick = copyCsv;
+  $('eCancel').onclick = closeEdit;
+  $('ov').onclick = e => { if (e.target.id === 'ov') closeEdit(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeEdit(); $('ovFoto').classList.add('hide'); } });
+  $('fEdit').onsubmit = saveEdit;
+  $('eDel').onclick = delEdit;
+  $('cms').onclick = async e => {
+    const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
+    const b = e.target.closest('[data-read]'); if (!b) return;
+    const [uid, f] = b.dataset.read.split('|');
+    b.disabled = true;
+    try { await db.doc('reportes/' + uid + '/dias/' + f).update({leido: true}); } catch { b.disabled = false; }
+  };
+  $('tAll').onclick = e => { const b = e.target.closest('[data-edit]'); if (b) { const [uid, f] = b.dataset.edit.split('|'); openEdit({uid, f}); } };
+}
+function watchDriver(id) {
+  if (unsubs[id]) return;
+  drivers[id] = drivers[id] || {days: {}};
+  unsubs[id] = db.doc('reportes/' + id).collection('dias').onSnapshot(snap => {
+    const days = {};
+    snap.docs.forEach(d => { if (d.exists && validDate(d.id)) days[d.id] = d.data(); });
+    drivers[id].days = days;
+    renderOwner();
+  }, () => {});
+  watchAvisos(id, renderOwner);
+}
+async function resolveNames() {
+  const ids = Object.keys(drivers);
+  if (!ids.length) return;
+  try { const ps = await user.profiles(ids); ids.forEach(id => names[id] = id === me ? 'Tú (dueño)' : (ps[id]?.name || 'Marco')); } catch { ids.forEach(id => names[id] = names[id] || 'Marco'); }
+}
+const nm = id => names[id] || (id === me ? 'Tú (dueño)' : 'Marco');
+
+function rows() {
+  const out = [];
+  for (const [uid, d] of Object.entries(drivers)) {
+    if (sel !== 'all' && sel !== uid) continue;
+    for (const [f, r] of Object.entries(d.days)) out.push({uid, f, monto: +r.monto || 0, comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || '')});
+  }
+  return out.sort((a, b) => b.f.localeCompare(a.f));
+}
+const sumBy = (rs, keyFn) => rs.reduce((m, r) => { const k = keyFn(r); m[k] = (m[k] || 0) + r.monto; return m; }, {});
+
+function renderOwner() {
+  if (isOwnerView) renderDriverPreview();
+  const ids = Object.keys(drivers);
+  const opts = ['<option value="all">Todos</option>'].concat(ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`));
+  $('oDrv').innerHTML = opts.join('');
+  if (sel !== 'all' && !ids.includes(sel)) sel = 'all';
+  $('oDrv').value = sel;
+  $('drvBar').firstElementChild.classList.toggle('hide', ids.length < 2);
+
+  const rs = rows();
+  const t = today(), wk = monday(t), mo = t.slice(0, 7);
+  const byDay = sumBy(rs, r => r.f);
+  const wkRows = rs.filter(r => r.f >= wk && r.f <= t), moRows = rs.filter(r => r.f.startsWith(mo));
+  const wkTot = wkRows.reduce((s, r) => s + r.monto, 0), moTot = moRows.reduce((s, r) => s + r.monto, 0);
+  const prevWk = addDays(wk, -7), prevWkSame = addDays(t, -7);
+  const prevTot = rs.filter(r => r.f >= prevWk && r.f <= prevWkSame).reduce((s, r) => s + r.monto, 0);
+  const moDays = Object.keys(byDay).filter(f => f.startsWith(mo));
+  const avg = moDays.length ? moTot / moDays.length : 0;
+  const low = moDays.filter(f => byDay[f] < MIN).length;
+  const first = rs.length ? rs[rs.length - 1].f : t;
+  let start = mo + '-01'; if (first > start) start = first;
+  let missing = 0, elapsed = 0;
+  for (let f = start; f <= t; f = addDays(f, 1)) { elapsed++; if (!byDay[f]) missing++; }
+  const expected = elapsed * MIN;
+  const todayAmt = byDay[t];
+  const delta = wkTot - prevTot;
+  const pend = rs.filter(r => !r.pagado), pendTot = pend.reduce((s, r) => s + r.monto, 0), pendN = pend.length;
+  renderDueOwner(rs, pend, pendTot);
+
+  if (!rs.length) {
+    $('kpis').innerHTML = `<div class="kpi main" style="grid-column:1/-1"><span class="l">Todavía no hay reportes</span><b>$0</b><span class="s">Mándale a Marco su liga (abajo, en “Liga de Marco”). Cuando envíe su primer reporte aparecerá aquí al instante. También puedes registrar uno tú con “+ Registrar un reporte”.</span></div>`;
+  } else {
+    $('kpis').innerHTML = [
+      ['main', 'Esta semana', money(wkTot), (delta >= 0 ? '▲ ' : '▼ ') + money(Math.abs(delta)) + ' vs. la semana pasada a esta altura'],
+      ['', 'Este mes · ' + MES[+mo.slice(5) - 1], money(moTot), 'Mínimo esperado: ' + money(expected) + (moTot >= expected ? ' ✓' : ' · faltan ' + money(expected - moTot))],
+      ['', 'Por cobrar', money(pendTot), pendN ? pendN + (pendN === 1 ? ' día' : ' días') + ' sin entregar · próxima entrega ' + nextDueText() : 'Todo entregado ✓'],
+      ['', 'Hoy', todayAmt != null ? money(todayAmt) : '—', todayAmt != null ? (todayAmt < MIN ? 'Abajo del mínimo' : 'Reporte recibido') : 'Aún no llega el reporte'],
+      ['', 'Promedio diario del mes', money(avg), moDays.length + ' días con reporte'],
+      ['', 'Días abajo de $35', String(low), 'en ' + MES[+mo.slice(5) - 1]],
+      ['', 'Días sin reporte', String(missing), 'en ' + MES[+mo.slice(5) - 1] + ', hasta hoy']
+    ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v)}</b><span class="s">${esc(s)}</span></div>`).join('');
+  }
+
+  daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); daily.push({f, v: byDay[f] ?? null}); }
+  weeks = []; for (let i = 11; i >= 0; i--) { const w = addDays(wk, -7 * i); weeks.push({f: w, v: rs.filter(r => r.f >= w && r.f <= addDays(w, 6)).reduce((s, r) => s + r.monto, 0)}); }
+  drawDaily(); drawWeek();
+  allByDay = byDay;
+  renderYear();
+
+  const months = {};
+  Object.entries(byDay).forEach(([f, v]) => { const k = f.slice(0, 7); (months[k] = months[k] || []).push(v); });
+  const mk = Object.keys(months).sort().reverse();
+  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Total</th><th class="num">Prom.</th></tr></thead><tbody>' +
+    (mk.length ? mk.map(k => { const a = months[k], s = a.reduce((x, y) => x + y, 0); return `<tr><td>${esc(monthName(k))}</td><td class="num">${a.length}</td><td class="num"><strong>${esc(money(s))}</strong></td><td class="num">${esc(money(s / a.length))}</td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+
+  const mSel = $('oMonth'), cur = mSel.value;
+  const mOpts = (mk.length ? mk : [mo]);
+  mSel.innerHTML = mOpts.map(k => `<option value="${k}">${esc(monthName(k))}</option>`).join('') + '<option value="all">Todo</option>';
+  mSel.value = cur && (mOpts.includes(cur) || cur === 'all') ? cur : mOpts[0];
+  renderTable();
+
+  const cms = rs.filter(r => r.comentario || r.fotos.length).slice(0, 60);
+  $('cms').innerHTML = cms.length ? cms.map(r => `<div class="cm ${r.leido ? '' : 'new'}"><div class="note">${esc(nice(r.f))}${ids.length > 1 ? ' · ' + esc(nm(r.uid)) : ''} · ${esc(money(r.monto))}</div>${r.comentario ? `<p>${esc(r.comentario)}</p>` : ''}${r.fotos.length ? `<div class="thumbs" style="margin:6px 0 8px">${r.fotos.map(id => `<button type="button" class="thb" data-foto="${esc(r.uid)}|${esc(id)}" aria-label="Ver foto"><img class="th" alt=""></button>`).join('')}</div>` : ''}${r.leido ? '<span class="note">Leído</span>' : `<button class="rowbtn" data-read="${esc(r.uid)}|${esc(r.f)}">Marcar como leído</button>`}</div>`).join('') : '<p class="note">Cuando Marco escriba algo o mande fotos del taxi, lo verás aquí.</p>';
+  loadThumbs($('cms'));
+}
+let daily = [], weeks = [], allByDay = {}, yearData = null;
+
+function renderTable() {
+  const m = $('oMonth').value, multi = Object.keys(drivers).length > 1;
+  const rs = rows().filter(r => m === 'all' || r.f.startsWith(m));
+  const tot = rs.reduce((s, r) => s + r.monto, 0);
+  $('tAll').innerHTML = `<thead><tr><th>Fecha</th>${multi ? '<th>Chofer</th>' : ''}<th class="num">Cantidad</th><th>Entregado</th><th>Comentario</th><th></th></tr></thead><tbody>` +
+    (rs.length ? rs.map(r => `<tr><td>${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num ${r.monto < MIN ? 'low' : ''}">${esc(money(r.monto))}${r.monto < MIN ? ' <span class="tag">bajo</span>' : ''}</td><td>${r.pagado ? `<span class="pill">${esc(r.metodo || 'Sí')}${r.pagadoEl ? ' · ' + esc(nice(r.pagadoEl)) : ''}</span>` : '<span class="pill no">Pendiente</span>'}</td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>`).join('') +
+      `<tr><td><strong>Total</strong></td>${multi ? '<td></td>' : ''}<td class="num"><strong>${esc(money(tot))}</strong></td><td></td><td class="note">${rs.length} reportes</td><td></td></tr>` : '<tr><td colspan="6" class="note">No hay reportes en este periodo.</td></tr>') + '</tbody>';
+}
+
+
+
+
+/* ---------- fotos ---------- */
+let pendFotos = [], pendBusy = false;
+const okImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    let max = 1280, q = 0.72, out = '';
+    for (let k = 0; k < 6; k++) {
+      const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      out = c.toDataURL('image/jpeg', q);
+      if (out.length < 230000) return out;
+      max = Math.round(max * 0.8); q = Math.max(0.5, q - 0.06);
+    }
+    return out.length < 250000 ? out : null;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addFotos() {
+  const files = [...$('dFoto').files]; $('dFoto').value = '';
+  const msg = $('dMsg'), room = 4 - pendFotos.length;
+  if (room <= 0) { msg.innerHTML = '<div class="warn">Máximo 4 fotos por reporte.</div>'; return; }
+  pendBusy = true; msg.innerHTML = '<div class="note">Preparando fotos…</div>';
+  let bad = 0;
+  for (const f of files.slice(0, room)) { try { const d = await shrink(f); if (d) pendFotos.push(d); else bad++; } catch { bad++; } }
+  pendBusy = false;
+  msg.innerHTML = bad ? '<div class="warn">' + bad + (bad === 1 ? ' foto no se pudo abrir' : ' fotos no se pudieron abrir') + '. Prueba con otra o toma una captura.</div>' : (files.length > room ? '<div class="warn">Solo se agregaron ' + room + '; el máximo es 4.</div>' : '');
+  renderPend();
+}
+function renderPend() {
+  $('dThumbs').innerHTML = pendFotos.map((d, i) => `<div class="thw"><img class="th" alt="Foto ${i + 1}" src="${okImg(d) ? d : ''}"><button type="button" data-rm="${i}" aria-label="Quitar foto ${i + 1}">×</button></div>`).join('');
+}
+const fotoCache = {};
+function loadThumbs(root) {
+  for (const b of root.querySelectorAll('[data-foto]')) {
+    const [uid, id] = b.dataset.foto.split('|'), img = b.querySelector('img'), key = uid + '/' + id;
+    const put = s => { if (okImg(s)) img.src = s; else img.alt = 'Foto no disponible'; };
+    if (key in fotoCache) { fotoCache[key].then(put); continue; }
+    fotoCache[key] = db.doc('reportes/' + uid + '/fotos/' + id).get().then(s => s.exists ? s.data().img : null).catch(() => { delete fotoCache[key]; return null; });
+    fotoCache[key].then(put);
+  }
+}
+
+/* ---------- entregas y datos de pago ---------- */
+function nextDue(from) { let f = from || today(); for (let i = 0; i < 7; i++) { if (ENTREGA.includes(parse(f).getDay())) return f; f = addDays(f, 1); } return f; }
+function nextDueText() { const n = nextDue(); return n === today() ? 'hoy' : nice(n); }
+function renderDueDriver() {
+  const days = drivers[dUid]?.days || {};
+  const pend = Object.entries(days).filter(([, r]) => !r.pagado);
+  const tot = pend.reduce((s, [, r]) => s + (+r.monto || 0), 0);
+  const n = nextDue(), isToday = n === today(), d = parse(n);
+  $('dDue').innerHTML = `<div class="cal">${isToday ? 'HOY' : esc(DIA[d.getDay()])}<b>${d.getDate()}</b>${esc(MES[d.getMonth()].slice(0, 3))}</div>
+    <div><strong>${isToday ? 'Hoy es día de entrega' : 'Próxima entrega: ' + esc(nice(n))}</strong></div>
+    <div class="big">${esc(money(tot))} <span class="note" style="font:500 15px Barlow,sans-serif">por entregar${pend.length ? ' · ' + pend.length + (pend.length === 1 ? ' día' : ' días') : ''}</span></div>
+    <div class="note">Las entregas son los <strong>lunes y jueves</strong>, en efectivo o por transferencia.</div>`;
+}
+function renderDueOwner(rs, pend, pendTot) {
+  const groups = {};
+  rs.filter(r => r.pagado).forEach(r => { const k = (r.pagadoEl || r.f) + '|' + r.metodo + '|' + r.uid; const g = groups[k] = groups[k] || {f: r.pagadoEl || r.f, m: r.metodo, uid: r.uid, s: 0, n: 0}; g.s += r.monto; g.n++; });
+  const hist = Object.values(groups).sort((a, b) => b.f.localeCompare(a.f)).slice(0, 8);
+  const multi = Object.keys(drivers).length > 1, n = nextDue();
+  const avs = [];
+  for (const [uid, d] of Object.entries(drivers)) if (sel === 'all' || sel === uid) for (const [id, a] of Object.entries(d.avisos || {})) if (!a.estado) avs.push({uid, id, ...a});
+  avs.sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
+  $('oDue').innerHTML = (avs.length ? avs.map(a => `<div class="cm new" style="margin-bottom:10px"><div><strong>${esc(nm(a.uid))} avisa que te hizo un${a.metodo === 'Depósito' ? ' depósito' : 'a transferencia'}</strong></div><div class="big" style="font:800 26px/1.1 'Barlow Condensed',sans-serif">${esc(money(+a.monto || 0))}</div><div class="note">${validDate(a.fecha) ? esc(nice(a.fecha)) : ''}${a.ref ? ' · ' + esc(a.ref) : ''}</div><div class="row" style="margin-top:8px"><button type="button" class="rowbtn" data-avdesc="${esc(a.uid)}|${esc(a.id)}">No me llegó</button><button type="button" class="rowbtn" style="background:var(--y);color:#fff;border-color:var(--y)" data-avok="${esc(a.uid)}|${esc(a.id)}">Ya me llegó · registrar</button></div></div>`).join('') : '') + `<div class="kpi" style="margin-bottom:12px"><span class="l">${n === today() ? 'Hoy es día de entrega' : 'Próxima entrega: ' + esc(nice(n))}</span><b>${esc(money(pendTot))}</b><span class="s">${pend.length ? 'pendiente de ' + pend.length + (pend.length === 1 ? ' día' : ' días') + ' (desde el ' + esc(nice(pend[pend.length - 1].f)) + ')' : 'No hay nada pendiente'}</span></div>` +
+    '<h3 style="font-size:18px;margin:6px 0 4px">Últimas entregas</h3><ul class="list">' +
+    (hist.length ? hist.map(g => `<li><span>${esc(nice(g.f))} · ${esc(g.m || 'Entregado')}${multi ? ' · ' + esc(nm(g.uid)) : ''} <span class="note">(${g.n} ${g.n === 1 ? 'día' : 'días'})</span></span><span class="num"><strong>${esc(money(g.s))}</strong></span></li>`).join('') : '<li class="note">Cuando registres una entrega aparecerá aquí.</li>') + '</ul>';
+}
+let pago = null;
+const PAYF = [['beneficiario', 'Beneficiario', false], ['clabe', 'CLABE', true], ['institucion', 'Institución', false], ['celular', 'Celular (Dimo)', true], ['nota', 'Nota', false]];
+function renderPay() {
+  const html = pago && PAYF.some(([k]) => pago[k]) ? PAYF.filter(([k]) => pago[k]).map(([k, l, c]) => `<div><span><dt>${esc(l)}</dt><dd>${esc(pago[k])}</dd></span>${c ? `<button type="button" class="rowbtn" data-copy="${esc(k)}">Copiar</button>` : ''}</div>`).join('') : '<div class="note">Todavía no hay datos de pago.</div>';
+  $('payList').innerHTML = html; $('oPayList').innerHTML = html;
+}
+function watchPay() {
+  db.doc('ajustes/pago').onSnapshot(s => { pago = s.exists ? s.data() : null; renderPay(); }, () => {});
+  const copy = async (e, out) => { const b = e.target.closest('[data-copy]'); if (!b || !pago) return; const v = String(pago[b.dataset.copy] || '').replace(/\s+/g, '');
+    try { await navigator.clipboard.writeText(v); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo'; } setTimeout(() => b.textContent = 'Copiar', 2000); };
+  $('payList').onclick = copy; $('oPayList').onclick = copy;
+}
+function setupOwnerPay() {
+  $('oBank').onclick = () => { PAYF.forEach(([k]) => { const el = $({beneficiario: 'bBen', clabe: 'bClabe', institucion: 'bInst', celular: 'bCel', nota: 'bNota'}[k]); el.value = pago?.[k] || ''; }); $('bMsg').textContent = ''; $('ovBank').classList.remove('hide'); $('bBen').focus(); };
+  $('bCancel').onclick = () => $('ovBank').classList.add('hide');
+  $('fBank').onsubmit = async e => { e.preventDefault();
+    const clabe = $('bClabe').value.replace(/\D/g, '');
+    if (clabe && clabe.length !== 18) { $('bMsg').textContent = 'La CLABE debe tener 18 dígitos.'; return; }
+    try { await db.doc('ajustes/pago').set({beneficiario: $('bBen').value.trim(), clabe, institucion: $('bInst').value.trim(), celular: $('bCel').value.trim(), nota: $('bNota').value.trim(), actualizado: new Date().toISOString()}); $('ovBank').classList.add('hide'); }
+    catch { $('bMsg').textContent = 'No se pudo guardar.'; } };
+  $('oPaid').onclick = openPaid;
+  $('pDrv').onchange = sumPaid;
+  $('pCancel').onclick = () => { $('ovPay').classList.add('hide'); avisoRef = null; };
+  $('oDue').onclick = async e => {
+    const ok = e.target.closest('[data-avok]'), no = e.target.closest('[data-avdesc]');
+    if (ok) { const [uid, id] = ok.dataset.avok.split('|'); const a = drivers[uid]?.avisos?.[id]; if (!a) return;
+      openPaid(); avisoRef = {uid, id}; $('pDrv').value = uid; $('pMet').value = a.metodo === 'Depósito' ? 'Depósito' : 'Transferencia'; if (validDate(a.fecha)) $('pDate').value = a.fecha; sumPaid();
+      if (!pendOf(uid).length) { $('pOk').disabled = false; $('pSum').innerHTML = '<p class="note">No hay días pendientes; solo se confirmará el aviso.</p>'; } }
+    if (no) { const [uid, id] = no.dataset.avdesc.split('|'); no.disabled = true; try { await db.doc('reportes/' + uid + '/avisos/' + id).update({estado: 'descartado'}); } catch { no.disabled = false; } }
+  };
+  $('fPay').onsubmit = savePaid;
+}
+let avisoRef = null;
+const pendOf = uid => Object.entries(drivers[uid]?.days || {}).filter(([, r]) => !r.pagado).sort((a, b) => a[0].localeCompare(b[0]));
+function openPaid() {
+  const ids = Object.keys(drivers);
+  $('pDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
+  $('pDrv').value = sel !== 'all' && ids.includes(sel) ? sel : (ids.find(id => id !== me && pendOf(id).length) || ids.find(id => pendOf(id).length) || ids[0] || '');
+  $('pDrv').classList.toggle('hide', ids.length < 2); $('pDrvL').classList.toggle('hide', ids.length < 2);
+  $('pDate').value = today(); $('pDate').max = today(); $('pMsg').textContent = '';
+  sumPaid(); $('ovPay').classList.remove('hide');
+}
+function sumPaid() {
+  const p = pendOf($('pDrv').value), tot = p.reduce((s, [, r]) => s + (+r.monto || 0), 0);
+  $('pSum').innerHTML = p.length ? `<div class="kpi"><span class="l">Se marcarán como entregados</span><b>${esc(money(tot))}</b><span class="s">${p.length} ${p.length === 1 ? 'día' : 'días'}: del ${esc(nice(p[0][0]))} al ${esc(nice(p[p.length - 1][0]))}</span></div>` : '<p class="note">No hay reportes pendientes de entregar.</p>';
+  $('pOk').disabled = !p.length;
+}
+async function savePaid(e) {
+  e.preventDefault();
+  const uid = $('pDrv').value, p = pendOf(uid), f = $('pDate').value, metodo = $('pMet').value;
+  if (!validDate(f)) { $('pMsg').textContent = 'Elige una fecha válida.'; return; }
+  $('pOk').disabled = true;
+  try { for (const [d] of p) await db.doc('reportes/' + uid + '/dias/' + d).update({pagado: true, pagadoEl: f, metodo});
+    if (avisoRef) { await db.doc('reportes/' + avisoRef.uid + '/avisos/' + avisoRef.id).update({estado: 'confirmado', confirmado: new Date().toISOString()}); avisoRef = null; }
+    $('ovPay').classList.add('hide'); }
+  catch { $('pMsg').textContent = 'No se pudieron marcar todos. Intenta otra vez.'; }
+  $('pOk').disabled = false;
+}
+
+/* ---------- resumen anual ---------- */
+function renderYear() {
+  const t = today(), cy = t.slice(0, 4);
+  const yrs = [...new Set(Object.keys(allByDay).map(f => f.slice(0, 4)).concat(cy))].sort().reverse();
+  const ys = $('oYear'), cur = ys.value;
+  ys.innerHTML = yrs.map(y => `<option value="${esc(y)}">${esc(y)}</option>`).join('');
+  ys.value = yrs.includes(cur) ? cur : cy;
+  const y = ys.value, py = String(+y - 1);
+  $('yTitle').textContent = 'Resumen anual ' + y;
+  const ent = Object.entries(allByDay);
+  const inY = ent.filter(([f]) => f.startsWith(y));
+  const tot = inY.reduce((s, [, v]) => s + v, 0);
+  const prevSame = ent.filter(([f]) => f.startsWith(py) && f.slice(5) <= (y === cy ? t.slice(5) : '12-31')).reduce((s, [, v]) => s + v, 0);
+  const months = Array.from({length: 12}, (_, i) => { const k = y + '-' + pad(i + 1), kp = py + '-' + pad(i + 1);
+    const v = inY.filter(([f]) => f.startsWith(k)).reduce((s, [, x]) => s + x, 0);
+    const pv = ent.filter(([f]) => f.startsWith(kp)).reduce((s, [, x]) => s + x, 0);
+    const dim = new Date(+y, i + 1, 0).getDate();
+    let days = dim; if (k === t.slice(0, 7)) days = +t.slice(8); else if (k > t.slice(0, 7)) days = 0;
+    return {i, v, pv, exp: days * MIN, n: inY.filter(([f]) => f.startsWith(k)).length}; });
+  const withData = months.filter(m => m.n);
+  const best = withData.slice().sort((a, b) => b.v - a.v)[0];
+  const low = inY.filter(([, v]) => v < MIN).length;
+  const firstF = ent.length ? ent.map(e => e[0]).sort()[0] : t;
+  let start = y + '-01-01'; if (firstF > start) start = firstF;
+  const end = y === cy ? t : y + '-12-31';
+  let elapsed = 0; if (start <= end) for (let f = start; f <= end; f = addDays(f, 1)) elapsed++;
+  const exp = elapsed * MIN;
+  $('yKpis').innerHTML = (inY.length ? [
+    ['main', 'Total ' + y, money(tot), prevSame ? (tot >= prevSame ? '▲ ' : '▼ ') + money(Math.abs(tot - prevSame)) + ' vs. ' + py + (y === cy ? ' a la misma fecha' : '') : 'Sin datos de ' + py + ' para comparar'],
+    ['', 'Mínimo esperado del año', money(exp), tot >= exp ? 'Cumplido ✓' : 'Faltan ' + money(exp - tot)],
+    ['', 'Promedio mensual', money(withData.length ? tot / withData.length : 0), withData.length + (withData.length === 1 ? ' mes' : ' meses') + ' con reportes'],
+    ['', 'Promedio diario', money(tot / inY.length), inY.length + ' días con reporte'],
+    ['', 'Mejor mes', best ? MES[best.i][0].toUpperCase() + MES[best.i].slice(1) : '—', best ? money(best.v) : ''],
+    ['', 'Días abajo de $35', String(low), 'en ' + y]
+  ] : [['main', 'Total ' + y, '$0', 'No hay reportes en ' + y]]).map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v)}</b><span class="s">${esc(s)}</span></div>`).join('');
+  yearData = months;
+  drawYear();
+  const byYear = {};
+  ent.forEach(([f, v]) => { const k = f.slice(0, 4); const o = byYear[k] = byYear[k] || {s: 0, n: 0, m: new Set()}; o.s += v; o.n++; o.m.add(f.slice(0, 7)); });
+  const yk = Object.keys(byYear).sort().reverse();
+  $('tYear').innerHTML = '<thead><tr><th>Año</th><th class="num">Días</th><th class="num">Total</th><th class="num">Prom. mes</th></tr></thead><tbody>' +
+    (yk.length ? yk.map(k => { const o = byYear[k]; return `<tr><td>${esc(k)}</td><td class="num">${o.n}</td><td class="num"><strong>${esc(money(o.s))}</strong></td><td class="num">${esc(money(o.s / o.m.size))}</td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+}
+function drawYear() {
+  const s = $('cYear'), W = s.clientWidth, H = s.clientHeight; if (!W || !yearData) return;
+  const L = 54, R = 8, T = 12, B = 26, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(MIN * 31, ...yearData.map(m => Math.max(m.v, m.pv)));
+  const {top, step} = axis(max);
+  const y = v => T + ih - v / top * ih, bw = iw / 12;
+  let g = '';
+  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">$${v >= 1000 ? (v / 1000) + 'k' : v}</text>`;
+  yearData.forEach(m => {
+    const x = L + m.i * bw;
+    if (m.pv) g += `<rect x="${x + bw * .1}" y="${y(m.pv)}" width="${bw * .8}" height="${y(0) - y(m.pv)}" rx="3" fill="var(--line)"><title>${esc(MES[m.i])} año anterior: ${esc(money(m.pv))}</title></rect>`;
+    if (m.v) g += `<rect x="${x + bw * .25}" y="${y(m.v)}" width="${bw * .5}" height="${y(0) - y(m.v)}" rx="2" fill="var(--y)"><title>${esc(MES[m.i])}: ${esc(money(m.v))} (${m.n} días)</title></rect>`;
+    if (m.exp) g += `<line x1="${x + bw * .08}" x2="${x + bw * .92}" y1="${y(m.exp)}" y2="${y(m.exp)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    const lab = W < 520 ? MES[m.i][0].toUpperCase() : MES[m.i].slice(0, 3);
+    g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${lab}</text>`;
+  });
+  s.innerHTML = g;
+}
+
+/* ---------- gráficas ---------- */
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function axis(max) { const step = max <= 100 ? 20 : max <= 300 ? 50 : max <= 1000 ? 200 : Math.ceil(max / 5 / 100) * 100; return {top: Math.ceil(max / step) * step || step, step}; }
+function drawDaily() {
+  const s = $('cDaily'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const L = 44, R = 8, T = 12, B = 26, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(MIN * 1.6, ...daily.map(d => d.v || 0));
+  const {top, step} = axis(max);
+  const y = v => T + ih - v / top * ih, bw = iw / daily.length;
+  let g = '';
+  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">$${v}</text>`;
+  daily.forEach((d, i) => {
+    const x = L + i * bw;
+    if (d.v != null) g += `<rect x="${x + bw * .15}" y="${y(d.v)}" width="${bw * .7}" height="${Math.max(1, y(0) - y(d.v))}" rx="2" fill="${d.v < MIN ? 'var(--red)' : 'var(--y)'}"><title>${esc(nice(d.f))}: ${esc(money(d.v))}</title></rect>`;
+    else g += `<circle cx="${x + bw / 2}" cy="${y(0) - 3}" r="2" fill="var(--mute)"><title>${esc(nice(d.f))}: sin reporte</title></circle>`;
+    const every = W < 520 ? 10 : 5;
+    if ((daily.length - 1 - i) % every === 0) { const dt = parse(d.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
+  });
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(MIN)}" y2="${y(MIN)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  const pts = [];
+  daily.forEach((d, i) => { const win = daily.slice(Math.max(0, i - 6), i + 1).filter(x => x.v != null); if (win.length) pts.push(`${L + i * bw + bw / 2},${y(win.reduce((s, x) => s + x.v, 0) / win.length)}`); });
+  if (pts.length > 1) g += `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  s.innerHTML = g;
+}
+function drawWeek() {
+  const s = $('cWeek'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const L = 50, R = 8, T = 18, B = 26, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(MIN * 7, ...weeks.map(w => w.v));
+  const {top, step} = axis(max);
+  const y = v => T + ih - v / top * ih, bw = iw / weeks.length;
+  let g = '';
+  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">$${v}</text>`;
+  weeks.forEach((w, i) => {
+    const x = L + i * bw, last = i === weeks.length - 1;
+    g += `<rect x="${x + bw * .18}" y="${y(w.v)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(w.v))}" rx="3" fill="${last ? 'var(--ink)' : 'var(--y)'}"><title>Semana del ${esc(nice(w.f))}: ${esc(money(w.v))}</title></rect>`;
+    if (W >= 520 || i % 2 === 1) { const dt = parse(w.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
+  });
+  g += `<line x1="${L}" x2="${W - R}" y1="${y(MIN * 7)}" y2="${y(MIN * 7)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/>${W < 520 ? '' : `<text x="${W - R}" y="${y(MIN * 7) - 5}" text-anchor="end" font-size="12" fill="var(--mute)">mínimo semanal ${money(MIN * 7)}</text>`}`;
+  s.innerHTML = g;
+}
+const roCharts = new ResizeObserver(() => { drawDaily(); drawWeek(); drawYear(); });
+roCharts.observe($('cDaily')); roCharts.observe($('cWeek')); roCharts.observe($('cYear'));
+
+/* ---------- editar / registrar (dueño) ---------- */
+let editing = null;
+function openEdit(ref) {
+  editing = ref;
+  const ids = Object.keys(drivers); if (!ids.includes(me)) ids.push(me);
+  $('eDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
+  $('eMsg').textContent = '';
+  if (ref) {
+    const r = drivers[ref.uid].days[ref.f];
+    $('eTitle').textContent = 'Editar reporte';
+    $('eDrv').value = ref.uid; $('eDate').value = ref.f; $('eAmt').value = r.monto; $('eCom').value = r.comentario || ''; $('ePaid').checked = !!r.pagado;
+    $('eDrv').disabled = $('eDate').disabled = true; $('eDel').classList.remove('hide');
+  } else {
+    $('eTitle').textContent = 'Registrar un reporte';
+    $('eDrv').value = sel !== 'all' ? sel : (Object.keys(drivers).find(id => id !== me) || me);
+    $('eDate').value = today(); $('eAmt').value = ''; $('eCom').value = ''; $('ePaid').checked = false;
+    $('eDrv').disabled = $('eDate').disabled = false; $('eDel').classList.add('hide');
+  }
+  $('eDate').max = today();
+  $('ov').classList.remove('hide'); $('eAmt').focus();
+}
+function closeEdit() { $('ov').classList.add('hide'); editing = null; }
+async function saveEdit(e) {
+  e.preventDefault();
+  const uid = $('eDrv').value, f = $('eDate').value, monto = parseFloat($('eAmt').value), comentario = $('eCom').value.trim();
+  if (!(monto >= 0)) { $('eMsg').textContent = 'Escribe una cantidad.'; return; }
+  if (!validDate(f) || f > today()) { $('eMsg').textContent = 'Elige una fecha válida.'; return; }
+  const prev = drivers[uid]?.days?.[f];
+  if (!editing && prev) { $('eMsg').textContent = 'Ya hay un reporte ese día; usa “Editar” en el récord.'; return; }
+  const now = new Date().toISOString();
+  try {
+    const pagado = $('ePaid').checked;
+    await db.doc('reportes/' + uid + '/dias/' + f).set({fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], monto, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null});
+    if (!drivers[uid]) await db.doc('reportes/' + uid).set({ultimo: f, actualizado: now});
+    closeEdit();
+  } catch { $('eMsg').textContent = 'No se pudo guardar. Intenta otra vez.'; }
+}
+async function delEdit() {
+  if (!editing) return;
+  const b = $('eDel');
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Borrar'; }, 4000); return; }
+  b.dataset.sure = ''; b.textContent = 'Borrar';
+  try { await db.doc('reportes/' + editing.uid + '/dias/' + editing.f).delete(); closeEdit(); } catch { $('eMsg').textContent = 'No se pudo borrar.'; }
+}
+async function copyCsv() {
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const csv = ['fecha,chofer,monto,comentario'].concat(rows().slice().reverse().map(r => [r.f, q(nm(r.uid)), r.monto, q(r.comentario)].join(','))).join('\n');
+  try { await navigator.clipboard.writeText(csv); $('oCsvMsg').textContent = 'Copiado. Pégalo en Excel o Google Sheets.'; }
+  catch { $('oCsvMsg').textContent = 'Tu navegador no permitió copiar.'; }
+  setTimeout(() => $('oCsvMsg').textContent = '', 4000);
+}
+}
+</script>
+<script type="module" src="app-firebase.js"></script>
+</body>
+</html>
