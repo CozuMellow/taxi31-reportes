@@ -102,7 +102,7 @@ button:disabled{opacity:.5;cursor:default}
 .tag.fix{background:light-dark(#fff1d6,#3a2a0a);color:light-dark(#8a5a00,#f5c26b)}
 .cuoRow{display:flex;align-items:center;gap:12px}.cuoRow label{margin:0;flex:0 0 auto}.cuoRow input{flex:1}
 .cuoBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cuoBtns button.pri{margin:0;font-size:17px;line-height:1.15;padding:12px 8px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.cuoBtns small{font-weight:500;font-size:13px;opacity:.9}
-.cuoBtns svg{width:24px;height:24px}.cuoFecha{margin-top:12px}
+.cuoBtns svg{width:24px;height:24px}
 .cuoBtns button.alt{background:var(--card);color:var(--ink);border-color:var(--ink)}
 .kpi.main{background:var(--y);color:#fff;border-color:var(--y)}
 .kpi.main b{color:#fff}.kpi.main .l,.kpi.main .s{color:#ffe1e2}
@@ -177,7 +177,6 @@ pre,.scroll{overflow-x:auto}
       <p class="note" style="margin-top:0">¿Pagaste una cuota? Toca cuál y tómale foto a la nota. Se descuenta de la próxima entrega del reporte.</p>
       <input id="cFoto" class="vh" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
       <div class="cuoBtns"><button type="button" class="pri" data-cuota="semanal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Cuota semanal<small>$350 MXN</small></button><button type="button" class="pri alt" data-cuota="defuncion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Defunción<small>$150 MXN</small></button></div>
-      <div class="cuoRow cuoFecha"><label for="cFecha">Fecha del pago</label><input id="cFecha" type="date"></div>
       <div id="cMsg"></div>
       <ul class="list" id="cList"></ul>
     </div>
@@ -371,10 +370,9 @@ let dUid = null, isOwnerView = false, amOwner = false;
 function initDriverUI() {
   $('dDate').value = today();
   $('dDate').max = today();
-  $('cFecha').value = today(); $('cFecha').max = today();
   $('cFoto').onchange = async () => {
     const f = $('cFoto').files[0], tipo = cuoTipo; $('cFoto').value = ''; cuoTipo = null; if (!f || !tipo) return;
-    const fecha = $('cFecha').value, uid = dUid || me;
+    const fecha = today(), uid = dUid || me;
     const bs = $('dCuo').querySelectorAll('[data-cuota]'); bs.forEach(x => x.disabled = true);
     $('cMsg').innerHTML = '<div class="note">Guardando ' + esc(CUOTAS[tipo].n.toLowerCase()) + '…</div>';
     try {
@@ -385,7 +383,6 @@ function initDriverUI() {
         await db.doc('reportes/' + uid + '/fotos/' + foto).set({img, fecha, creado: now, tipo: 'nota-sindicato'});
         await db.doc('reportes/' + uid).collection('cuotas').add({tipo, monto: CUOTAS[tipo].m, fecha, foto, creado: now, por: me, descontada: false, visto: isOwnerView});
         $('cMsg').innerHTML = `<div class="ok">✓ ${esc(CUOTAS[tipo].n)} de ${esc(money(CUOTAS[tipo].m))} MXN registrada. Se descuenta en tu próxima entrega.</div>`;
-        $('cFecha').value = today();
       }
     } catch { $('cMsg').innerHTML = '<div class="warn">No se pudo registrar. Intenta otra vez.</div>'; }
     bs.forEach(x => x.disabled = false);
@@ -396,8 +393,7 @@ function initDriverUI() {
     if (del) { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Seguro?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = 'Borrar'; }, 4000); return; }
       try { await db.doc('reportes/' + (dUid || me) + '/cuotas/' + del.dataset.cdel).delete(); } catch { $('cMsg').innerHTML = '<div class="warn">No se pudo borrar.</div>'; } return; }
     const b = e.target.closest('[data-cuota]'); if (!b) return;
-    const tipo = b.dataset.cuota, fecha = $('cFecha').value, uid = dUid || me;
-    if (!validDate(fecha) || fecha > today()) { $('cMsg').innerHTML = '<div class="warn">Elige una fecha válida (hoy o antes).</div>'; return; }
+    const tipo = b.dataset.cuota, fecha = today(), uid = dUid || me;
     if (tipo === 'semanal' && b.dataset.sure !== '1') {
       const wk = monday(fecha), ya = cuotasOf(uid).find(c => c.tipo === 'semanal' && c.fecha >= wk && c.fecha <= addDays(wk, 6));
       if (ya) { b.dataset.sure = '1'; $('cMsg').innerHTML = `<div class="warn">Ya registraste la cuota semanal el ${esc(nice(ya.fecha))}. Si de verdad pagaste otra, toca otra vez.</div>`; setTimeout(() => b.dataset.sure = '', 6000); return; }
@@ -522,7 +518,7 @@ async function sendDriver(e) {
 function renderDriverList() {
   renderDueDriver();
   const cu = cuotasOf(dUid).slice(0, 6);
-  $('cList').innerHTML = cu.length ? cu.map(c => `<li class="culi">${c.foto ? `<button type="button" class="thb" data-foto="${esc(c.uid)}|${esc(c.foto)}" aria-label="Ver foto de la nota"><img class="th" alt=""></button>` : ''}<span class="cut">${esc(CUOTAS[c.tipo].n)} · ${c.fecha ? esc(nice(c.fecha)) : ''}${c.nota ? ' · <span class="note">' + esc(c.nota) + '</span>' : ''}<br><span class="note">${c.descontada ? 'Descontada' + (c.descontadaEl ? ' el ' + esc(nice(c.descontadaEl)) : '') : 'Se descuenta en la próxima entrega'}</span></span><span class="num">−${esc(money(c.monto))} MXN${c.descontada ? '' : ` <button type="button" class="rowbtn" data-cdel="${esc(c.id)}">Borrar</button>`}</span></li>`).join('') : '';
+  $('cList').innerHTML = cu.length ? cu.map(c => `<li class="culi">${c.foto ? `<button type="button" class="thb" data-foto="${esc(c.uid)}|${esc(c.foto)}" aria-label="Ver foto de la nota"><img class="th" alt=""></button>` : ''}<span class="cut">${esc(CUOTAS[c.tipo].n)}${c.nota ? ' · <span class="note">' + esc(c.nota) + '</span>' : ''}<br><span class="note">${c.descontada ? 'Descontada' + (c.descontadaEl ? ' el ' + esc(nice(c.descontadaEl)) : '') : 'Se descuenta en la próxima entrega'}</span></span><span class="num">−${esc(money(c.monto))} MXN${c.descontada ? '' : ` <button type="button" class="rowbtn" data-cdel="${esc(c.id)}">Borrar</button>`}</span></li>`).join('') : '';
   loadThumbs($('cList'));
   const av = Object.entries(drivers[dUid]?.avisos || {}).sort((a, b) => String(b[1].creado).localeCompare(String(a[1].creado))).slice(0, 3);
   $('dAvisos').innerHTML = av.map(([, a]) => `<li><span>${esc(a.metodo || 'Transferencia')} · ${validDate(a.fecha) ? esc(nice(a.fecha)) : ''} <span class="note">${a.comprobante ? '· con captura ' : ''}${a.estado === 'confirmado' ? '' : a.estado === 'descartado' ? '· no confirmado' : '· esperando confirmación'}</span></span><span class="num">${a.estado === 'confirmado' ? '<span class="pill">Recibido ✓</span>' : ''}</span></li>`).join('');
