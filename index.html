@@ -166,7 +166,7 @@ pre,.scroll{overflow-x:auto}
   <!-- VISTA CHOFER -->
   <section id="vDriver" class="driver hide">
     <div class="preview hide" id="dPrev"><strong>Así ve la app Marco.</strong> Lo que envíes aquí se guarda como un reporte real.
-      <label for="dFor">Registrar a nombre de</label><select id="dFor"></select></div>
+      <div class="q" id="dForL" style="margin-top:10px;font-weight:600">Registrar a nombre de</div><div class="seg full" id="dFor" role="group" aria-labelledby="dForL" style="margin-top:6px"></div></div>
     <div class="card rec hide" id="dRec" role="status"></div>
     <div class="card due" id="dDue"></div>
     <div class="tcd" id="dTc" aria-live="polite"></div>
@@ -318,7 +318,7 @@ pre,.scroll{overflow-x:auto}
 <div class="ov hide" id="ov">
   <form class="card" id="fEdit" novalidate>
     <h2 id="eTitle">Editar reporte</h2>
-    <label for="eDrv" id="eDrvL">Chofer</label><select id="eDrv"></select>
+    <label for="eDrv" id="eDrvL">Chofer</label><select id="eDrv" class="hide"></select><div class="seg full" id="eDrvB" role="group" aria-labelledby="eDrvL" style="margin-top:4px"></div>
     <label for="eDate">Fecha</label><input id="eDate" type="date">
     <label for="eTipo">Tipo de día</label><select id="eTipo"><option value="rep">Trabajó (reporte)</option><option value="descanso">Descanso</option><option value="incapacidad">Incapacidad</option><option value="otro">No trabajó (otro motivo)</option></select>
     <div id="eMoney">
@@ -736,7 +736,7 @@ function setupViews() {
   $('views').classList.remove('hide');
   $('views').onclick = e => { const v = e.target.closest('[data-view]')?.dataset.view; if (v) { location.hash = v === 'chofer' ? 'chofer' : ''; setView(v); } };
   window.addEventListener('hashchange', () => setView(location.hash === '#chofer' ? 'chofer' : 'dueno'));
-  $('dFor').onchange = () => { dUid = $('dFor').value; dChosen = true; renderDriverPreview(); };
+  $('dFor').onclick = e => { const b = e.target.closest('[data-uid]'); if (b) { dUid = b.dataset.uid; dChosen = true; renderDriverPreview(); } };
   setView(location.hash === '#chofer' ? 'chofer' : 'dueno');
 }
 function setView(v) {
@@ -749,10 +749,9 @@ function setView(v) {
   if (isOwnerView) renderDriverPreview(); else { drawDaily(); drawWeek(); drawYear(); }
 }
 function renderDriverPreview() {
-  const otros = Object.keys(drivers).filter(id => id !== me), ids = otros.length ? otros : [me]; // a nombre de Fernando solo si aún no hay chofer
+  const ids = Object.keys(drivers).filter(id => id !== me).concat(me); // primero el chofer, al final Fernando
   if (!dChosen || !ids.includes(dUid)) dUid = ids[0];
-  $('dFor').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
-  $('dFor').value = dUid;
+  $('dFor').innerHTML = ids.map(id => `<button type="button" data-uid="${esc(id)}" aria-pressed="${id === dUid}">${esc(nm(id))}</button>`).join('');
   renderDriverList(); fillExisting();
 }
 let ownerReady = false, dChosen = false;
@@ -1438,9 +1437,11 @@ function eTipoUI() {
 function openEdit(ref) {
   $('eTipo').onchange = eTipoUI;
   editing = ref;
-  const ids = Object.keys(drivers); if (!ids.includes(me)) ids.push(me);
+  const ids = Object.keys(drivers).filter(id => id !== me).concat(me);
   $('eDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
   $('eMsg').textContent = '';
+  const drvB = () => { $('eDrvB').innerHTML = ids.map(id => `<button type="button" data-uid="${esc(id)}" aria-pressed="${id === $('eDrv').value}">${esc(nm(id))}</button>`).join(''); };
+  $('eDrvB').onclick = e => { const b = e.target.closest('[data-uid]'); if (b) { $('eDrv').value = b.dataset.uid; drvB(); } };
   if (ref) {
     const r = drivers[ref.uid].days[ref.f];
     $('eTitle').textContent = 'Editar reporte';
@@ -1452,7 +1453,7 @@ function openEdit(ref) {
     $('eDate').value = today(); $('eTipo').value = 'rep'; $('eAmt').value = 0; $('ePes').value = 0; $('eGas').value = 0; $('eCom').value = ''; $('ePaid').checked = false;
     $('eDrv').disabled = $('eDate').disabled = false; $('eDel').classList.add('hide');
   }
-  eTipoUI();
+  drvB(); eTipoUI();
   $('ov').classList.remove('hide'); ($('eTipo').value === 'rep' ? $('eAmt') : $('eCom')).focus();
 }
 function closeEdit() { $('ov').classList.add('hide'); editing = null; }
