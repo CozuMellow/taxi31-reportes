@@ -665,7 +665,7 @@ function renderDueOwner(rs, pend, pendTot) {
   loadThumbs($('oDue'));
 }
 let pago = null;
-const PAYF = [['beneficiario', 'Beneficiario', false], ['clabe', 'CLABE', true], ['institucion', 'Institución', false], ['celular', 'Celular (Dimo)', true], ['nota', 'Nota', false]];
+const PAYF = [['beneficiario', 'Beneficiario', true], ['clabe', 'CLABE', true], ['institucion', 'Institución', false], ['celular', 'Celular (Dimo)', true], ['nota', 'Nota', false]];
 function renderPay() {
   const html = pago && PAYF.some(([k]) => pago[k]) ? PAYF.filter(([k]) => pago[k]).map(([k, l, c]) => `<div><span><dt>${esc(l)}</dt><dd>${esc(pago[k])}</dd></span>${c ? `<button type="button" class="rowbtn" data-copy="${esc(k)}">Copiar</button>` : ''}</div>`).join('') : '<div class="note">Todavía no hay datos de pago.</div>';
   $('payList').innerHTML = html; $('oPayList').innerHTML = html;
@@ -677,7 +677,7 @@ function renderPay() {
 }
 function watchPay() {
   db.doc('ajustes/pago').onSnapshot(s => { pago = s.exists ? s.data() : null; renderPay(); }, () => {});
-  const copy = async (e, out) => { const b = e.target.closest('[data-copy]'); if (!b || !pago) return; const v = String(pago[b.dataset.copy] || '').replace(/\s+/g, '');
+  const copy = async (e, out) => { const b = e.target.closest('[data-copy]'); if (!b || !pago) return; const raw = String(pago[b.dataset.copy] || ''), v = b.dataset.copy === 'beneficiario' ? raw.trim() : raw.replace(/\s+/g, '');
     try { await navigator.clipboard.writeText(v); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo'; } setTimeout(() => b.textContent = 'Copiar', 2000); };
   $('payList').onclick = copy; $('oPayList').onclick = copy;
 }
