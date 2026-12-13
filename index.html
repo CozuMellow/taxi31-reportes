@@ -330,7 +330,7 @@ pre,.scroll{overflow-x:auto}
       <label>¿Cuánto te dio en efectivo?</label>
       <div class="row" style="margin-top:0"><label style="flex:1;margin:0">USD<input id="pEfU" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label><label style="flex:1;margin:0">MXN<input id="pEfP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
       <label id="pOtL">¿Cuánto por transferencia?</label>
-      <div class="row" style="margin-top:0"><label style="flex:1;margin:0">USD<input id="pOtU" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label><label style="flex:1;margin:0">MXN<input id="pOtP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      <div class="row" style="margin-top:0"><label style="flex:1;margin:0">MXN<input id="pOtP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
       <div id="pMixTxt" class="note" style="margin-top:6px"></div>
     </div>
     <label for="pDate">Fecha de la entrega</label><input id="pDate" type="date">
@@ -1021,7 +1021,7 @@ function setupOwnerPay() {
     catch { $('bMsg').textContent = 'No se pudo guardar.'; } };
   $('oPaid').onclick = openPaid;
   $('pDrv').onchange = sumPaid;
-  $('pMet').onchange = mixPaid; for (const id of ['pEfU', 'pEfP', 'pOtU', 'pOtP']) { $(id).oninput = mixPaid; $(id).onfocus = () => $(id).select(); }
+  $('pMet').onchange = mixPaid; for (const id of ['pEfU', 'pEfP', 'pOtP']) { $(id).oninput = mixPaid; $(id).onfocus = () => $(id).select(); }
   $('pCancel').onclick = () => { $('ovPay').classList.add('hide'); avisoRef = null; };
   $('oDue').onclick = async e => {
     const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
@@ -1049,7 +1049,8 @@ function sumPaid() {
   $('pOk').disabled = !p.length;
   mixPaid();
 }
-// Pago combinado: al escribir el efectivo se propone el resto para el otro método; los dos se pueden cambiar.
+// Pago combinado: efectivo (USD y MXN) + transferencia o depósito (solo MXN).
+// Los dólares que no se dieron en efectivo se pasan a pesos con el tipo de cambio.
 let otManual = false;
 function mixPaid(e) {
   const met = $('pMet').value, mix = met.startsWith('Efectivo + ');
@@ -1057,14 +1058,15 @@ function mixPaid(e) {
   if (!mix) return null;
   const otro = met.slice(11), uid = $('pDrv').value, p = pendOf(uid);
   const u = p.reduce((s, [, r]) => s + (+r.monto || 0), 0), mx = p.reduce((s, [, r]) => s + (+r.pesos || 0), 0) - sumC(cuotasPend(uid));
-  $('pOtL').textContent = '¿Cuánto por ' + otro.toLowerCase() + '?';
+  $('pOtL').textContent = '¿Cuánto por ' + otro.toLowerCase() + '? (pesos)';
   const num = id => Math.max(0, parseFloat($(id).value) || 0), r2 = n => Math.round(n * 100) / 100;
-  if (e?.target?.id === 'pOtU' || e?.target?.id === 'pOtP') otManual = true;
-  if (!otManual) { $('pOtU').value = r2(Math.max(0, u - num('pEfU'))); $('pOtP').value = r2(Math.max(0, mx - num('pEfP'))); }
-  const eu = num('pEfU'), ep = num('pEfP'), ou = num('pOtU'), op = num('pOtP'), du = r2(eu + ou - u), dp = r2(ep + op - mx);
-  const dif = [du ? (du < 0 ? 'faltan ' : 'sobran ') + money(Math.abs(du)) + ' USD' : '', dp ? (dp < 0 ? 'faltan ' : 'sobran ') + money(Math.abs(dp)) + ' MXN' : ''].filter(Boolean).join(' · ');
-  $('pMixTxt').innerHTML = `Total recibido: <strong>${esc(amt(eu + ou, ep + op))}</strong>${dif ? ` · <span class="warn" style="display:inline">${esc(dif)}</span>` : ' · <span style="color:var(--grn)">completo ✓</span>'}`;
-  return {efectivo: {usd: eu, mxn: ep}, otro: {metodo: otro, usd: ou, mxn: op}};
+  if (e?.target?.id === 'pOtP') otManual = true;
+  const eu = num('pEfU'), ep = num('pEfP'), faltaU = Math.max(0, u - eu);
+  if (!otManual) $('pOtP').value = r2(Math.max(0, mx - ep) + faltaU * TC);
+  const op = num('pOtP'), dif = r2(eu * TC + ep + op - (u * TC + mx));
+  $('pMixTxt').innerHTML = (faltaU ? `Los ${esc(money(faltaU))} USD que no fueron en efectivo se cuentan a ${esc(money(TC))} MXN por dólar. ` : '') +
+    `Total recibido: <strong>${esc(amt(eu, ep + op))}</strong>` + (Math.abs(dif) >= 1 ? ` · <span class="warn" style="display:inline">${dif < 0 ? 'faltan' : 'sobran'} ${esc(money(Math.abs(dif)))} MXN</span>` : ' · <span style="color:var(--grn)">completo ✓</span>');
+  return {efectivo: {usd: eu, mxn: ep}, otro: {metodo: otro, usd: 0, mxn: op}, tc: TC};
 }
 async function savePaid(e) {
   e.preventDefault();
