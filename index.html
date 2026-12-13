@@ -329,6 +329,8 @@ pre,.scroll{overflow-x:auto}
     <div id="pMix" class="hide">
       <label>¿Cuánto te dio en efectivo?</label>
       <div class="row" style="margin-top:0"><label style="flex:1;margin:0">USD<input id="pEfU" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label><label style="flex:1;margin:0">MXN<input id="pEfP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      <label id="pOtL">¿Cuánto por transferencia?</label>
+      <div class="row" style="margin-top:0"><label style="flex:1;margin:0">USD<input id="pOtU" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label><label style="flex:1;margin:0">MXN<input id="pOtP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
       <div id="pMixTxt" class="note" style="margin-top:6px"></div>
     </div>
     <label for="pDate">Fecha de la entrega</label><input id="pDate" type="date">
@@ -1019,7 +1021,7 @@ function setupOwnerPay() {
     catch { $('bMsg').textContent = 'No se pudo guardar.'; } };
   $('oPaid').onclick = openPaid;
   $('pDrv').onchange = sumPaid;
-  $('pMet').onchange = mixPaid; $('pEfU').oninput = mixPaid; $('pEfP').oninput = mixPaid;
+  $('pMet').onchange = mixPaid; for (const id of ['pEfU', 'pEfP', 'pOtU', 'pOtP']) { $(id).oninput = mixPaid; $(id).onfocus = () => $(id).select(); }
   $('pCancel').onclick = () => { $('ovPay').classList.add('hide'); avisoRef = null; };
   $('oDue').onclick = async e => {
     const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
@@ -1038,7 +1040,7 @@ function openPaid() {
   $('pDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
   $('pDrv').value = sel !== 'all' && ids.includes(sel) ? sel : (ids.find(id => id !== me && pendOf(id).length) || ids.find(id => pendOf(id).length) || ids[0] || '');
   $('pDrv').classList.toggle('hide', ids.length < 2); $('pDrvL').classList.toggle('hide', ids.length < 2);
-  $('pDate').value = today(); $('pDate').max = today(); $('pMsg').textContent = ''; $('pEfU').value = 0; $('pEfP').value = 0;
+  $('pDate').value = today(); $('pDate').max = today(); $('pMsg').textContent = ''; $('pEfU').value = 0; $('pEfP').value = 0; otManual = false;
   sumPaid(); $('ovPay').classList.remove('hide');
 }
 function sumPaid() {
@@ -1047,22 +1049,27 @@ function sumPaid() {
   $('pOk').disabled = !p.length;
   mixPaid();
 }
-// Pago combinado: lo que no fue en efectivo se paga por el otro método.
-function mixPaid() {
+// Pago combinado: al escribir el efectivo se propone el resto para el otro método; los dos se pueden cambiar.
+let otManual = false;
+function mixPaid(e) {
   const met = $('pMet').value, mix = met.startsWith('Efectivo + ');
   $('pMix').classList.toggle('hide', !mix);
   if (!mix) return null;
-  const uid = $('pDrv').value, p = pendOf(uid), u = p.reduce((s, [, r]) => s + (+r.monto || 0), 0), mx = p.reduce((s, [, r]) => s + (+r.pesos || 0), 0) - sumC(cuotasPend(uid));
-  const eu = Math.max(0, parseFloat($('pEfU').value) || 0), ep = Math.max(0, parseFloat($('pEfP').value) || 0), ou = u - eu, op = mx - ep, otro = met.slice(11).toLowerCase();
-  const bad = ou < 0 || op < 0;
-  $('pMixTxt').innerHTML = bad ? '<span class="warn">El efectivo es más de lo que se debe.</span>' : `Por ${esc(otro)}: <strong>${esc(amt(ou, op))}</strong>`;
-  return bad ? false : {efectivo: {usd: eu, mxn: ep}, otro: {metodo: met.slice(11), usd: ou, mxn: op}};
+  const otro = met.slice(11), uid = $('pDrv').value, p = pendOf(uid);
+  const u = p.reduce((s, [, r]) => s + (+r.monto || 0), 0), mx = p.reduce((s, [, r]) => s + (+r.pesos || 0), 0) - sumC(cuotasPend(uid));
+  $('pOtL').textContent = '¿Cuánto por ' + otro.toLowerCase() + '?';
+  const num = id => Math.max(0, parseFloat($(id).value) || 0), r2 = n => Math.round(n * 100) / 100;
+  if (e?.target?.id === 'pOtU' || e?.target?.id === 'pOtP') otManual = true;
+  if (!otManual) { $('pOtU').value = r2(Math.max(0, u - num('pEfU'))); $('pOtP').value = r2(Math.max(0, mx - num('pEfP'))); }
+  const eu = num('pEfU'), ep = num('pEfP'), ou = num('pOtU'), op = num('pOtP'), du = r2(eu + ou - u), dp = r2(ep + op - mx);
+  const dif = [du ? (du < 0 ? 'faltan ' : 'sobran ') + money(Math.abs(du)) + ' USD' : '', dp ? (dp < 0 ? 'faltan ' : 'sobran ') + money(Math.abs(dp)) + ' MXN' : ''].filter(Boolean).join(' · ');
+  $('pMixTxt').innerHTML = `Total recibido: <strong>${esc(amt(eu + ou, ep + op))}</strong>${dif ? ` · <span class="warn" style="display:inline">${esc(dif)}</span>` : ' · <span style="color:var(--grn)">completo ✓</span>'}`;
+  return {efectivo: {usd: eu, mxn: ep}, otro: {metodo: otro, usd: ou, mxn: op}};
 }
 async function savePaid(e) {
   e.preventDefault();
   const uid = $('pDrv').value, p = pendOf(uid), f = $('pDate').value, metodo = $('pMet').value, detalle = mixPaid();
   if (!validDate(f)) { $('pMsg').textContent = 'Elige una fecha válida.'; return; }
-  if (detalle === false) { $('pMsg').textContent = 'Revisa la cantidad en efectivo: es más de lo que se debe.'; return; }
   $('pOk').disabled = true;
   try { for (const [d] of p) await db.doc('reportes/' + uid + '/dias/' + d).update({pagado: true, pagadoEl: f, metodo, detalle: detalle || null});
     for (const c of cuotasPend(uid)) await db.doc('reportes/' + uid + '/cuotas/' + c.id).update({descontada: true, descontadaEl: f});
