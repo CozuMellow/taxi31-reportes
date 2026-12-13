@@ -28,7 +28,7 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;background:var(--bg);gap:3px}
 .seg button{border:0;min-height:40px;background:transparent;border-radius:9px}
 .seg button[aria-pressed=true]{background:var(--y);color:#fff}
-.seg.full{display:flex;width:100%;margin-top:14px}.seg.full button{flex:1;min-height:50px;font-size:17px;font-weight:600}#dLibT button{font-size:15px;padding:4px 6px;line-height:1.15}
+.seg.full{display:flex;width:100%;margin-top:14px}.seg.full button{flex:1;min-height:50px;font-size:17px;font-weight:600}#pMetB button,#dLibT button{font-size:15px;padding:4px 6px;line-height:1.15}
 .kgh{font:600 15px/1.2 Barlow,sans-serif;color:var(--mute);margin:16px 0 8px}.kgh:first-child{margin-top:0}
 .sun{font-weight:700}
 .tag.lib{background:light-dark(#e6effc,#13233a);color:var(--lib)}
@@ -324,16 +324,19 @@ pre,.scroll{overflow-x:auto}
     <h2>Registrar entrega recibida</h2>
     <label for="pDrv" id="pDrvL">Chofer</label><select id="pDrv"></select>
     <div id="pSum" style="margin-top:14px"></div>
-    <label for="pMet">¿Cómo te pagó?</label>
-    <select id="pMet"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option><option value="Efectivo + Transferencia">Efectivo + transferencia</option><option value="Efectivo + Depósito">Efectivo + depósito</option></select>
+    <label id="pMetL">¿Cómo te pagó?</label>
+    <div class="seg full" id="pMetB" role="group" aria-labelledby="pMetL" style="margin-top:0"><button type="button" data-m="Efectivo" aria-pressed="true">Efectivo</button><button type="button" data-m="Transferencia" aria-pressed="false">Transferencia</button><button type="button" data-m="Depósito" aria-pressed="false">Depósito</button></div>
+    <p class="note" style="margin:4px 0 0">Si te pagó de dos formas, toca Efectivo y también la otra.</p>
+    <select id="pMet" class="hide" aria-hidden="true" tabindex="-1"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option><option value="Efectivo + Transferencia">Efectivo + transferencia</option><option value="Efectivo + Depósito">Efectivo + depósito</option></select>
     <div id="pMix" class="hide">
-      <label>¿Cuánto te dio en efectivo?</label>
+      <label>En efectivo</label>
       <div class="row" style="margin-top:0"><label style="flex:1;margin:0">USD<input id="pEfU" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label><label style="flex:1;margin:0">MXN<input id="pEfP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
       <label id="pOtL">¿Cuánto por transferencia?</label>
       <div class="row" style="margin-top:0"><label style="flex:1;margin:0">MXN<input id="pOtP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
       <div id="pMixTxt" class="note" style="margin-top:6px"></div>
     </div>
-    <label for="pDate">Fecha de la entrega</label><input id="pDate" type="date">
+    <label for="pDate">Fecha de la entrega</label>
+    <div class="row" style="margin-top:0;align-items:center"><div class="seg" id="pDia"><button type="button" data-d="0">Hoy</button><button type="button" data-d="-1">Ayer</button></div><input id="pDate" type="date" style="flex:1"></div>
     <div id="pMsg" class="warn"></div>
     <div class="row"><button type="button" id="pCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="pOk">Marcar como entregado</button></div>
   </form>
@@ -1021,6 +1024,15 @@ function setupOwnerPay() {
     catch { $('bMsg').textContent = 'No se pudo guardar.'; } };
   $('oPaid').onclick = openPaid;
   $('pDrv').onchange = sumPaid;
+  $('pMetB').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    const on = new Set(($('pMet').value || 'Efectivo').split(' + ')), m = b.dataset.m;
+    if (on.has(m) && on.size > 1) on.delete(m);
+    else if (!on.has(m)) { if (m !== 'Efectivo') { on.delete('Transferencia'); on.delete('Depósito'); } on.add(m); }
+    $('pMet').value = ['Efectivo', 'Transferencia', 'Depósito'].filter(x => on.has(x)).join(' + '); mixPaid();
+  };
+  $('pDia').onclick = e => { const b = e.target.closest('[data-d]'); if (b) { $('pDate').value = addDays(today(), +b.dataset.d); diaUI(); } };
+  $('pDate').onchange = diaUI;
   $('pMet').onchange = mixPaid; for (const id of ['pEfU', 'pEfP', 'pOtP']) { $(id).oninput = mixPaid; $(id).onfocus = () => $(id).select(); }
   $('pCancel').onclick = () => { $('ovPay').classList.add('hide'); avisoRef = null; };
   $('oDue').onclick = async e => {
@@ -1040,25 +1052,27 @@ function openPaid() {
   $('pDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
   $('pDrv').value = sel !== 'all' && ids.includes(sel) ? sel : (ids.find(id => id !== me && pendOf(id).length) || ids.find(id => pendOf(id).length) || ids[0] || '');
   $('pDrv').classList.toggle('hide', ids.length < 2); $('pDrvL').classList.toggle('hide', ids.length < 2);
-  $('pDate').value = today(); $('pDate').max = today(); $('pMsg').textContent = ''; $('pEfU').value = 0; $('pEfP').value = 0; otManual = false;
+  $('pDate').value = today(); $('pDate').max = today(); $('pMsg').textContent = ''; $('pEfU').value = 0; $('pEfP').value = 0; otManual = false; $('pMet').value = 'Efectivo'; diaUI();
   sumPaid(); $('ovPay').classList.remove('hide');
 }
 function sumPaid() {
   const p = pendOf($('pDrv').value), tot = p.reduce((s, [, r]) => s + (+r.monto || 0), 0), totP = p.reduce((s, [, r]) => s + (+r.pesos || 0), 0), cu = cuotasPend($('pDrv').value), cuo = sumC(cu);
   $('pSum').innerHTML = p.length ? `<div class="kpi"><span class="l">Se marcarán como entregados</span><b>${esc(amt(tot, totP - cuo))}</b><span class="s">${p.length} ${p.length === 1 ? 'día' : 'días'}: del ${esc(nice(p[0][0]))} al ${esc(nice(p[p.length - 1][0]))}${cuo ? ' · reportes ' + esc(amt(tot, totP)) + ' menos ' + cu.length + (cu.length === 1 ? ' cuota' : ' cuotas') + ' del sindicato (−' + esc(money(cuo)) + ' MXN)' : ''}</span></div>` : '<p class="note">No hay reportes pendientes de entregar.</p>';
   $('pOk').disabled = !p.length;
-  mixPaid();
+  mixPaid(); diaUI();
 }
 // Pago combinado: efectivo (USD y MXN) + transferencia o depósito (solo MXN).
 // Los dólares que no se dieron en efectivo se pasan a pesos con el tipo de cambio.
 let otManual = false;
+function diaUI() { for (const b of $('pDia').querySelectorAll('[data-d]')) b.setAttribute('aria-pressed', String($('pDate').value === addDays(today(), +b.dataset.d))); }
 function mixPaid(e) {
   const met = $('pMet').value, mix = met.startsWith('Efectivo + ');
+  for (const b of $('pMetB').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', String(met.split(' + ').includes(b.dataset.m)));
   $('pMix').classList.toggle('hide', !mix);
   if (!mix) return null;
   const otro = met.slice(11), uid = $('pDrv').value, p = pendOf(uid);
   const u = p.reduce((s, [, r]) => s + (+r.monto || 0), 0), mx = p.reduce((s, [, r]) => s + (+r.pesos || 0), 0) - sumC(cuotasPend(uid));
-  $('pOtL').textContent = '¿Cuánto por ' + otro.toLowerCase() + '? (pesos)';
+  $('pOtL').textContent = 'Por ' + otro.toLowerCase() + ' (solo pesos)';
   const num = id => Math.max(0, parseFloat($(id).value) || 0), r2 = n => Math.round(n * 100) / 100;
   if (e?.target?.id === 'pOtP') otManual = true;
   const eu = num('pEfU'), ep = num('pEfP'), faltaU = Math.max(0, u - eu);
