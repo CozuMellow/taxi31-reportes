@@ -13,7 +13,7 @@
    PICTURE: chofer = el taxímetro donde teclea el monto; dueño = la gráfica de entradas diarias.
    COLOUR and TYPE: blanco dominante, rojo Cozumel de franja, negro de apoyo, ámbar solo para alertas; Barlow Condensed + Barlow.
    LAYOUT: puerta blanca con franja roja arriba, una columna tranquila para el chofer, panel en rejilla para el dueño. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#101112);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62605a,#a6a39b);--line:light-dark(#e2e4e7,#2c2e31);--y:#d71920;--yd:light-dark(#d71920,#ff4a4f);--led:#ff3b30;--red:light-dark(#b86e00,#ffb238);--grn:light-dark(#1c7c45,#5fd391);--blk:#141414}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#101112);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62605a,#a6a39b);--line:light-dark(#e2e4e7,#2c2e31);--y:#d71920;--yd:light-dark(#d71920,#ff4a4f);--pes:light-dark(#1f7a4d,#3fbf7f);--led:#ff3b30;--red:light-dark(#b86e00,#ffb238);--grn:light-dark(#1c7c45,#5fd391);--blk:#141414}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -66,15 +66,14 @@ button.pri{background:var(--y);color:#fff;border-color:var(--y);font-size:18px;w
 button:disabled{opacity:.5;cursor:default}
 .meter{background:var(--blk);border-radius:14px;padding:6px 18px;box-shadow:inset 0 -4px 0 #000,0 6px 18px rgba(0,0,0,.18)}
 .mrow{display:flex;align-items:center;gap:10px;padding:12px 0;margin:0;cursor:text}
-.mrow+.mrow{border-top:1px dashed #3a1714}
 .mrow .cc{flex:0 0 64px;font:800 20px/1 "Barlow Condensed",sans-serif;color:#fff;letter-spacing:.04em;display:flex;flex-direction:column;gap:3px}
 .mrow .cc small{font:600 12px/1 Barlow,sans-serif;color:#c9827d;letter-spacing:0}
 .mrow .sym{font:800 clamp(40px,11vw,60px)/1 "Barlow Condensed",sans-serif;color:var(--led);text-shadow:0 0 12px rgba(255,59,48,.45)}
 .mrow:focus-within .cc{color:var(--led)}
 .meter input{background:transparent;border:0;color:var(--led);text-shadow:0 0 12px rgba(255,59,48,.45);font:800 clamp(40px,11vw,60px)/1 "Barlow Condensed",sans-serif;padding:0;min-height:0;letter-spacing:.02em;width:100%;min-width:0}
 .meter input:focus-visible{outline:none}
-.mrow:focus-within{box-shadow:inset 0 -3px 0 var(--led)}
-.q{font-weight:700;font-size:17px;margin:18px 0 8px}
+.meter:focus-within{box-shadow:inset 0 -4px 0 var(--led),0 6px 18px rgba(0,0,0,.18)}
+.q{font-weight:700;font-size:17px;margin:18px 0 8px;display:block}
 .hint{margin:8px 0 0}
 .dateRow{display:flex;align-items:center;gap:12px}.dateRow label{margin:0;flex:0 0 auto}.dateRow input{flex:1}
 .meter input{-moz-appearance:textfield;appearance:textfield}.meter input::-webkit-inner-spin-button,.meter input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -90,6 +89,9 @@ button:disabled{opacity:.5;cursor:default}
 .kpi b{display:block;font:800 clamp(30px,4vw,40px)/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .kpi .l{font-size:14px;color:var(--mute);font-weight:600}
 .kpi .s{font-size:13px;color:var(--mute)}
+.kpi b .cu{font-size:.45em;letter-spacing:.03em}
+.kpi b.sm{font-size:clamp(22px,3vw,28px)}
+.tcbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}.tcbar label{margin:0;font-weight:700}.tcbar input{width:90px;min-height:38px;padding:6px 8px}
 .kpi.main{background:var(--y);color:#fff;border-color:var(--y)}
 .kpi.main b{color:#fff}.kpi.main .l,.kpi.main .s{color:#ffe1e2}
 .grid2{align-items:start;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
@@ -139,13 +141,12 @@ pre,.scroll{overflow-x:auto}
     <form class="card" id="fDriver" novalidate>
       <h2>Reporte del día</h2>
       <div class="dateRow"><label for="dDate">Fecha</label><input id="dDate" type="date"></div>
-      <p class="q">¿Cuánto reportas?</p>
-      <div class="meter">
-        <label class="mrow" for="dAmt"><span class="cc">USD<small>dólares</small></span><span class="sym">$</span><input id="dAmt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" aria-label="Cantidad en dólares"></label>
-        <label class="mrow" for="dPes"><span class="cc">MXN<small>pesos</small></span><span class="sym">$</span><input id="dPes" type="number" inputmode="decimal" min="0" step="1" placeholder="0" aria-label="Cantidad en pesos"></label>
-      </div>
-      <p class="note hint">Mínimo diario: <strong>$35 USD</strong>. Puedes llenar dólares, pesos o los dos.</p>
-      <div id="dWarn" class="warn hide">Es menos de $35 USD. Escribe abajo el motivo.</div>
+      <label for="dAmt" class="q">Reporte en dólares</label>
+      <div class="meter"><label class="mrow" for="dAmt"><span class="cc">USD<small>dólares</small></span><span class="sym">$</span><input id="dAmt" class="amt" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label></div>
+      <label for="dPes" class="q">Reporte en pesos</label>
+      <div class="meter"><label class="mrow" for="dPes"><span class="cc">MXN<small>pesos</small></span><span class="sym">$</span><input id="dPes" class="amt" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      <p class="note hint" id="dHint">Mínimo diario: <strong>$35 USD</strong> (los pesos cuentan al tipo de cambio).</p>
+      <div id="dWarn" class="warn hide">Es menos del mínimo de $35 USD. Escribe abajo el motivo.</div>
       <label for="dCom">Comentario o sugerencia <span class="note">(opcional)</span></label>
       <textarea id="dCom" maxlength="1000" placeholder="Ej.: la llanta trasera está baja, el aire no enfría, servicio de aceite pronto…"></textarea>
       <label for="dFoto">Fotos <span class="note">(opcional, hasta 4)</span></label>
@@ -185,12 +186,13 @@ pre,.scroll{overflow-x:auto}
       <button id="oCsv" type="button">Copiar datos (CSV)</button>
       <span id="oCsvMsg" class="note"></span>
     </div>
+    <form class="tcbar" id="fTc" novalidate><span>Los pesos se suman a los dólares con el tipo de cambio:</span><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button><span class="note" id="oTcMsg"></span></form>
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="card">
         <h2>Entradas diarias, últimos 30 días</h2>
         <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
-        <div class="legend"><span><i style="background:var(--y)"></i>Reporte del día</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="background:var(--ink);height:3px"></i>Promedio de 7 días</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span></div>
+        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="background:var(--ink);height:3px"></i>Promedio de 7 días</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span></div>
       </div>
       <div class="card">
         <h2>Comentarios de Marco</h2>
@@ -201,6 +203,7 @@ pre,.scroll{overflow-x:auto}
       <div class="card">
         <h2>Total por semana</h2>
         <div class="fig" style="min-height:240px"><svg id="cWeek" role="img" aria-label="Gráfica de totales por semana"></svg></div>
+        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--ink)"></i>Semana actual</span></div>
         <p class="note">Semanas de lunes a domingo, últimas 12.</p>
       </div>
       <div class="card">
@@ -225,7 +228,7 @@ pre,.scroll{overflow-x:auto}
       <div class="kpis" id="yKpis" style="margin-bottom:18px"></div>
       <div class="grid2">
         <div><div class="fig" style="min-height:260px"><svg id="cYear" role="img" aria-label="Gráfica de totales por mes del año"></svg></div>
-          <div class="legend"><span><i style="background:var(--y)"></i>Total del mes</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo del mes (días × $35)</span></div></div>
+          <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo del mes (días × $35)</span></div></div>
         <div><h3 style="font-size:20px;margin-bottom:8px">Todos los años</h3><div class="scroll"><table id="tYear"></table></div></div>
       </div>
     </div>
@@ -289,7 +292,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const money = n => '$' + (Math.round(n * 100) / 100).toLocaleString('es-MX', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
 const amt = (u, p) => [(u || !p) ? money(u || 0) + ' USD' : '', p ? money(p) + ' MXN' : ''].filter(Boolean).join(' + ');
 const mxn = p => p ? ' · + ' + money(p) + ' MXN' : '';
-const isLow = r => (+r.monto || 0) < MIN && !(+r.pesos > 0);
+let TC = 18;
+const eqUsd = (u, p) => (+u || 0) + (+p || 0) / TC;
+const isLow = r => eqUsd(r.monto, r.pesos) < MIN;
+const usdEq = n => money(n) + ' USD';
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -320,16 +326,18 @@ const status = (t) => { const s = $('status'); s.textContent = t; s.classList.to
   if (!db || !user) { clearTimeout(timer); status('No se pudo conectar. Vuelve a abrir la liga que te mandó Fernando.'); $('who').textContent = 'Sin sesión'; return; }
   me = await user.id();
   const owner = (await user.isOwner()) ?? false;
+  amOwner = owner;
   if (owner) { initDriverUI(); startOwner(timer); setupViews(); setupOwnerPay(); } else startDriver(timer);
   watchPay();
 })();
 
 /* ---------- CHOFER ---------- */
-let dUid = null, isOwnerView = false;
+let dUid = null, isOwnerView = false, amOwner = false;
 function initDriverUI() {
   $('dDate').value = today();
   $('dDate').max = today();
   $('dAmt').oninput = checkMin; $('dPes').oninput = checkMin;
+  for (const el of [$('dAmt'), $('dPes')]) { el.onfocus = () => el.select(); el.onblur = () => { if (el.value === '') el.value = 0; }; }
   $('dDate').onchange = fillExisting;
   $('fDriver').onsubmit = sendDriver;
   $('dFoto').onchange = addFotos;
@@ -389,8 +397,8 @@ function watchAvisos(uid, after) {
   }, () => {});
 }
 function checkMin() {
-  const v = parseFloat($('dAmt').value), p = parseFloat($('dPes').value);
-  $('dWarn').classList.toggle('hide', !(v >= 0 && v < MIN) || p > 0);
+  const v = parseFloat($('dAmt').value) || 0, p = parseFloat($('dPes').value) || 0;
+  $('dWarn').classList.toggle('hide', !(v || p) || eqUsd(v, p) >= MIN);
 }
 let lastFilled = '';
 function fillExisting() {
@@ -399,19 +407,19 @@ function fillExisting() {
   if (key === lastFilled) return;
   lastFilled = key;
   $('dSend').textContent = ex ? 'Actualizar reporte de ese día' : 'Enviar reporte';
-  if (ex) { $('dAmt').value = ex.monto || ''; $('dPes').value = ex.pesos || ''; $('dCom').value = ex.comentario || ''; $('dMsg').innerHTML = `<div class="ok">Ya enviaste el reporte del ${esc(nice(f))}: ${esc(amt(+ex.monto || 0, +ex.pesos || 0))}. Puedes corregirlo si te equivocaste.</div>`; }
-  else { $('dMsg').innerHTML = ''; }
+  if (ex) { $('dAmt').value = +ex.monto || 0; $('dPes').value = +ex.pesos || 0; $('dCom').value = ex.comentario || ''; $('dMsg').innerHTML = `<div class="ok">Ya enviaste el reporte del ${esc(nice(f))}: ${esc(amt(+ex.monto || 0, +ex.pesos || 0))}. Puedes corregirlo si te equivocaste.</div>`; }
+  else { $('dMsg').innerHTML = ''; $('dAmt').value = 0; $('dPes').value = 0; }
   checkMin();
 }
 async function sendDriver(e) {
   e.preventDefault();
   const rawU = parseFloat($('dAmt').value), rawP = parseFloat($('dPes').value), fecha = $('dDate').value, comentario = $('dCom').value.trim();
-  const pesos = rawP > 0 ? rawP : 0, monto = rawU >= 0 ? rawU : (pesos ? 0 : NaN);
+  const pesos = rawP > 0 ? rawP : 0, monto = rawU > 0 ? rawU : 0;
   const msg = $('dMsg');
   if (!(monto >= 0)) { msg.innerHTML = '<div class="warn">Escribe la cantidad que reportas.</div>'; $('dAmt').focus(); return; }
   if (!validDate(fecha) || fecha > today()) { msg.innerHTML = '<div class="warn">Elige una fecha válida (hoy o antes).</div>'; return; }
   if (pendBusy) { msg.innerHTML = '<div class="note">Espera, se están preparando las fotos…</div>'; return; }
-  if (monto < MIN && !pesos && !comentario) { msg.innerHTML = '<div class="warn">Como es menos de $35, escribe el motivo en el comentario.</div>'; $('dCom').focus(); return; }
+  if (eqUsd(monto, pesos) < MIN && !comentario) { msg.innerHTML = '<div class="warn">Como es menos del mínimo de $35 USD, escribe el motivo en el comentario.</div>'; $('dCom').focus(); return; }
   $('dSend').disabled = true;
   try {
     const uid = dUid || me, prev = drivers[uid]?.days?.[fecha];
@@ -516,11 +524,11 @@ function rows() {
   const out = [];
   for (const [uid, d] of Object.entries(drivers)) {
     if (sel !== 'all' && sel !== uid) continue;
-    for (const [f, r] of Object.entries(d.days)) out.push({uid, f, monto: +r.monto || 0, pesos: +r.pesos || 0, comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || '')});
+    for (const [f, r] of Object.entries(d.days)) out.push({uid, f, monto: +r.monto || 0, pesos: +r.pesos || 0, eq: eqUsd(r.monto, r.pesos), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || '')});
   }
   return out.sort((a, b) => b.f.localeCompare(a.f));
 }
-const sumBy = (rs, keyFn) => rs.reduce((m, r) => { const k = keyFn(r); m[k] = (m[k] || 0) + r.monto; return m; }, {});
+const sumBy = (rs, keyFn) => rs.reduce((m, r) => { const k = keyFn(r); m[k] = (m[k] || 0) + r.eq; return m; }, {});
 
 function renderOwner() {
   if (isOwnerView) renderDriverPreview();
@@ -533,12 +541,13 @@ function renderOwner() {
 
   const rs = rows();
   const t = today(), wk = monday(t), mo = t.slice(0, 7);
-  const byDay = sumBy(rs, r => r.f);
+  const byDay = sumBy(rs, r => r.f), byDayP = {};
+  rs.forEach(r => { if (r.pesos) byDayP[r.f] = (byDayP[r.f] || 0) + r.pesos / TC; });
   const wkRows = rs.filter(r => r.f >= wk && r.f <= t), moRows = rs.filter(r => r.f.startsWith(mo));
-  const wkTot = wkRows.reduce((s, r) => s + r.monto, 0), moTot = moRows.reduce((s, r) => s + r.monto, 0);
-  const sumP = a => a.reduce((s, r) => s + r.pesos, 0), wkP = sumP(wkRows), moP = sumP(moRows), todayP = sumP(rs.filter(r => r.f === t));
+  const sumE = a => a.reduce((s, r) => s + r.eq, 0), sumU = a => a.reduce((s, r) => s + r.monto, 0), wkTot = sumE(wkRows), moTot = sumE(moRows);
+  const sumP = a => a.reduce((s, r) => s + r.pesos, 0);
   const prevWk = addDays(wk, -7), prevWkSame = addDays(t, -7);
-  const prevTot = rs.filter(r => r.f >= prevWk && r.f <= prevWkSame).reduce((s, r) => s + r.monto, 0);
+  const prevTot = sumE(rs.filter(r => r.f >= prevWk && r.f <= prevWkSame));
   const moDays = Object.keys(byDay).filter(f => f.startsWith(mo));
   const avg = moDays.length ? moTot / moDays.length : 0;
   const low = moRows.filter(isLow).length;
@@ -549,34 +558,37 @@ function renderOwner() {
   const expected = elapsed * MIN;
   const todayAmt = byDay[t];
   const delta = wkTot - prevTot;
-  const pend = rs.filter(r => !r.pagado), pendTot = pend.reduce((s, r) => s + r.monto, 0), pendP = sumP(pend), pendN = pend.length;
+  const pend = rs.filter(r => !r.pagado), pendTot = sumU(pend), pendP = sumP(pend), pendN = pend.length;
   renderDueOwner(rs, pend, pendTot, pendP);
 
   if (!rs.length) {
     $('kpis').innerHTML = `<div class="kpi main" style="grid-column:1/-1"><span class="l">Todavía no hay reportes</span><b>$0</b><span class="s">Mándale a Marco su liga (abajo, en “Liga de Marco”). Cuando envíe su primer reporte aparecerá aquí al instante. También puedes registrar uno tú con “+ Registrar un reporte”.</span></div>`;
   } else {
+    const br = (a, extra) => { const u = sumU(a), p = sumP(a); return (p ? money(u) + ' USD + ' + money(p) + ' MXN' : '') + (p && extra ? ' · ' : '') + (extra || ''); };
+    const todayRows = rs.filter(r => r.f === t);
     $('kpis').innerHTML = [
-      ['main', 'Esta semana', money(wkTot) + ' USD', (wkP ? '+ ' + money(wkP) + ' MXN · ' : '') + (delta >= 0 ? '▲ ' : '▼ ') + money(Math.abs(delta)) + ' vs. la semana pasada a esta altura'],
-      ['', 'Este mes · ' + MES[+mo.slice(5) - 1], money(moTot) + ' USD', (moP ? '+ ' + money(moP) + ' MXN · ' : '') + 'Mínimo esperado: ' + money(expected) + (moTot >= expected ? ' ✓' : ' · faltan ' + money(expected - moTot))],
-      ['', 'Por cobrar', money(pendTot) + ' USD', (pendP ? '+ ' + money(pendP) + ' MXN · ' : '') + (pendN ? pendN + (pendN === 1 ? ' día' : ' días') + ' sin entregar · próxima entrega ' + nextDueText() : 'Todo entregado ✓')],
-      ['', 'Hoy', todayAmt != null ? money(todayAmt) + ' USD' : '—', todayAmt != null ? (todayP ? '+ ' + money(todayP) + ' MXN · ' : '') + (todayAmt < MIN && !todayP ? 'Abajo del mínimo' : 'Reporte recibido') : 'Aún no llega el reporte'],
-      ['', 'Promedio diario del mes', money(avg), moDays.length + ' días con reporte'],
+      ['main', 'Esta semana', usdEq(wkTot), br(wkRows, (delta >= 0 ? '▲ ' : '▼ ') + money(Math.abs(delta)) + ' vs. la semana pasada a esta altura')],
+      ['', 'Este mes · ' + MES[+mo.slice(5) - 1], usdEq(moTot), br(moRows, 'Mínimo esperado: ' + money(expected) + (moTot >= expected ? ' ✓' : ' · faltan ' + money(expected - moTot)))],
+      ['', 'Por cobrar', amt(pendTot, pendP), pendN ? pendN + (pendN === 1 ? ' día' : ' días') + ' sin entregar · próxima entrega ' + nextDueText() : 'Todo entregado ✓'],
+      ['', 'Hoy', todayAmt != null ? usdEq(todayAmt) : '—', todayAmt != null ? br(todayRows, todayAmt < MIN ? 'Abajo del mínimo' : 'Reporte recibido') : 'Aún no llega el reporte'],
+      ['', 'Promedio diario del mes', usdEq(avg), moDays.length + ' días con reporte'],
       ['', 'Días abajo de $35', String(low), 'en ' + MES[+mo.slice(5) - 1]],
       ['', 'Días sin reporte', String(missing), 'en ' + MES[+mo.slice(5) - 1] + ', hasta hoy']
-    ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v)}</b><span class="s">${esc(s)}</span></div>`).join('');
+    ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b class="${v.includes('+') ? 'sm' : ''}">${esc(v).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b><span class="s">${esc(s)}</span></div>`).join('');
   }
 
-  daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); daily.push({f, v: byDay[f] ?? null}); }
-  weeks = []; for (let i = 11; i >= 0; i--) { const w = addDays(wk, -7 * i); weeks.push({f: w, v: rs.filter(r => r.f >= w && r.f <= addDays(w, 6)).reduce((s, r) => s + r.monto, 0)}); }
+  daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); daily.push({f, v: byDay[f] ?? null, p: byDayP[f] || 0}); }
+  weeks = []; for (let i = 11; i >= 0; i--) { const w = addDays(wk, -7 * i); const wr = rs.filter(r => r.f >= w && r.f <= addDays(w, 6)); weeks.push({f: w, v: sumE(wr), p: sumP(wr) / TC}); }
   drawDaily(); drawWeek();
-  allByDay = byDay;
+  allByDay = byDay; allByDayP = byDayP;
   renderYear();
 
   const months = {};
   Object.entries(byDay).forEach(([f, v]) => { const k = f.slice(0, 7); (months[k] = months[k] || []).push(v); });
+  const mPes = {}; rs.forEach(r => { if (r.pesos) { const k = r.f.slice(0, 7); mPes[k] = (mPes[k] || 0) + r.pesos; } });
   const mk = Object.keys(months).sort().reverse();
-  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Total</th><th class="num">Prom.</th></tr></thead><tbody>' +
-    (mk.length ? mk.map(k => { const a = months[k], s = a.reduce((x, y) => x + y, 0); return `<tr><td>${esc(monthName(k))}</td><td class="num">${a.length}</td><td class="num"><strong>${esc(money(s))}</strong></td><td class="num">${esc(money(s / a.length))}</td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Total (USD)</th><th class="num">En pesos</th><th class="num">Prom.</th></tr></thead><tbody>' +
+    (mk.length ? mk.map(k => { const a = months[k], s = a.reduce((x, y) => x + y, 0); return `<tr><td>${esc(monthName(k))}</td><td class="num">${a.length}</td><td class="num"><strong>${esc(money(s))}</strong></td><td class="num">${mPes[k] ? esc(money(mPes[k])) + ' MXN' : '—'}</td><td class="num">${esc(money(s / a.length))}</td></tr>`; }).join('') : '<tr><td colspan="5" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 
   const mSel = $('oMonth'), cur = mSel.value;
   const mOpts = (mk.length ? mk : [mo]);
@@ -588,7 +600,7 @@ function renderOwner() {
   $('cms').innerHTML = cms.length ? cms.map(r => `<div class="cm ${r.leido ? '' : 'new'}"><div class="note">${esc(nice(r.f))}${ids.length > 1 ? ' · ' + esc(nm(r.uid)) : ''} · ${esc(amt(r.monto, r.pesos))}</div>${r.comentario ? `<p>${esc(r.comentario)}</p>` : ''}${r.fotos.length ? `<div class="thumbs" style="margin:6px 0 8px">${r.fotos.map(id => `<button type="button" class="thb" data-foto="${esc(r.uid)}|${esc(id)}" aria-label="Ver foto"><img class="th" alt=""></button>`).join('')}</div>` : ''}${r.leido ? '<span class="note">Leído</span>' : `<button class="rowbtn" data-read="${esc(r.uid)}|${esc(r.f)}">Marcar como leído</button>`}</div>`).join('') : '<p class="note">Cuando Marco escriba algo o mande fotos del taxi, lo verás aquí.</p>';
   loadThumbs($('cms'));
 }
-let daily = [], weeks = [], allByDay = {}, yearData = null;
+let daily = [], weeks = [], allByDay = {}, allByDayP = {}, yearData = null;
 
 function renderTable() {
   const m = $('oMonth').value, multi = Object.keys(drivers).length > 1;
@@ -689,6 +701,9 @@ function renderPay() {
   if (ok) { $('dWa').href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hola Fernando, '); $('dWaNum').textContent = 'Número: +' + wa; }
 }
 function watchPay() {
+  db.doc('ajustes/cambio').onSnapshot(s => { const v = +(s.exists ? s.data().tc : 0); TC = v >= 1 && v < 1000 ? v : 18; if (document.activeElement !== $('oTc')) $('oTc').value = TC; $('dHint').innerHTML = 'Mínimo diario: <strong>$35 USD</strong> o su equivalente en pesos (1 USD = ' + esc(money(TC)) + ' MXN).'; checkMin(); if (amOwner) renderOwner(); }, () => {});
+  $('fTc').onsubmit = async e => { e.preventDefault(); const v = parseFloat($('oTc').value); if (!(v >= 1 && v < 1000)) { $('oTcMsg').textContent = 'Escribe un número válido.'; return; }
+    try { await db.doc('ajustes/cambio').set({tc: v, actualizado: new Date().toISOString()}); $('oTcMsg').textContent = 'Guardado ✓'; setTimeout(() => $('oTcMsg').textContent = '', 2500); } catch { $('oTcMsg').textContent = 'No se pudo guardar.'; } };
   db.doc('ajustes/pago').onSnapshot(s => { pago = s.exists ? s.data() : null; renderPay(); }, () => {});
   const copy = async (e, out) => { const b = e.target.closest('[data-copy]'); if (!b || !pago) return; const raw = String(pago[b.dataset.copy] || ''), v = ['beneficiario', 'institucion'].includes(b.dataset.copy) ? raw.trim() : raw.replace(/\s+/g, '');
     try { await navigator.clipboard.writeText(v); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo'; } setTimeout(() => b.textContent = 'Copiar', 2000); };
@@ -757,11 +772,11 @@ function renderYear() {
   const yP = rows().filter(r => r.f.startsWith(y)).reduce((s, r) => s + r.pesos, 0);
   const prevSame = ent.filter(([f]) => f.startsWith(py) && f.slice(5) <= (y === cy ? t.slice(5) : '12-31')).reduce((s, [, v]) => s + v, 0);
   const months = Array.from({length: 12}, (_, i) => { const k = y + '-' + pad(i + 1), kp = py + '-' + pad(i + 1);
-    const v = inY.filter(([f]) => f.startsWith(k)).reduce((s, [, x]) => s + x, 0);
+    const v = inY.filter(([f]) => f.startsWith(k)).reduce((s, [, x]) => s + x, 0), vp = inY.filter(([f]) => f.startsWith(k)).reduce((s, [f]) => s + (allByDayP[f] || 0), 0);
     const pv = ent.filter(([f]) => f.startsWith(kp)).reduce((s, [, x]) => s + x, 0);
     const dim = new Date(+y, i + 1, 0).getDate();
     let days = dim; if (k === t.slice(0, 7)) days = +t.slice(8); else if (k > t.slice(0, 7)) days = 0;
-    return {i, v, pv, exp: days * MIN, n: inY.filter(([f]) => f.startsWith(k)).length}; });
+    return {i, v, vp, pv, exp: days * MIN, n: inY.filter(([f]) => f.startsWith(k)).length}; });
   const withData = months.filter(m => m.n);
   const best = withData.slice().sort((a, b) => b.v - a.v)[0];
   const low = inY.filter(([, v]) => v < MIN).length;
@@ -771,19 +786,19 @@ function renderYear() {
   let elapsed = 0; if (start <= end) for (let f = start; f <= end; f = addDays(f, 1)) elapsed++;
   const exp = elapsed * MIN;
   $('yKpis').innerHTML = (inY.length ? [
-    ['main', 'Total ' + y, money(tot) + ' USD', (yP ? '+ ' + money(yP) + ' MXN · ' : '') + (prevSame ? (tot >= prevSame ? '▲ ' : '▼ ') + money(Math.abs(tot - prevSame)) + ' vs. ' + py + (y === cy ? ' a la misma fecha' : '') : 'Sin datos de ' + py + ' para comparar')],
+    ['main', 'Total ' + y, usdEq(tot), (yP ? 'incluye ' + money(yP) + ' MXN · ' : '') + (prevSame ? (tot >= prevSame ? '▲ ' : '▼ ') + money(Math.abs(tot - prevSame)) + ' vs. ' + py + (y === cy ? ' a la misma fecha' : '') : 'Sin datos de ' + py + ' para comparar')],
     ['', 'Mínimo esperado del año', money(exp), tot >= exp ? 'Cumplido ✓' : 'Faltan ' + money(exp - tot)],
     ['', 'Promedio mensual', money(withData.length ? tot / withData.length : 0), withData.length + (withData.length === 1 ? ' mes' : ' meses') + ' con reportes'],
     ['', 'Promedio diario', money(tot / inY.length), inY.length + ' días con reporte'],
     ['', 'Mejor mes', best ? MES[best.i][0].toUpperCase() + MES[best.i].slice(1) : '—', best ? money(best.v) : ''],
     ['', 'Días abajo de $35', String(low), 'en ' + y]
-  ] : [['main', 'Total ' + y, '$0', 'No hay reportes en ' + y]]).map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v)}</b><span class="s">${esc(s)}</span></div>`).join('');
+  ] : [['main', 'Total ' + y, '$0', 'No hay reportes en ' + y]]).map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b><span class="s">${esc(s)}</span></div>`).join('');
   yearData = months;
   drawYear();
   const byYear = {};
   ent.forEach(([f, v]) => { const k = f.slice(0, 4); const o = byYear[k] = byYear[k] || {s: 0, n: 0, m: new Set()}; o.s += v; o.n++; o.m.add(f.slice(0, 7)); });
   const yk = Object.keys(byYear).sort().reverse();
-  $('tYear').innerHTML = '<thead><tr><th>Año</th><th class="num">Días</th><th class="num">Total</th><th class="num">Prom. mes</th></tr></thead><tbody>' +
+  $('tYear').innerHTML = '<thead><tr><th>Año</th><th class="num">Días</th><th class="num">Total (USD)</th><th class="num">Prom. mes</th></tr></thead><tbody>' +
     (yk.length ? yk.map(k => { const o = byYear[k]; return `<tr><td>${esc(k)}</td><td class="num">${o.n}</td><td class="num"><strong>${esc(money(o.s))}</strong></td><td class="num">${esc(money(o.s / o.m.size))}</td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 }
 function drawYear() {
@@ -797,7 +812,9 @@ function drawYear() {
   yearData.forEach(m => {
     const x = L + m.i * bw;
     if (m.pv) g += `<rect x="${x + bw * .1}" y="${y(m.pv)}" width="${bw * .8}" height="${y(0) - y(m.pv)}" rx="3" fill="var(--line)"><title>${esc(MES[m.i])} año anterior: ${esc(money(m.pv))}</title></rect>`;
-    if (m.v) g += `<rect x="${x + bw * .25}" y="${y(m.v)}" width="${bw * .5}" height="${y(0) - y(m.v)}" rx="2" fill="var(--y)"><title>${esc(MES[m.i])}: ${esc(money(m.v))} (${m.n} días)</title></rect>`;
+    if (m.v) { const tt = `<title>${esc(MES[m.i])}: ${esc(money(m.v))} USD (${m.n} días)${m.vp ? ' · incluye ' + esc(money(m.vp * TC)) + ' MXN' : ''}</title>`;
+      g += `<rect x="${x + bw * .25}" y="${y(m.v)}" width="${bw * .5}" height="${y(0) - y(m.v)}" rx="2" fill="var(--y)">${tt}</rect>`;
+      if (m.vp) g += `<rect x="${x + bw * .25}" y="${y(m.v)}" width="${bw * .5}" height="${y(m.v - m.vp) - y(m.v)}" rx="2" fill="var(--pes)">${tt}</rect>`; }
     if (m.exp) g += `<line x1="${x + bw * .08}" x2="${x + bw * .92}" y1="${y(m.exp)}" y2="${y(m.exp)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
     const lab = W < 520 ? MES[m.i][0].toUpperCase() : MES[m.i].slice(0, 3);
     g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${lab}</text>`;
@@ -818,7 +835,9 @@ function drawDaily() {
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">$${v}</text>`;
   daily.forEach((d, i) => {
     const x = L + i * bw;
-    if (d.v != null) g += `<rect x="${x + bw * .15}" y="${y(d.v)}" width="${bw * .7}" height="${Math.max(1, y(0) - y(d.v))}" rx="2" fill="${d.v < MIN ? 'var(--red)' : 'var(--y)'}"><title>${esc(nice(d.f))}: ${esc(money(d.v))}</title></rect>`;
+    if (d.v != null) { const tt = `<title>${esc(nice(d.f))}: ${esc(money(d.v))} USD${d.p ? ' (incluye pesos: ' + esc(money(d.p * TC)) + ' MXN)' : ''}</title>`, u = d.v - d.p;
+      g += `<rect x="${x + bw * .15}" y="${y(d.v)}" width="${bw * .7}" height="${Math.max(1, y(0) - y(d.v))}" rx="2" fill="${d.v < MIN ? 'var(--red)' : 'var(--y)'}">${tt}</rect>`;
+      if (d.p && d.v >= MIN) g += `<rect x="${x + bw * .15}" y="${y(d.v)}" width="${bw * .7}" height="${Math.max(1, y(u) - y(d.v))}" rx="2" fill="var(--pes)">${tt}</rect>`; }
     else g += `<circle cx="${x + bw / 2}" cy="${y(0) - 3}" r="2" fill="var(--mute)"><title>${esc(nice(d.f))}: sin reporte</title></circle>`;
     const every = W < 520 ? 10 : 5;
     if ((daily.length - 1 - i) % every === 0) { const dt = parse(d.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
@@ -839,7 +858,9 @@ function drawWeek() {
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">$${v}</text>`;
   weeks.forEach((w, i) => {
     const x = L + i * bw, last = i === weeks.length - 1;
-    g += `<rect x="${x + bw * .18}" y="${y(w.v)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(w.v))}" rx="3" fill="${last ? 'var(--ink)' : 'var(--y)'}"><title>Semana del ${esc(nice(w.f))}: ${esc(money(w.v))}</title></rect>`;
+    const tt = `<title>Semana del ${esc(nice(w.f))}: ${esc(money(w.v))} USD${w.p ? ' (incluye pesos: ' + esc(money(w.p * TC)) + ' MXN)' : ''}</title>`;
+    g += `<rect x="${x + bw * .18}" y="${y(w.v)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(w.v))}" rx="3" fill="${last ? 'var(--ink)' : 'var(--y)'}">${tt}</rect>`;
+    if (w.p) g += `<rect x="${x + bw * .18}" y="${y(w.v)}" width="${bw * .64}" height="${Math.max(0, y(w.v - w.p) - y(w.v))}" rx="3" fill="var(--pes)">${tt}</rect>`;
     if (W >= 520 || i % 2 === 1) { const dt = parse(w.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
   });
   g += `<line x1="${L}" x2="${W - R}" y1="${y(MIN * 7)}" y2="${y(MIN * 7)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/>${W < 520 ? '' : `<text x="${W - R}" y="${y(MIN * 7) - 5}" text-anchor="end" font-size="12" fill="var(--mute)">mínimo semanal ${money(MIN * 7)}</text>`}`;
@@ -858,12 +879,12 @@ function openEdit(ref) {
   if (ref) {
     const r = drivers[ref.uid].days[ref.f];
     $('eTitle').textContent = 'Editar reporte';
-    $('eDrv').value = ref.uid; $('eDate').value = ref.f; $('eAmt').value = r.monto ?? ''; $('ePes').value = r.pesos || ''; $('eCom').value = r.comentario || ''; $('ePaid').checked = !!r.pagado;
+    $('eDrv').value = ref.uid; $('eDate').value = ref.f; $('eAmt').value = +r.monto || 0; $('ePes').value = +r.pesos || 0; $('eCom').value = r.comentario || ''; $('ePaid').checked = !!r.pagado;
     $('eDrv').disabled = $('eDate').disabled = true; $('eDel').classList.remove('hide');
   } else {
     $('eTitle').textContent = 'Registrar un reporte';
     $('eDrv').value = sel !== 'all' ? sel : (Object.keys(drivers).find(id => id !== me) || me);
-    $('eDate').value = today(); $('eAmt').value = ''; $('ePes').value = ''; $('eCom').value = ''; $('ePaid').checked = false;
+    $('eDate').value = today(); $('eAmt').value = 0; $('ePes').value = 0; $('eCom').value = ''; $('ePaid').checked = false;
     $('eDrv').disabled = $('eDate').disabled = false; $('eDel').classList.add('hide');
   }
   $('eDate').max = today();
@@ -872,7 +893,7 @@ function openEdit(ref) {
 function closeEdit() { $('ov').classList.add('hide'); editing = null; }
 async function saveEdit(e) {
   e.preventDefault();
-  const uid = $('eDrv').value, f = $('eDate').value, rawP = parseFloat($('ePes').value), pesos = rawP > 0 ? rawP : 0, rawU = parseFloat($('eAmt').value), monto = rawU >= 0 ? rawU : (pesos ? 0 : NaN), comentario = $('eCom').value.trim();
+  const uid = $('eDrv').value, f = $('eDate').value, rawP = parseFloat($('ePes').value), pesos = rawP > 0 ? rawP : 0, rawU = parseFloat($('eAmt').value), monto = rawU > 0 ? rawU : 0, comentario = $('eCom').value.trim();
   if (!(monto >= 0)) { $('eMsg').textContent = 'Escribe una cantidad.'; return; }
   if (!validDate(f) || f > today()) { $('eMsg').textContent = 'Elige una fecha válida.'; return; }
   const prev = drivers[uid]?.days?.[f];
