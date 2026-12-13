@@ -1215,10 +1215,10 @@ function renderYear() {
   yearData = months;
   drawYear();
   const byYear = {};
-  ent.forEach(([f, v]) => { const k = f.slice(0, 4); const o = byYear[k] = byYear[k] || {s: 0, n: 0, m: new Set()}; o.s += v; o.n++; o.m.add(f.slice(0, 7)); });
+  allR.forEach(r => { const k = r.f.slice(0, 4), o = byYear[k] = byYear[k] || {u: 0, p: 0, d: new Set(), m: new Set()}; o.u += r.monto; o.p += r.pesos; o.d.add(r.f); o.m.add(r.f.slice(0, 7)); });
   const yk = Object.keys(byYear).sort().reverse();
-  $('tYear').innerHTML = '<thead><tr><th>Año</th><th class="num">Días</th><th class="num">Total (USD)</th><th class="num">Prom. mes</th></tr></thead><tbody>' +
-    (yk.length ? yk.map(k => { const o = byYear[k]; return `<tr><td>${esc(k)}</td><td class="num">${o.n}</td><td class="num"><strong>${esc(money(o.s))}</strong></td><td class="num">${esc(money(o.s / o.m.size))}</td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+  $('tYear').innerHTML = '<thead><tr><th>Año</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th></tr></thead><tbody>' +
+    (yk.length ? yk.map(k => { const o = byYear[k], nm = o.m.size; return `<tr><td>${esc(k)}</td><td class="num">${o.d.size}</td><td class="num"><strong>${esc(money(o.u))}</strong><br><span class="note">${esc(money(o.u / nm))}/mes</span></td><td class="num"><strong>${esc(money(o.p))}</strong><br><span class="note">${esc(money(o.p / nm))}/mes</span></td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 }
 function drawYear() {
   const s = $('cYear'), W = s.clientWidth, H = s.clientHeight; if (!W || !yearData) return;
