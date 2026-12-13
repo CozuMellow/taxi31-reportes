@@ -74,7 +74,8 @@ button:disabled{opacity:.5;cursor:default}
 .meter input:focus-visible{outline:none}
 .meter:focus-within{box-shadow:inset 0 -4px 0 var(--led),0 6px 18px rgba(0,0,0,.18)}
 .q{font-weight:700;font-size:17px;margin:18px 0 8px;display:block}
-.hint{margin:8px 0 0}
+.calc{margin-top:12px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}.calcH{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px;font-size:15px}
+.calcR{display:grid;grid-template-columns:auto 1fr auto auto 1fr;gap:8px;align-items:center}.calcR label{margin:0;font-weight:700;font-size:14px}.calcR input{min-height:40px;padding:6px 10px}.calcR span{color:var(--mute)}
 .dateRow{display:flex;align-items:center;gap:12px}.dateRow label{margin:0;flex:0 0 auto}.dateRow input{flex:1}
 .meter input{-moz-appearance:textfield;appearance:textfield}.meter input::-webkit-inner-spin-button,.meter input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .meter input::placeholder{color:#5c1c18;text-shadow:none}
@@ -145,7 +146,10 @@ pre,.scroll{overflow-x:auto}
       <div class="meter"><label class="mrow" for="dAmt"><span class="cc">USD<small>dólares</small></span><span class="sym">$</span><input id="dAmt" class="amt" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label></div>
       <label for="dPes" class="q">Reporte en pesos</label>
       <div class="meter"><label class="mrow" for="dPes"><span class="cc">MXN<small>pesos</small></span><span class="sym">$</span><input id="dPes" class="amt" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
-      <p class="note hint" id="dHint">Mínimo diario: <strong>$35 USD</strong> (los pesos cuentan al tipo de cambio).</p>
+      <div class="calc" aria-labelledby="cTit">
+        <div class="calcH"><strong id="cTit">Calculadora</strong><span class="note" id="cTc"></span></div>
+        <div class="calcR"><label for="cUsd">USD</label><input id="cUsd" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span aria-hidden="true">⇄</span><label for="cMxn">MXN</label><input id="cMxn" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+      </div>
       <div id="dWarn" class="warn hide">Es menos del mínimo de $35 USD. Escribe abajo el motivo.</div>
       <label for="dCom">Comentario o sugerencia <span class="note">(opcional)</span></label>
       <textarea id="dCom" maxlength="1000" placeholder="Ej.: la llanta trasera está baja, el aire no enfría, servicio de aceite pronto…"></textarea>
@@ -337,7 +341,8 @@ function initDriverUI() {
   $('dDate').value = today();
   $('dDate').max = today();
   $('dAmt').oninput = checkMin; $('dPes').oninput = checkMin;
-  for (const el of [$('dAmt'), $('dPes')]) { el.onfocus = () => el.select(); el.onblur = () => { if (el.value === '') el.value = 0; }; }
+  $('cUsd').oninput = () => calcFrom('usd'); $('cMxn').oninput = () => calcFrom('mxn');
+  for (const el of [$('dAmt'), $('dPes'), $('cUsd'), $('cMxn')]) { el.onfocus = () => el.select(); el.onblur = () => { if (el.value === '') el.value = 0; }; }
   $('dDate').onchange = fillExisting;
   $('fDriver').onsubmit = sendDriver;
   $('dFoto').onchange = addFotos;
@@ -709,12 +714,18 @@ async function loadSanJorge() {
     if (v >= 5 && v < 100) { tcAuto = {v, f: String(j.actualizado || '')}; applyTc(); }
   } catch {}
 }
+function calcFrom(src) {
+  const r2 = n => String(Math.round(n * 100) / 100);
+  if (src === 'usd') { const u = parseFloat($('cUsd').value); $('cMxn').value = u >= 0 ? r2(u * TC) : 0; }
+  else { const m = parseFloat($('cMxn').value); $('cUsd').value = m >= 0 ? r2(m / TC) : 0; }
+}
 function applyTc() {
   TC = tcAuto ? tcAuto.v : (tcManual || 18);
   if (document.activeElement !== $('oTc')) $('oTc').value = TC;
   $('oTcMan').classList.toggle('hide', !!tcAuto);
   $('oTcInfo').innerHTML = tcAuto ? 'Tipo de cambio automático · <strong>Divisas San Jorge</strong> (compra): <strong>1 USD = ' + esc(money(TC)) + ' MXN</strong>' + (tcAuto.f ? ' · actualizado ' + esc(validDate(tcAuto.f.slice(0, 10)) ? nice(tcAuto.f.slice(0, 10)) + ' ' + tcAuto.f.slice(11) : tcAuto.f) : '') : 'Tipo de cambio para sumar los pesos (no se pudo leer San Jorge):';
-  $('dHint').innerHTML = 'Mínimo diario: <strong>$35 USD</strong> o su equivalente en pesos (1 USD = ' + esc(money(TC)) + ' MXN' + (tcAuto ? ', San Jorge' : '') + ').';
+  $('cTc').textContent = '1 USD = ' + money(TC) + ' MXN' + (tcAuto ? ' · San Jorge' : '');
+  calcFrom('usd');
   checkMin(); if (amOwner) renderOwner();
 }
 function watchPay() {
