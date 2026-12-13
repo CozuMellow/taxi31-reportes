@@ -1027,7 +1027,7 @@ function applyTc() {
   const fTxt = tcAuto?.f ? (validDate(tcAuto.f.slice(0, 10)) ? nice(tcAuto.f.slice(0, 10)) + ' ' + tcAuto.f.slice(11) : tcAuto.f) : '';
   $('dTc').innerHTML = tcAuto
     ? `<div class="tcdH"><strong>Tipo de cambio hoy</strong><span class="note">San Jorge Cozumel${fTxt ? ' · ' + esc(fTxt) : ''}</span></div><div class="tcdV"><div><span class="note">Compra</span><b>$${tcAuto.v.toFixed(2)}</b></div>${tcAuto.ve ? `<div><span class="note">Venta</span><b>$${tcAuto.ve.toFixed(2)}</b></div>` : ''}</div><div class="note">Tus pesos se cuentan a $${tcAuto.v.toFixed(2)} por dólar (precio de compra).</div>`
-    : `<div class="tcdH"><strong>Tipo de cambio</strong></div><div class="tcdV"><div><span class="note">1 USD =</span><b>${esc(money(TC))} MXN</b></div></div><div class="note">Precio que puso Fernando para contar tus pesos.</div>`;
+    : `<div class="tcdH"><strong>Tipo de cambio</strong></div><div class="tcdV"><div><span class="note">1 USD =</span><b>${esc(money(TC))} MXN</b></div></div>`;
   $('cTc').textContent = '1 USD = ' + money(TC) + ' MXN' + (tcAuto ? ' · San Jorge' : '');
   calcFrom('usd');
   checkMin(); if (amOwner) renderOwner();
