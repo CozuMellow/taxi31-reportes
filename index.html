@@ -154,6 +154,10 @@ pre,.scroll{overflow-x:auto}
         <label for="aMonto">¿Cuánto transferiste?</label><input id="aMonto" type="number" inputmode="decimal" min="0" step="0.5">
         <label for="aMet">¿Cómo?</label><select id="aMet"><option>Transferencia</option><option>Depósito</option></select>
         <label for="aRef">Referencia o nota <span class="note">(opcional)</span></label><input id="aRef" maxlength="200" placeholder="Ej.: folio 12345, desde BBVA">
+        <label for="aCap">Captura del comprobante</label>
+        <input id="aCap" class="vh" type="file" accept="image/*">
+        <label for="aCap" class="fotobtn" id="aCapBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg>Adjuntar captura de la transferencia</label>
+        <div class="thumbs" id="aCapPrev"></div>
         <div class="row"><button type="button" id="aCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="aOk">Enviar aviso</button></div>
       </form>
       <div id="payMsg" style="margin-top:6px"></div>
@@ -319,12 +323,20 @@ function initDriverUI() {
   $('dDate').onchange = fillExisting;
   $('fDriver').onsubmit = sendDriver;
   $('dFoto').onchange = addFotos;
+  $('aCap').onchange = async () => {
+    const f = $('aCap').files[0]; $('aCap').value = ''; if (!f) return;
+    capBusy = true; $('payMsg').innerHTML = '<div class="note">Preparando captura…</div>';
+    try { capImg = await shrink(f, 1800); $('payMsg').innerHTML = capImg ? '' : '<div class="warn">La imagen es muy pesada. Prueba recortándola.</div>'; }
+    catch { capImg = null; $('payMsg').innerHTML = '<div class="warn">No se pudo abrir la imagen. Prueba con otra captura.</div>'; }
+    capBusy = false; renderCap();
+  };
+  $('aCapPrev').onclick = e => { if (e.target.closest('[data-rmcap]')) { capImg = null; renderCap(); } };
   $('dThumbs').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { pendFotos.splice(+b.dataset.rm, 1); renderPend(); } };
   $('fotoClose').onclick = () => $('ovFoto').classList.add('hide');
   $('ovFoto').onclick = e => { if (e.target.id === 'ovFoto') $('ovFoto').classList.add('hide'); };
   $('dAviso').onclick = () => {
     const tot = Object.values(drivers[dUid]?.days || {}).filter(r => !r.pagado).reduce((s, r) => s + (+r.monto || 0), 0);
-    $('aMonto').value = tot || ''; $('aRef').value = ''; $('payMsg').innerHTML = '';
+    $('aMonto').value = tot || ''; $('aRef').value = ''; $('payMsg').innerHTML = ''; capImg = null; renderCap();
     $('fAviso').classList.remove('hide'); $('dAviso').classList.add('hide'); $('aMonto').focus(); };
   $('aCancel').onclick = () => { $('fAviso').classList.add('hide'); $('dAviso').classList.remove('hide'); };
   $('fAviso').onsubmit = async e => {
@@ -333,7 +345,13 @@ function initDriverUI() {
     if (!(monto > 0)) { $('payMsg').innerHTML = '<div class="warn">Escribe cuánto transferiste.</div>'; return; }
     $('aOk').disabled = true;
     try {
-      await db.doc('reportes/' + (dUid || me)).collection('avisos').add({monto, metodo: $('aMet').value, ref: $('aRef').value.trim(), fecha: today(), creado: new Date().toISOString(), por: me, estado: null});
+      if (capBusy) { $('payMsg').innerHTML = '<div class="note">Espera, se está preparando la captura…</div>'; $('aOk').disabled = false; return; }
+      if (!capImg) { $('payMsg').innerHTML = '<div class="warn">Adjunta la captura de la transferencia para que el dueño pueda revisarla.</div>'; $('aOk').disabled = false; return; }
+      const uid = dUid || me, now = new Date().toISOString();
+      let comprobante = null;
+      if (capImg) { comprobante = today() + '_cap_' + Math.random().toString(36).slice(2, 9); $('payMsg').innerHTML = '<div class="note">Subiendo captura…</div>'; await db.doc('reportes/' + uid + '/fotos/' + comprobante).set({img: capImg, fecha: today(), creado: now, tipo: 'comprobante'}); }
+      await db.doc('reportes/' + uid).collection('avisos').add({monto, metodo: $('aMet').value, ref: $('aRef').value.trim(), comprobante, fecha: today(), creado: now, por: me, estado: null});
+      capImg = null; renderCap();
       $('fAviso').classList.add('hide'); $('dAviso').classList.remove('hide');
       $('payMsg').innerHTML = `<div class="ok">Aviso enviado: ${esc(money(monto))}. El dueño lo confirmará cuando le llegue.</div>`;
     } catch { $('payMsg').innerHTML = '<div class="warn">No se pudo enviar el aviso. Intenta otra vez.</div>'; }
@@ -410,7 +428,7 @@ async function sendDriver(e) {
 function renderDriverList() {
   renderDueDriver();
   const av = Object.entries(drivers[dUid]?.avisos || {}).sort((a, b) => String(b[1].creado).localeCompare(String(a[1].creado))).slice(0, 3);
-  $('dAvisos').innerHTML = av.map(([, a]) => `<li><span>${esc(a.metodo || 'Transferencia')} · ${validDate(a.fecha) ? esc(nice(a.fecha)) : ''} <span class="note">${a.estado === 'confirmado' ? '' : a.estado === 'descartado' ? '· no confirmado' : '· esperando confirmación'}</span></span><span class="num">${esc(money(+a.monto || 0))} ${a.estado === 'confirmado' ? '<span class="pill">Recibido ✓</span>' : ''}</span></li>`).join('');
+  $('dAvisos').innerHTML = av.map(([, a]) => `<li><span>${esc(a.metodo || 'Transferencia')} · ${validDate(a.fecha) ? esc(nice(a.fecha)) : ''} <span class="note">${a.comprobante ? '· con captura ' : ''}${a.estado === 'confirmado' ? '' : a.estado === 'descartado' ? '· no confirmado' : '· esperando confirmación'}</span></span><span class="num">${esc(money(+a.monto || 0))} ${a.estado === 'confirmado' ? '<span class="pill">Recibido ✓</span>' : ''}</span></li>`).join('');
   const days = Object.entries(drivers[dUid]?.days || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
   $('dList').innerHTML = days.length ? days.map(([f, d]) => `<li><span>${esc(nice(f))}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${d.monto < MIN ? 'low' : ''}">${esc(money(+d.monto || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
 }
@@ -582,11 +600,16 @@ function renderTable() {
 /* ---------- fotos ---------- */
 let pendFotos = [], pendBusy = false;
 const okImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
-async function shrink(file) {
+let capImg = null, capBusy = false;
+function renderCap() {
+  $('aCapPrev').innerHTML = capImg && okImg(capImg) ? `<div class="thw"><img class="th" alt="Captura de la transferencia" src="${capImg}"><button type="button" data-rmcap="1" aria-label="Quitar captura">×</button></div>` : '';
+  $('aCapBtn').lastChild.textContent = capImg ? 'Cambiar captura' : 'Adjuntar captura de la transferencia';
+}
+async function shrink(file, maxSide) {
   const url = URL.createObjectURL(file);
   try {
     const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    let max = 1280, q = 0.72, out = '';
+    let max = maxSide || 1280, q = 0.72, out = '';
     for (let k = 0; k < 6; k++) {
       const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
       const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
@@ -644,9 +667,10 @@ function renderDueOwner(rs, pend, pendTot) {
   const avs = [];
   for (const [uid, d] of Object.entries(drivers)) if (sel === 'all' || sel === uid) for (const [id, a] of Object.entries(d.avisos || {})) if (!a.estado) avs.push({uid, id, ...a});
   avs.sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
-  $('oDue').innerHTML = (avs.length ? avs.map(a => `<div class="cm new" style="margin-bottom:10px"><div><strong>${esc(nm(a.uid))} avisa que te hizo un${a.metodo === 'Depósito' ? ' depósito' : 'a transferencia'}</strong></div><div class="big" style="font:800 26px/1.1 'Barlow Condensed',sans-serif">${esc(money(+a.monto || 0))}</div><div class="note">${validDate(a.fecha) ? esc(nice(a.fecha)) : ''}${a.ref ? ' · ' + esc(a.ref) : ''}</div><div class="row" style="margin-top:8px"><button type="button" class="rowbtn" data-avdesc="${esc(a.uid)}|${esc(a.id)}">No me llegó</button><button type="button" class="rowbtn" style="background:var(--y);color:#fff;border-color:var(--y)" data-avok="${esc(a.uid)}|${esc(a.id)}">Ya me llegó · registrar</button></div></div>`).join('') : '') + `<div class="kpi" style="margin-bottom:12px"><span class="l">${n === today() ? 'Hoy es día de entrega' : 'Próxima entrega: ' + esc(nice(n))}</span><b>${esc(money(pendTot))}</b><span class="s">${pend.length ? 'pendiente de ' + pend.length + (pend.length === 1 ? ' día' : ' días') + ' (desde el ' + esc(nice(pend[pend.length - 1].f)) + ')' : 'No hay nada pendiente'}</span></div>` +
+  $('oDue').innerHTML = (avs.length ? avs.map(a => `<div class="cm new" style="margin-bottom:10px"><div><strong>${esc(nm(a.uid))} avisa que te hizo un${a.metodo === 'Depósito' ? ' depósito' : 'a transferencia'}</strong></div><div class="big" style="font:800 26px/1.1 'Barlow Condensed',sans-serif">${esc(money(+a.monto || 0))}</div><div class="note">${validDate(a.fecha) ? esc(nice(a.fecha)) : ''}${a.ref ? ' · ' + esc(a.ref) : ''}</div>${typeof a.comprobante === 'string' && /^[\w.~:@+-]+$/.test(a.comprobante) ? `<div class="thumbs" style="margin:8px 0 0"><button type="button" class="thb" data-foto="${esc(a.uid)}|${esc(a.comprobante)}" aria-label="Ver captura de la transferencia"><img class="th" alt=""></button><span class="note" style="align-self:center">Toca la captura para verla en grande</span></div>` : '<div class="note">Sin captura</div>'}<div class="row" style="margin-top:8px"><button type="button" class="rowbtn" data-avdesc="${esc(a.uid)}|${esc(a.id)}">No me llegó</button><button type="button" class="rowbtn" style="background:var(--y);color:#fff;border-color:var(--y)" data-avok="${esc(a.uid)}|${esc(a.id)}">Ya me llegó · registrar</button></div></div>`).join('') : '') + `<div class="kpi" style="margin-bottom:12px"><span class="l">${n === today() ? 'Hoy es día de entrega' : 'Próxima entrega: ' + esc(nice(n))}</span><b>${esc(money(pendTot))}</b><span class="s">${pend.length ? 'pendiente de ' + pend.length + (pend.length === 1 ? ' día' : ' días') + ' (desde el ' + esc(nice(pend[pend.length - 1].f)) + ')' : 'No hay nada pendiente'}</span></div>` +
     '<h3 style="font-size:18px;margin:6px 0 4px">Últimas entregas</h3><ul class="list">' +
     (hist.length ? hist.map(g => `<li><span>${esc(nice(g.f))} · ${esc(g.m || 'Entregado')}${multi ? ' · ' + esc(nm(g.uid)) : ''} <span class="note">(${g.n} ${g.n === 1 ? 'día' : 'días'})</span></span><span class="num"><strong>${esc(money(g.s))}</strong></span></li>`).join('') : '<li class="note">Cuando registres una entrega aparecerá aquí.</li>') + '</ul>';
+  loadThumbs($('oDue'));
 }
 let pago = null;
 const PAYF = [['beneficiario', 'Beneficiario', false], ['clabe', 'CLABE', true], ['institucion', 'Institución', false], ['celular', 'Celular (Dimo)', true], ['nota', 'Nota', false]];
@@ -672,6 +696,7 @@ function setupOwnerPay() {
   $('pDrv').onchange = sumPaid;
   $('pCancel').onclick = () => { $('ovPay').classList.add('hide'); avisoRef = null; };
   $('oDue').onclick = async e => {
+    const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
     const ok = e.target.closest('[data-avok]'), no = e.target.closest('[data-avdesc]');
     if (ok) { const [uid, id] = ok.dataset.avok.split('|'); const a = drivers[uid]?.avisos?.[id]; if (!a) return;
       openPaid(); avisoRef = {uid, id}; $('pDrv').value = uid; $('pMet').value = a.metodo === 'Depósito' ? 'Depósito' : 'Transferencia'; if (validDate(a.fecha)) $('pDate').value = a.fecha; sumPaid();
