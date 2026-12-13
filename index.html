@@ -733,7 +733,7 @@ function setView(v) {
   if (isOwnerView) renderDriverPreview(); else { drawDaily(); drawWeek(); drawYear(); }
 }
 function renderDriverPreview() {
-  const ids = Object.keys(drivers).filter(id => id !== me).concat(me);
+  const otros = Object.keys(drivers).filter(id => id !== me), ids = otros.length ? otros : [me]; // a nombre de Fernando solo si aún no hay chofer
   if (!dChosen || !ids.includes(dUid)) dUid = ids[0];
   $('dFor').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
   $('dFor').value = dUid;
