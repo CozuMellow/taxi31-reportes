@@ -527,7 +527,7 @@ function initDriverUI() {
   };
 }
 function startDriver(timer) {
-  $('who').textContent = 'Chofer';
+  $('who').classList.add('hide');
   $('sub').textContent = 'Hola, Marco. Envía tu reporte de hoy';
   initDriverUI();
   dUid = me;
