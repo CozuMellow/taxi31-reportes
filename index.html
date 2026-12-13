@@ -235,7 +235,7 @@ pre,.scroll{overflow-x:auto}
       <button id="oCsv" type="button">Copiar datos (CSV)</button>
       <span id="oCsvMsg" class="note"></span>
     </div>
-    <form class="tcbar" id="fTc" novalidate><span id="oTcInfo">Tipo de cambio para sumar los pesos:</span><span id="oTcMan" class="tcman"><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button></span><span class="note" id="oTcMsg"></span></form>
+    <form class="tcbar" id="fTc" novalidate><span id="oTcInfo">Tipo de cambio para sumar los pesos:</span><span id="oTcMan" class="tcman"><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button></span><button type="button" class="rowbtn" id="oTcProp">Usar mi propio tipo de cambio</button><button type="button" class="rowbtn hide" id="oTcSJ">Volver a San Jorge</button><span class="note" id="oTcMsg"></span></form>
     <div id="oFix" class="hide"></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
@@ -1019,24 +1019,34 @@ function calcFrom(src) {
   if (src === 'usd') { const u = parseFloat($('cUsd').value); $('cMxn').value = u >= 0 ? r2(u * TC) : 0; }
   else { const m = parseFloat($('cMxn').value); $('cUsd').value = m >= 0 ? r2(m / TC) : 0; }
 }
+let tcPropio = false, tcEdit = false; // tcPropio: Fernando eligió su propio tipo de cambio aunque San Jorge cargue
 function applyTc() {
-  TC = tcAuto ? tcAuto.v : (tcManual || 18);
+  const sj = tcAuto && !tcPropio;
+  TC = sj ? tcAuto.v : (tcManual || (tcAuto ? tcAuto.v : 18));
   if (document.activeElement !== $('oTc')) $('oTc').value = TC;
-  $('oTcMan').classList.toggle('hide', !!tcAuto);
-  $('oTcInfo').innerHTML = tcAuto ? 'Tipo de cambio automático · <strong>Divisas San Jorge</strong> (compra): <strong>1 USD = ' + esc(money(TC)) + ' MXN</strong>' + (tcAuto.f ? ' · actualizado ' + esc(validDate(tcAuto.f.slice(0, 10)) ? nice(tcAuto.f.slice(0, 10)) + ' ' + tcAuto.f.slice(11) : tcAuto.f) : '') : 'Tipo de cambio para sumar los pesos (no se pudo leer San Jorge):';
+  $('oTcMan').classList.toggle('hide', !!sj && !tcEdit);
+  $('oTcProp').classList.toggle('hide', !sj || tcEdit);
+  $('oTcSJ').classList.toggle('hide', !tcAuto || (!tcPropio && !tcEdit));
+  const sjTxt = tcAuto ? 'Divisas San Jorge (compra): ' + money(tcAuto.v) + ' MXN' : '';
+  $('oTcInfo').innerHTML = sj && !tcEdit ? 'Tipo de cambio automático · <strong>Divisas San Jorge</strong> (compra): <strong>1 USD = ' + esc(money(TC)) + ' MXN</strong>' + (tcAuto.f ? ' · actualizado ' + esc(validDate(tcAuto.f.slice(0, 10)) ? nice(tcAuto.f.slice(0, 10)) + ' ' + tcAuto.f.slice(11) : tcAuto.f) : '')
+    : tcPropio || tcEdit ? 'Tu tipo de cambio' + (tcPropio ? ' (en uso): <strong>1 USD = ' + esc(money(TC)) + ' MXN</strong>' : ':') + (sjTxt ? ' · <span class="note">' + esc(sjTxt) + '</span>' : '')
+    : 'Tipo de cambio para sumar los pesos (no se pudo leer San Jorge):';
   const fTxt = tcAuto?.f ? (validDate(tcAuto.f.slice(0, 10)) ? nice(tcAuto.f.slice(0, 10)) + ' ' + tcAuto.f.slice(11) : tcAuto.f) : '';
-  $('dTc').innerHTML = tcAuto
+  $('dTc').innerHTML = sj
     ? `<div class="tcdH"><strong>Tipo de cambio hoy</strong><span class="note">San Jorge Cozumel${fTxt ? ' · ' + esc(fTxt) : ''}</span></div><div class="tcdV"><div><span class="note">Compra</span><b>$${tcAuto.v.toFixed(2)}</b></div>${tcAuto.ve ? `<div><span class="note">Venta</span><b>$${tcAuto.ve.toFixed(2)}</b></div>` : ''}</div><div class="note">Tus pesos se cuentan a $${tcAuto.v.toFixed(2)} por dólar (precio de compra).</div>`
     : `<div class="tcdH"><strong>Tipo de cambio</strong></div><div class="tcdV"><div><span class="note">1 USD =</span><b>${esc(money(TC))} MXN</b></div></div>`;
-  $('cTc').textContent = '1 USD = ' + money(TC) + ' MXN' + (tcAuto ? ' · San Jorge' : '');
+  $('cTc').textContent = '1 USD = ' + money(TC) + ' MXN' + (sj ? ' · San Jorge' : '');
   calcFrom('usd');
   checkMin(); if (amOwner) renderOwner();
 }
 function watchPay() {
-  db.doc('ajustes/cambio').onSnapshot(s => { const v = +(s.exists ? s.data().tc : 0); tcManual = v >= 1 && v < 1000 ? v : null; applyTc(); }, () => {});
+  db.doc('ajustes/cambio').onSnapshot(s => { const v = +(s.exists ? s.data().tc : 0); tcManual = v >= 1 && v < 1000 ? v : null; tcPropio = !!(s.exists && s.data().propio) && !!tcManual; applyTc(); }, () => {});
   loadSanJorge(); setInterval(loadSanJorge, 30 * 60 * 1000);
   $('fTc').onsubmit = async e => { e.preventDefault(); const v = parseFloat($('oTc').value); if (!(v >= 1 && v < 1000)) { $('oTcMsg').textContent = 'Escribe un número válido.'; return; }
-    try { await db.doc('ajustes/cambio').set({tc: v, actualizado: new Date().toISOString()}); $('oTcMsg').textContent = 'Guardado ✓'; setTimeout(() => $('oTcMsg').textContent = '', 2500); } catch { $('oTcMsg').textContent = 'No se pudo guardar.'; } };
+    try { await db.doc('ajustes/cambio').set({tc: v, propio: !!tcAuto || tcPropio, actualizado: new Date().toISOString()}); tcEdit = false; $('oTcMsg').textContent = 'Guardado ✓'; setTimeout(() => $('oTcMsg').textContent = '', 2500); } catch { $('oTcMsg').textContent = 'No se pudo guardar.'; } };
+  $('oTcProp').onclick = () => { tcEdit = true; applyTc(); $('oTc').focus(); $('oTc').select(); };
+  $('oTcSJ').onclick = async () => { if (tcEdit && !tcPropio) { tcEdit = false; applyTc(); return; }
+    try { await db.doc('ajustes/cambio').set({tc: tcManual || TC, propio: false, actualizado: new Date().toISOString()}); tcEdit = false; $('oTcMsg').textContent = 'Usando San Jorge ✓'; setTimeout(() => $('oTcMsg').textContent = '', 2500); } catch { $('oTcMsg').textContent = 'No se pudo guardar.'; } };
   db.doc('ajustes/pago').onSnapshot(s => { pago = s.exists ? s.data() : null; renderPay(); }, () => {});
   const copy = async (e, out) => { const b = e.target.closest('[data-copy]'); if (!b || !pago) return; const raw = String(pago[b.dataset.copy] || ''), v = ['beneficiario', 'institucion'].includes(b.dataset.copy) ? raw.trim() : raw.replace(/\s+/g, '');
     try { await navigator.clipboard.writeText(v); b.textContent = 'Copiado ✓'; } catch { b.textContent = 'No se pudo'; } setTimeout(() => b.textContent = 'Copiar', 2000); };
