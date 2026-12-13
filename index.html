@@ -91,6 +91,7 @@ button:disabled{opacity:.5;cursor:default}
 .kpi b{display:block;font:800 clamp(30px,4vw,40px)/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .kpi .l{font-size:14px;color:var(--mute);font-weight:600}
 .kpi .s{font-size:13px;color:var(--mute)}
+.kpi b.kv{font-size:clamp(24px,3vw,32px)}.kpi b.kv+b.kv{margin-top:2px}
 .kpi b .cu{font-size:.45em;letter-spacing:.03em}
 .kpi b.sm{font-size:clamp(22px,3vw,28px)}
 .tcbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}.tcman{display:inline-flex;align-items:center;gap:8px}.tcbar label{margin:0;font-weight:700}.tcbar input{width:90px;min-height:38px;padding:6px 8px}
@@ -652,17 +653,18 @@ function renderOwner() {
   if (!rs.length) {
     $('kpis').innerHTML = `<div class="kpi main" style="grid-column:1/-1"><span class="l">Todavía no hay reportes</span><b>$0</b><span class="s">Mándale a Marco su liga (abajo, en “Liga de Marco”). Cuando envíe su primer reporte aparecerá aquí al instante. También puedes registrar uno tú con “+ Registrar un reporte”.</span></div>`;
   } else {
-    const br = (a, extra) => { const u = sumU(a), p = sumP(a); return (p ? money(u) + ' USD + ' + money(p) + ' MXN' : '') + (p && extra ? ' · ' : '') + (extra || ''); };
-    const todayRows = rs.filter(r => r.f === t);
+    const todayRows = rs.filter(r => r.f === t), prevRows = rs.filter(r => r.f >= prevWk && r.f <= prevWkSame), nMo = moDays.length || 1;
+    const two = (u, p) => [money(u) + ' USD', (p < 0 ? '−' + money(-p) : money(p)) + ' MXN'];
+    const dl = (d, cur) => (d >= 0 ? '▲ ' : '▼ ') + money(Math.abs(d)) + ' ' + cur;
     $('kpis').innerHTML = [
-      ['main', 'Esta semana', usdEq(wkTot), br(wkRows, (delta >= 0 ? '▲ ' : '▼ ') + money(Math.abs(delta)) + ' vs. la semana pasada a esta altura')],
-      ['', 'Este mes · ' + MES[+mo.slice(5) - 1], usdEq(moTot), br(moRows, 'Mínimo esperado: ' + money(expected) + (moTot >= expected ? ' ✓' : ' · faltan ' + money(expected - moTot)))],
-      ['', 'Por cobrar', amt(pendTot, pendP - cuoP), (cuoP ? 'ya con −' + money(cuoP) + ' MXN de cuotas · ' : '') + (pendN ? pendN + (pendN === 1 ? ' día' : ' días') + ' sin entregar · próxima entrega ' + nextDueText() : 'Todo entregado ✓')],
-      ['', 'Hoy', todayAmt != null ? usdEq(todayAmt) : '—', todayAmt != null ? br(todayRows, todayAmt < MIN ? 'Abajo del mínimo' : 'Reporte recibido') : 'Aún no llega el reporte'],
-      ['', 'Promedio diario del mes', usdEq(avg), moDays.length + ' días con reporte'],
-      ['', 'Días abajo de $35', String(low), 'en ' + MES[+mo.slice(5) - 1]],
-      ['', 'Días sin reporte', String(missing), 'en ' + MES[+mo.slice(5) - 1] + ', hasta hoy']
-    ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b class="${v.includes('+') ? 'sm' : ''}">${esc(v).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b><span class="s">${esc(s)}</span></div>`).join('');
+      ['main', 'Esta semana', two(sumU(wkRows), sumP(wkRows)), dl(sumU(wkRows) - sumU(prevRows), 'USD') + ' · ' + dl(sumP(wkRows) - sumP(prevRows), 'MXN') + ' vs. la semana pasada a esta altura'],
+      ['', 'Este mes · ' + MES[+mo.slice(5) - 1], two(sumU(moRows), sumP(moRows)), 'Mínimo esperado: ' + money(expected) + ' USD'],
+      ['', 'Por cobrar', two(pendTot, pendP - cuoP), (cuoP ? 'pesos ya con −' + money(cuoP) + ' MXN de cuotas · ' : '') + (pendN ? pendN + (pendN === 1 ? ' día' : ' días') + ' sin entregar · próxima entrega ' + nextDueText() : 'Todo entregado ✓')],
+      ['', 'Hoy', todayRows.length ? two(sumU(todayRows), sumP(todayRows)) : ['—'], todayRows.length ? (todayRows.some(isLow) ? 'Abajo del mínimo' : 'Reporte recibido') : 'Aún no llega el reporte'],
+      ['', 'Promedio diario del mes', two(sumU(moRows) / nMo, sumP(moRows) / nMo), moDays.length + ' días con reporte'],
+      ['', 'Días abajo de $35', [String(low)], 'en ' + MES[+mo.slice(5) - 1]],
+      ['', 'Días sin reporte', [String(missing)], 'en ' + MES[+mo.slice(5) - 1] + ', hasta hoy']
+    ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(x => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(x).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(s)}</span></div>`).join('');
   }
 
   daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); daily.push({f, v: byDay[f] ?? null, p: byDayP[f] || 0, mx: byDayMx[f] || 0}); }
