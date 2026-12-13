@@ -288,11 +288,11 @@ pre,.scroll{overflow-x:auto}
       <p class="note" style="margin-top:4px">Egresos = cuotas del sindicato + los gastos que registras tú. La gasolina que anota Marco es solo de control y no se resta. Los dólares se pasan a pesos con el tipo de cambio de cada reporte para poder restar. Aquí se cuentan todos los choferes.</p>
       <div class="kpis" id="egKpis" style="margin-bottom:16px"></div>
       <div id="gasBox" style="margin-bottom:20px">
-        <h3 style="font-size:20px;margin-bottom:8px">Gasolina por semana</h3>
+        <div class="toolbar" style="justify-content:space-between;align-items:center;margin:0 0 8px"><h3 style="font-size:20px;margin:0">Gasolina</h3><div class="seg" id="gasModo" role="group" aria-label="Ver gasolina por"><button type="button" data-gm="sem" aria-pressed="true">Semana</button><button type="button" data-gm="mes" aria-pressed="false">Mes</button><button type="button" data-gm="ano" aria-pressed="false">Año</button></div></div>
         <div class="kpis" id="gasKpis" style="margin-bottom:10px"></div>
         <div class="fig" style="min-height:220px"><svg id="cGas" role="img" aria-label="Gráfica de gasolina por semana, últimas 12 semanas"></svg></div>
-        <div class="legend"><span><i style="background:var(--gas)"></i>Gasolina (MXN)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Promedio semanal</span><span><b style="color:var(--yd)">?</b>&nbsp;Días trabajados sin gasolina anotada</span></div>
-        <p class="note" style="margin:6px 0 0">Últimas 12 semanas, de lunes a domingo. Toca una barra para ver el detalle. Solo de control.</p>
+        <div class="legend"><span><i style="background:var(--gas)"></i>Gasolina (MXN)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i><span id="gasAvgL">Promedio semanal</span></span><span><b style="color:var(--yd)">?</b>&nbsp;Días trabajados sin gasolina anotada</span></div>
+        <p class="note" style="margin:6px 0 0"><span id="gasRango">Últimas 12 semanas, de lunes a domingo.</span> Toca una barra para ver el detalle. Solo de control.</p>
       </div>
       <div class="grid2">
         <div><h3 style="font-size:20px;margin-bottom:8px">Por mes</h3><div class="scroll"><table id="tEgr"></table></div></div>
@@ -1208,23 +1208,37 @@ function gasWeeks() {
   return Array.from({length: 12}, (_, k) => { const w = addDays(wk, -7 * (11 - k)), e = addDays(w, 6), wr = rs.filter(r => r.f >= w && r.f <= e), con = wr.filter(r => r.gas > 0).length;
     return {f: w, g: wr.reduce((a, r) => a + r.gas, 0), dias: wr.length, con, sin: wr.length - con}; });
 }
+let gasModo = 'sem';
+function gasPeriods() {
+  const rs = rows(), t = today(), mk = (f, e, lbl, tit, last) => { const wr = rs.filter(r => r.f >= f && r.f <= e), con = wr.filter(r => r.gas > 0).length; return {f, lbl, tit, last, g: wr.reduce((a, r) => a + r.gas, 0), dias: wr.length, con, sin: wr.length - con}; };
+  if (gasModo === 'mes') return Array.from({length: 12}, (_, k) => { const d = parse(t.slice(0, 8) + '01'); d.setMonth(d.getMonth() - (11 - k)); const m = ymd(d).slice(0, 7), n = MES[d.getMonth()];
+    return mk(m + '-01', m + '-31', n[0].toUpperCase(), n[0].toUpperCase() + n.slice(1) + ' ' + m.slice(0, 4), k === 11); });
+  if (gasModo === 'ano') { const y0 = +t.slice(0, 4), first = rs.reduce((a, r) => Math.min(a, +r.f.slice(0, 4)), y0), ys = []; for (let y = Math.max(first, y0 - 5); y <= y0; y++) ys.push(y);
+    return ys.map(y => mk(y + '-01-01', y + '-12-31', String(y), 'Año ' + y, y === y0)); }
+  return gasWeeks().map((w, k) => { const dt = parse(w.f); return {...w, lbl: dt.getDate() + '/' + (dt.getMonth() + 1), tit: 'Semana del ' + nice(w.f), last: k === 11}; });
+}
 function drawGas() {
   const s = $('cGas'); if (!s || !amOwner) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
-  const ws = gasWeeks(), conG = ws.filter(w => w.g > 0), avg = conG.length ? conG.reduce((a, w) => a + w.g, 0) / conG.length : 0;
+  const ws = gasPeriods(), conG = ws.filter(w => w.g > 0), avg = conG.length ? conG.reduce((a, w) => a + w.g, 0) / conG.length : 0;
   const L = 54, R = 8, T = 20, B = 26, iw = W - L - R, ih = H - T - B, {top, step} = axis(Math.max(200, ...ws.map(w => w.g * 1.12)));
   const y = v => T + ih - v / top * ih, bw = iw / ws.length;
   let g = '';
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
   ws.forEach((w, i) => {
-    const x = L + i * bw, last = i === ws.length - 1;
-    const tt = `<title>${esc('Semana del ' + nice(w.f) + (last ? ' (actual)' : '') + ': ' + money(w.g) + ' MXN\n' + w.con + (w.con === 1 ? ' día con carga' : ' días con carga') + ' de ' + w.dias + ' trabajados' + (w.dias ? '\n' + money(Math.round(w.g / w.dias)) + ' MXN por día trabajado' : '') + (w.sin ? '\n' + w.sin + (w.sin === 1 ? ' día' : ' días') + ' sin gasolina anotada' : ''))}</title>`;
+    const x = L + i * bw, last = w.last;
+    const tt = `<title>${esc(w.tit + (last ? ' (en curso)' : '') + ': ' + money(w.g) + ' MXN\n' + w.con + (w.con === 1 ? ' día con carga' : ' días con carga') + ' de ' + w.dias + ' trabajados' + (w.dias ? '\n' + money(Math.round(w.g / w.dias)) + ' MXN por día trabajado' : '') + (w.sin ? '\n' + w.sin + (w.sin === 1 ? ' día' : ' días') + ' sin gasolina anotada' : ''))}</title>`;
     g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${tt}</rect>`;
     if (w.g > 0) g += `<rect x="${x + bw * .18}" y="${y(w.g)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(w.g))}" rx="3" fill="var(--gas)" opacity="${last ? .55 : 1}">${tt}</rect>`;
     if (w.sin && w.dias) g += `<text x="${x + bw / 2}" y="${y(w.g) - 5}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--yd)">?${tt}</text>`;
-    if (W >= 520 || i % 2 === 1) { const dt = parse(w.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
+    if (gasModo !== 'sem' || W >= 520 || i % 2 === 1) g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(w.lbl)}</text>`;
   });
+  $('gasAvgL').textContent = {sem: 'Promedio semanal', mes: 'Promedio mensual', ano: 'Promedio anual'}[gasModo];
+  $('gasRango').textContent = {sem: 'Últimas 12 semanas, de lunes a domingo.', mes: 'Últimos 12 meses.', ano: 'Por año (hasta 6 años).'}[gasModo];
   if (avg) g += `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${L + 4}" y="${y(avg) - 5}" text-anchor="start" font-size="12" fill="var(--mute)">promedio ${esc(money(Math.round(avg)))}</text>`;
   s.innerHTML = g;
+}
+function setupGasModo() {
+  $('gasModo').onclick = e => { const b = e.target.closest('[data-gm]'); if (!b) return; gasModo = b.dataset.gm; for (const x of $('gasModo').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); drawGas(); };
 }
 function renderGasKpis(mo, m) {
   const ws = gasWeeks(), tg = ws.reduce((a, w) => a + w.g, 0), td = ws.reduce((a, w) => a + w.dias, 0);
@@ -1474,7 +1488,7 @@ function drawWeek() {
   s.innerHTML = g;
 }
 const roCharts = new ResizeObserver(() => { drawDaily(); drawWeek(); drawYear(); drawGas(); });
-roCharts.observe($('cGas')); roCharts.observe($('cDaily')); roCharts.observe($('cWeek')); roCharts.observe($('cYear'));
+setupGasModo(); roCharts.observe($('cGas')); roCharts.observe($('cDaily')); roCharts.observe($('cWeek')); roCharts.observe($('cYear'));
 
 /* ---------- editar / registrar (dueño) ---------- */
 let editing = null;
