@@ -460,6 +460,8 @@ function initDriverUI() {
   $('dModo').onclick = e => { const b = e.target.closest('[data-modo]'); if (b) { setModo(b.dataset.modo); $('dMsg').innerHTML = ''; } };
   $('dLibT').onclick = e => { const b = e.target.closest('[data-lib]'); if (b) setLib(b.dataset.lib); };
   $('dList').onclick = async e => {
+    const ir = e.target.closest('[data-ir]');
+    if (ir) { $('dDate').value = ir.dataset.ir; fillExisting(); $('fDriver').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
     const b = e.target.closest('[data-libdel]'); if (!b) return;
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Quitar'; }, 4000); return; }
     b.disabled = true;
@@ -641,8 +643,10 @@ function renderDriverList() {
   loadThumbs($('cList'));
   const av = Object.entries(drivers[dUid]?.avisos || {}).sort((a, b) => String(b[1].creado).localeCompare(String(a[1].creado))).slice(0, 3);
   $('dAvisos').innerHTML = av.map(([, a]) => `<li><span>${esc(a.metodo || 'Transferencia')} · ${validDate(a.fecha) ? esc(nice(a.fecha)) : ''} <span class="note">${a.comprobante ? '· con captura ' : ''}${a.estado === 'confirmado' ? '' : a.estado === 'descartado' ? '· no confirmado' : '· esperando confirmación'}</span></span><span class="num">${a.estado === 'confirmado' ? '<span class="pill">Recibido ✓</span>' : ''}</span></li>`).join('');
-  const days = Object.entries(drivers[dUid]?.days || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
-  $('dList').innerHTML = days.length ? days.map(([f, d]) => libreOf(d) ? `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span> · ${libTag(libreOf(d))}${d.comentario ? ' · <span class="note">' + esc(d.comentario) + '</span>' : ''}</span><span class="num"><button type="button" class="rowbtn" data-libdel="${esc(f)}">Quitar</button></span></li>` : `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span>${+d.gasolina ? ' · <span class="note">gasolina ' + esc(money(+d.gasolina)) + ' MXN</span>' : ''}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${isLow(d) ? 'low' : ''}">${esc(amt(+d.monto || 0, +d.pesos || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
+  const all = drivers[dUid]?.days || {}, t = today();
+  // descansos ya marcados a futuro, y luego hoy y los 6 días anteriores (null = sin reporte)
+  const days = Object.entries(all).filter(([f]) => f > t).sort((a, b) => b[0].localeCompare(a[0])).concat(Array.from({length: 7}, (_, i) => { const f = addDays(t, -i); return [f, all[f] || null]; }));
+  $('dList').innerHTML = days.length ? days.map(([f, d]) => !d ? `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span> · <span class="note">Sin reporte</span></span><span class="num"><button type="button" class="rowbtn" data-ir="${esc(f)}">Reportar</button></span></li>` : libreOf(d) ? `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span> · ${libTag(libreOf(d))}${d.comentario ? ' · <span class="note">' + esc(d.comentario) + '</span>' : ''}</span><span class="num"><button type="button" class="rowbtn" data-libdel="${esc(f)}">Quitar</button></span></li>` : `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span>${+d.gasolina ? ' · <span class="note">gasolina ' + esc(money(+d.gasolina)) + ' MXN</span>' : ''}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${isLow(d) ? 'low' : ''}">${esc(amt(+d.monto || 0, +d.pesos || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
 }
 
 /* ---------- DUEÑO ---------- */
