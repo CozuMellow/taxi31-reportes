@@ -221,6 +221,7 @@ pre,.scroll{overflow-x:auto}
       <div><label for="oDrv">Chofer</label><select id="oDrv"></select></div>
       <button id="oAdd" type="button">+ Registrar un reporte</button>
       <button id="oPaid" type="button">✓ Registrar entrega recibida</button>
+      <button id="oGasto" type="button">− Registrar un gasto</button>
       <button id="oCsv" type="button">Copiar datos (CSV)</button>
       <span id="oCsvMsg" class="note"></span>
     </div>
@@ -266,6 +267,15 @@ pre,.scroll{overflow-x:auto}
       <h2>Cuotas del sindicato</h2>
       <div class="kpis" id="cuKpis" style="margin-bottom:12px"></div>
       <ul class="list" id="oCuo"></ul>
+    </div>
+    <div class="card" id="oEgr">
+      <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Egresos y ganancia</h2><button type="button" class="rowbtn" id="oGasto2">− Registrar un gasto</button></div>
+      <p class="note" style="margin-top:4px">Egresos = gasolina que anota Marco + cuotas del sindicato + los gastos que registras tú. Los dólares se pasan a pesos con el tipo de cambio de cada reporte para poder restar. Aquí se cuentan todos los choferes.</p>
+      <div class="kpis" id="egKpis" style="margin-bottom:16px"></div>
+      <div class="grid2">
+        <div><h3 style="font-size:20px;margin-bottom:8px">Por mes</h3><div class="scroll"><table id="tEgr"></table></div></div>
+        <div><h3 style="font-size:20px;margin-bottom:8px">Últimos gastos registrados</h3><ul class="list" id="oGastos"></ul></div>
+      </div>
     </div>
     <div class="card">
       <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0" id="yTitle">Resumen anual</h2>
@@ -316,6 +326,21 @@ pre,.scroll{overflow-x:auto}
     <label for="pDate">Fecha de la entrega</label><input id="pDate" type="date">
     <div id="pMsg" class="warn"></div>
     <div class="row"><button type="button" id="pCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="pOk">Marcar como entregado</button></div>
+  </form>
+</div>
+<div class="ov hide" id="ovGasto">
+  <form class="card" id="fGasto" novalidate>
+    <h2 id="gTitle">Registrar un gasto</h2>
+    <label for="gDate">Fecha</label><input id="gDate" type="date">
+    <label for="gCat">Tipo de gasto</label><select id="gCat"></select>
+    <label for="gMonto">Monto (MXN)</label><input id="gMonto" type="number" inputmode="decimal" min="0" step="1">
+    <label for="gDesc">Descripción <span class="note">(opcional)</span></label><input id="gDesc" maxlength="200" placeholder="Ej.: cambio de aceite y filtro">
+    <label for="gFoto">Foto del ticket <span class="note">(opcional)</span></label>
+    <input id="gFoto" class="vh" type="file" accept="image/*">
+    <label for="gFoto" class="fotobtn" id="gFotoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Tomar o elegir foto</label>
+    <div class="thumbs" id="gFotoPrev"></div>
+    <div id="gMsg" class="warn"></div>
+    <div class="row"><button type="button" id="gDel" style="color:var(--red)">Borrar</button><button type="button" id="gCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="gOk">Guardar</button></div>
   </form>
 </div>
 <div class="ov hide" id="ovBank">
@@ -656,9 +681,10 @@ function startOwner(timer) {
   $('oYear').onchange = renderYear;
   $('oAdd').onclick = () => openEdit(null);
   $('oCsv').onclick = copyCsv;
+  setupGastos();
   $('eCancel').onclick = closeEdit;
   $('ov').onclick = e => { if (e.target.id === 'ov') closeEdit(); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeEdit(); $('ovFoto').classList.add('hide'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeEdit(); $('ovFoto').classList.add('hide'); $('ovGasto').classList.add('hide'); } });
   $('fEdit').onsubmit = saveEdit;
   $('eDel').onclick = delEdit;
   $('cms').onclick = async e => {
@@ -795,6 +821,7 @@ function renderOwner() {
   drawDaily(); drawWeek();
   allByDay = byDay; allByDayP = byDayP; allByDayMx = byDayMx;
   renderYear();
+  renderEgresos();
 
   const months = {};
   rs.forEach(r => { const k = r.f.slice(0, 7), m = months[k] = months[k] || {u: 0, p: 0, g: 0, d: new Set()}; m.u += r.monto; m.p += r.pesos; m.g += r.gas; m.d.add(r.f); });
@@ -888,7 +915,7 @@ function loadThumbs(root) {
     const [uid, id] = b.dataset.foto.split('|'), img = b.querySelector('img'), key = uid + '/' + id;
     const put = s => { if (okImg(s)) img.src = s; else img.alt = 'Foto no disponible'; };
     if (key in fotoCache) { fotoCache[key].then(put); continue; }
-    fotoCache[key] = db.doc('reportes/' + uid + '/fotos/' + id).get().then(s => s.exists ? s.data().img : null).catch(() => { delete fotoCache[key]; return null; });
+    fotoCache[key] = db.doc(uid === '_g' ? 'privado/' + id : 'reportes/' + uid + '/fotos/' + id).get().then(s => s.exists ? s.data().img : null).catch(() => { delete fotoCache[key]; return null; });
     fotoCache[key].then(put);
   }
 }
@@ -1016,6 +1043,101 @@ async function savePaid(e) {
   $('pOk').disabled = false;
 }
 
+/* ---------- egresos y ganancia ---------- */
+const GCAT = {mantenimiento: 'Mantenimiento', llantas: 'Llantas', refacciones: 'Refacciones', seguro: 'Seguro', tramites: 'Placas y trámites', lavado: 'Lavado', otro: 'Otro'};
+let gastos = {}, gEditing = null, gImg = null, gBusy = false;
+const gastosList = () => Object.entries(gastos).filter(([, g]) => g && validDate(g.fecha)).map(([id, g]) => ({id, fecha: g.fecha, cat: GCAT[g.cat] ? g.cat : 'otro', monto: +g.monto > 0 ? +g.monto : 0, desc: String(g.desc || ''), foto: typeof g.foto === 'string' && /^gf_[\w-]+$/.test(g.foto) ? g.foto : '', creado: String(g.creado || '')})).sort((a, b) => (b.fecha + b.creado).localeCompare(a.fecha + a.creado));
+// Ingresos (en pesos) y egresos de todos los choferes en las fechas que cumplen inK(fecha).
+function finanzas(inK) {
+  const r = {ing: 0, gas: 0, cuo: 0, otr: 0};
+  for (const d of Object.values(drivers)) for (const [f, x] of Object.entries(d.days || {})) if (!libreOf(x) && inK(f)) { r.ing += (+x.monto || 0) * (+x.tc >= 1 ? +x.tc : TC) + (+x.pesos || 0); r.gas += +x.gasolina > 0 ? +x.gasolina : 0; }
+  r.cuo = sumC(Object.keys(drivers).flatMap(cuotasOf).filter(c => c.fecha && inK(c.fecha)));
+  r.otr = gastosList().filter(g => inK(g.fecha)).reduce((s, g) => s + g.monto, 0);
+  r.egr = r.gas + r.cuo + r.otr; r.net = r.ing - r.egr;
+  return r;
+}
+function renderEgresos() {
+  if (!amOwner) return;
+  const t = today(), mo = t.slice(0, 7), sg = n => (n < 0 ? '−' : '') + money(Math.abs(n)) + ' MXN';
+  const m = finanzas(f => f.startsWith(mo)), pm = finanzas(f => f.startsWith(addDays(mo + '-01', -1).slice(0, 7)));
+  const mesN = MES[+mo.slice(5) - 1];
+  $('egKpis').innerHTML = [
+    ['main', 'Ganancia neta · ' + mesN, sg(m.net), 'mes pasado: ' + sg(pm.net)],
+    ['', 'Ingresos · ' + mesN, money(m.ing) + ' MXN', 'dólares y pesos, en pesos'],
+    ['', 'Egresos · ' + mesN, money(m.egr) + ' MXN', 'mes pasado: ' + money(pm.egr) + ' MXN'],
+    ['', 'Gasolina', money(m.gas) + ' MXN', 'la anota Marco'],
+    ['', 'Cuotas del sindicato', money(m.cuo) + ' MXN', 'semanales y defunción'],
+    ['', 'Otros gastos', money(m.otr) + ' MXN', 'los que registras tú']
+  ].map(([c, l, v, x]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v).replace(/ (MXN)/g, '<small class="cu"> $1</small>')}</b><span class="s">${esc(x)}</span></div>`).join('');
+  const ks = new Set();
+  for (const d of Object.values(drivers)) Object.keys(d.days || {}).forEach(f => ks.add(f.slice(0, 7)));
+  Object.keys(drivers).flatMap(cuotasOf).forEach(c => c.fecha && ks.add(c.fecha.slice(0, 7)));
+  gastosList().forEach(g => ks.add(g.fecha.slice(0, 7)));
+  const mk = [...ks].filter(k => k <= mo).sort().reverse().slice(0, 24);
+  $('tEgr').innerHTML = '<thead><tr><th>Mes</th><th class="num">Ingresos</th><th class="num">Gasolina</th><th class="num">Cuotas</th><th class="num">Otros</th><th class="num">Ganancia</th></tr></thead><tbody>' +
+    (mk.length ? mk.map(k => { const r = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(monthName(k))}</td><td class="num">${esc(money(r.ing))}</td><td class="num">${r.gas ? esc(money(r.gas)) : '—'}</td><td class="num">${r.cuo ? esc(money(r.cuo)) : '—'}</td><td class="num">${r.otr ? esc(money(r.otr)) : '—'}</td><td class="num"><strong class="${r.net < 0 ? 'low' : ''}">${esc((r.net < 0 ? '−' : '') + money(Math.abs(r.net)))}</strong></td></tr>`; }).join('') : '<tr><td colspan="6" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+  const gl = gastosList().slice(0, 15);
+  $('oGastos').innerHTML = gl.length ? gl.map(g => `<li class="culi">${g.foto ? `<button type="button" class="thb" data-foto="_g|${esc(g.foto)}" aria-label="Ver foto del ticket"><img class="th" alt=""></button>` : ''}<span class="cut">${esc(GCAT[g.cat])}${g.desc ? ' · <span class="note">' + esc(g.desc) + '</span>' : ''}<br><span class="note">${esc(nice(g.fecha))}</span></span><span class="num">−${esc(money(g.monto))} MXN <button type="button" class="rowbtn" data-gedit="${esc(g.id)}">Editar</button></span></li>`).join('') : '<li class="note">Toca “Registrar un gasto” para anotar mantenimiento, llantas, seguro, etc.</li>';
+  loadThumbs($('oGastos'));
+}
+function renderGFoto() {
+  $('gFotoPrev').innerHTML = gImg && okImg(gImg) ? `<div class="thw"><img class="th" alt="Foto del ticket" src="${gImg}"><button type="button" data-rmg="1" aria-label="Quitar foto">×</button></div>` : '';
+}
+function openGasto(id) {
+  const g = id ? gastosList().find(x => x.id === id) : null;
+  gEditing = g ? g.id : null; gImg = null; renderGFoto();
+  $('gCat').innerHTML = Object.entries(GCAT).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('gTitle').textContent = g ? 'Editar gasto' : 'Registrar un gasto';
+  $('gDate').value = g ? g.fecha : today(); $('gDate').max = today();
+  $('gCat').value = g ? g.cat : 'mantenimiento'; $('gMonto').value = g ? g.monto : ''; $('gDesc').value = g ? g.desc : '';
+  $('gFotoPrev').innerHTML = g?.foto ? `<button type="button" class="thb" data-foto="_g|${esc(g.foto)}" aria-label="Ver foto del ticket"><img class="th" alt=""></button>` : '';
+  if (g?.foto) loadThumbs($('gFotoPrev'));
+  $('gDel').classList.toggle('hide', !g); $('gMsg').textContent = '';
+  $('ovGasto').classList.remove('hide'); $('gMonto').focus();
+}
+function setupGastos() {
+  const ref = db.doc('privado/gastos');
+  ref.onSnapshot(snap => { gastos = snap.exists ? (snap.data().items || {}) : {}; renderEgresos(); if (!isOwnerView) renderYear(); }, () => {});
+  $('oGasto').onclick = () => openGasto(null); $('oGasto2').onclick = () => openGasto(null);
+  $('gCancel').onclick = () => $('ovGasto').classList.add('hide');
+  $('ovGasto').onclick = e => { if (e.target.id === 'ovGasto') $('ovGasto').classList.add('hide'); };
+  $('oGastos').onclick = e => {
+    const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
+    const b = e.target.closest('[data-gedit]'); if (b) openGasto(b.dataset.gedit);
+  };
+  $('gFotoPrev').onclick = e => { if (e.target.closest('[data-rmg]')) { gImg = null; renderGFoto(); } };
+  $('gFoto').onchange = async () => {
+    const f = $('gFoto').files[0]; $('gFoto').value = ''; if (!f) return;
+    gBusy = true; $('gMsg').textContent = 'Preparando foto…';
+    try { gImg = await shrink(f, 1800); $('gMsg').textContent = gImg ? '' : 'La foto es muy pesada. Prueba otra.'; } catch { gImg = null; $('gMsg').textContent = 'No se pudo abrir la foto.'; }
+    gBusy = false; renderGFoto();
+  };
+  const save = async items => ref.set({items, actualizado: new Date().toISOString()});
+  $('fGasto').onsubmit = async e => {
+    e.preventDefault();
+    const fecha = $('gDate').value, monto = parseFloat($('gMonto').value), cat = $('gCat').value, desc = $('gDesc').value.trim();
+    if (!validDate(fecha) || fecha > today()) { $('gMsg').textContent = 'Elige una fecha válida (hoy o antes).'; return; }
+    if (!(monto > 0)) { $('gMsg').textContent = 'Escribe el monto del gasto.'; $('gMonto').focus(); return; }
+    if (gBusy) { $('gMsg').textContent = 'Espera, se está preparando la foto…'; return; }
+    $('gOk').disabled = true;
+    try {
+      const now = new Date().toISOString(), id = gEditing || 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), prev = gastos[id] || {};
+      let foto = prev.foto || null;
+      if (gImg) { foto = 'gf_' + id + '_' + Math.random().toString(36).slice(2, 7); await db.doc('privado/' + foto).set({img: gImg, fecha, creado: now}); if (prev.foto) db.doc('privado/' + prev.foto).delete().catch(() => {}); }
+      await save({...gastos, [id]: {fecha, cat: GCAT[cat] ? cat : 'otro', monto: Math.round(monto * 100) / 100, desc, foto, creado: prev.creado || now, editado: gEditing ? now : null}});
+      $('ovGasto').classList.add('hide'); gImg = null;
+    } catch { $('gMsg').textContent = 'No se pudo guardar. Intenta otra vez.'; }
+    $('gOk').disabled = false;
+  };
+  $('gDel').onclick = async () => {
+    const b = $('gDel'); if (!gEditing) return;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Borrar'; }, 4000); return; }
+    b.dataset.sure = ''; b.textContent = 'Borrar';
+    try { const items = {...gastos}, foto = items[gEditing]?.foto; delete items[gEditing]; await save(items); if (foto) db.doc('privado/' + foto).delete().catch(() => {}); $('ovGasto').classList.add('hide'); }
+    catch { $('gMsg').textContent = 'No se pudo borrar.'; }
+  };
+}
+
 /* ---------- resumen anual ---------- */
 function renderYear() {
   const t = today(), cy = t.slice(0, 4);
@@ -1062,6 +1184,7 @@ function renderYear() {
     ['', 'Días abajo de $35', [String(low)], 'en ' + y],
     ['', 'Gasolina ' + y, [money(yR.reduce((x, r) => x + r.gas, 0)) + ' MXN'], yR.filter(r => r.gas).length + ' días con carga'],
     ['', 'Descanso e incapacidad', [String(libres().filter(l => l.f.startsWith(y) && l.f <= t).length)], libCount(libres().filter(l => l.f.startsWith(y) && l.f <= t)) || 'ninguno en ' + y],
+    ...(e => [['', 'Egresos ' + y, [money(e.egr) + ' MXN'], 'gasolina ' + money(e.gas) + ' · cuotas ' + money(e.cuo) + ' · otros ' + money(e.otr)], ['', 'Ganancia neta ' + y, [(e.net < 0 ? '−' : '') + money(Math.abs(e.net)) + ' MXN'], 'ingresos ' + money(e.ing) + ' MXN menos egresos']])(finanzas(k => k.startsWith(y))),
     ['', 'Cuotas del sindicato', [money(sumC((sel === 'all' ? Object.keys(drivers) : [sel]).flatMap(cuotasOf).filter(c => c.fecha.startsWith(y)))) + ' MXN'], 'pagadas por Marco y descontadas']
   ] : [['main', 'Total ' + y, ['$0'], 'No hay reportes en ' + y]]).map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(x => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(x).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(s)}</span></div>`).join('');
   yearData = months;
