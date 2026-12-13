@@ -658,7 +658,7 @@ function renderRec() {
   const late = h >= REC_LIMITE, min = Math.max(0, Math.round((REC_LIMITE - h) * 60)), q = min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min';
   el.classList.remove('hide'); el.classList.toggle('late', late);
   el.innerHTML = late
-    ? '<b>Tu reporte de hoy va tarde</b><span>Era antes de las 10 pm. Envíalo en cuanto puedas.</span><button type="button" class="pri" data-rec="1">Enviar reporte de hoy</button>'
+    ? '<b>Tu reporte de hoy va tarde</b><span>Todavía puedes enviarlo.</span><button type="button" class="pri" data-rec="1">Enviar reporte de hoy</button>'
     : `<b>Recuerda enviar tu reporte de hoy antes de las 10 pm</b><span>Te quedan <strong>${esc(q)}</strong>.</span><button type="button" class="pri" data-rec="1">Enviar reporte de hoy</button>`;
 }
 function renderDriverList() {
