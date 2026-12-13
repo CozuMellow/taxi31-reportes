@@ -55,7 +55,7 @@ input:focus-visible+.fotobtn{outline:3px solid var(--yd);outline-offset:2px}
 .thumbs:empty{display:none}
 .th{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:block}
 .thw{position:relative}.thw button{position:absolute;top:-8px;right:-8px;min-height:28px;width:28px;padding:0;border-radius:50%;background:var(--blk);color:#fff;border:2px solid var(--card);font-size:15px;line-height:1}
-button.thb{padding:0;border:0;min-height:0;background:none;border-radius:10px}
+button.thb{padding:0;border:0;min-height:0;background:none;border-radius:10px}button.gth{display:inline-block;vertical-align:middle;margin-left:6px}.gth .th{width:40px;height:40px}#dGasPrev{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #ovFoto img{max-width:100%;max-height:80vh;border-radius:12px;display:block;margin:0 auto}
 .wa{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px 10px 10px;border-radius:16px;background:linear-gradient(135deg,#25d366,#128c4a);color:#fff;text-decoration:none;box-shadow:0 6px 18px rgba(18,140,74,.3);transition:transform .15s}
 .wa:active{transform:scale(.98)}
@@ -193,6 +193,10 @@ pre,.scroll{overflow-x:auto}
       <div id="dSun" class="note hide" style="margin-top:8px">Los domingos no hay mínimo.</div>
       <label for="dGas" class="q">Gasolina <span class="note" style="font-weight:500">(opcional)</span></label>
       <div class="meter"><label class="mrow" for="dGas"><span class="cc">MXN<small>gasolina</small></span><span class="sym">$</span><input id="dGas" class="amt" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      <div class="note" style="margin:10px 0 6px;font-weight:600">Foto del recibo de gasolina <span style="font-weight:400">(opcional)</span></div>
+      <input id="dGasFoto" class="vh" type="file" accept="image/*">
+      <label for="dGasFoto" class="fotobtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg>Elegir foto</label>
+      <div class="thumbs" id="dGasPrev"></div>
       </div>
       <label for="dCom" id="dComL">Comentario o sugerencia <span class="note">(opcional)</span></label>
       <textarea id="dCom" maxlength="1000" placeholder="Ej.: la llanta trasera está baja, el aire no enfría, servicio de aceite pronto…"></textarea>
@@ -515,6 +519,16 @@ function initDriverUI() {
   $('dDate').onchange = fillExisting;
   $('fDriver').onsubmit = sendDriver;
   $('dFoto').onchange = addFotos;
+  $('dGasFoto').onchange = async () => {
+    const f = $('dGasFoto').files[0]; $('dGasFoto').value = ''; if (!f) return;
+    gasBusy = true; $('dGasPrev').innerHTML = '<span class="note">Preparando foto…</span>';
+    try { pendGas = await shrink(f); } catch { pendGas = null; }
+    gasBusy = false; renderGas(); if (!pendGas) $('dGasPrev').innerHTML = '<span class="warn">No se pudo abrir la foto. Prueba con otra.</span>';
+  };
+  $('dGasPrev').onclick = e => {
+    if (e.target.closest('[data-rmgas]')) { pendGas = null; renderGas(); return; }
+    const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } }
+  };
   /* fotos: botón de cámara y botón de galería */
   const CAM_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>', GAL_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg>';
   const fotoPar = id => {
@@ -525,7 +539,7 @@ function initDriverUI() {
     const pair = document.createElement('div'); pair.className = 'fotopair'; lab.replaceWith(pair);
     lab.innerHTML = GAL_I + 'Galería'; pair.append(cam, cl, lab);
   };
-  fotoPar('dFoto'); fotoPar('gFoto'); fotoPar('aCap');
+  fotoPar('dFoto'); fotoPar('gFoto'); fotoPar('aCap'); fotoPar('dGasFoto');
   $('aCap').onchange = async () => {
     const f = $('aCap').files[0]; $('aCap').value = ''; if (!f) return;
     capBusy = true; $('payMsg').innerHTML = '<div class="note">Preparando captura…</div>';
@@ -618,7 +632,7 @@ function fillExisting() {
   const f = $('dDate').value, ex = drivers[dUid]?.days?.[f], lib = libreOf(ex);
   const key = dUid + '|' + f + '|' + (ex ? lib + ex.monto + '/' + (ex.pesos || 0) + '/' + (ex.gasolina || 0) + ex.comentario : '');
   if (key === lastFilled) return;
-  lastFilled = key;
+  lastFilled = key; pendGas = null; renderGas();
   $('dAmt').value = 0; $('dPes').value = 0; $('dGas').value = ex && !lib ? (+ex.gasolina || 0) : 0; $('dCom').value = '';
   $('dHasta').value = f;
   if (lib) { dLib = lib; setModo('libre'); }
@@ -668,7 +682,7 @@ async function sendDriver(e) {
   const msg = $('dMsg');
   if (!(monto >= 0)) { msg.innerHTML = '<div class="warn">Escribe la cantidad que reportas.</div>'; $('dAmt').focus(); return; }
   if (!validDate(fecha) || fecha > today()) { msg.innerHTML = '<div class="warn">Elige una fecha válida (hoy o antes).</div>'; return; }
-  if (pendBusy) { msg.innerHTML = '<div class="note">Espera, se están preparando las fotos…</div>'; return; }
+  if (pendBusy || gasBusy) { msg.innerHTML = '<div class="note">Espera, se están preparando las fotos…</div>'; return; }
   if (eqUsd(monto, pesos, drivers[dUid || me]?.days?.[fecha]?.pesos === pesos ? drivers[dUid || me]?.days?.[fecha]?.tc : 0) < minFor(fecha) && !comentario) { msg.innerHTML = '<div class="warn">Como es menos del mínimo de $35 USD, escribe el motivo en el comentario.</div>'; $('dCom').focus(); return; }
   $('dSend').disabled = true;
   try {
@@ -677,15 +691,17 @@ async function sendDriver(e) {
     const nuevas = [];
     for (const img of pendFotos) { const id = fecha + '_' + Math.random().toString(36).slice(2, 9); msg.innerHTML = `<div class="note">Subiendo foto ${nuevas.length + 1} de ${pendFotos.length}…</div>`; await db.doc('reportes/' + uid + '/fotos/' + id).set({img, fecha, creado: now}); nuevas.push(id); }
     const fotos = (Array.isArray(prev?.fotos) ? prev.fotos : []).concat(nuevas);
+    let gasFoto = prev && !libreOf(prev) && typeof prev.gasFoto === 'string' ? prev.gasFoto : null; const gasNueva = !!pendGas;
+    if (pendGas) { const id = fecha + '_gas_' + Math.random().toString(36).slice(2, 9); msg.innerHTML = '<div class="note">Subiendo recibo de gasolina…</div>'; await db.doc('reportes/' + uid + '/fotos/' + id).set({img: pendGas, fecha, creado: now, tipo: 'gasolina'}); gasFoto = id; }
     const prevCambios = Array.isArray(prev?.cambios) ? prev.cambios : [];
     const cambio = prev && !isOwnerView && (libreOf(prev) || (+prev.monto || 0) !== monto || (+prev.pesos || 0) !== pesos || (+prev.gasolina || 0) !== gasolina || String(prev.comentario || '') !== comentario || nuevas.length)
       ? {en: now, antes: {libre: libreOf(prev) || null, monto: +prev.monto || 0, pesos: +prev.pesos || 0, gasolina: +prev.gasolina || 0, comentario: String(prev.comentario || '')}, despues: {monto, pesos, gasolina, comentario}, fotos: nuevas.length, pagado: !!prev.pagado} : null;
     const cambios = cambio ? prevCambios.concat(cambio).slice(-10) : prevCambios, revisado = cambio ? false : (prev?.revisado ?? true);
-    await db.doc('reportes/' + uid + '/dias/' + fecha).set({cambios, revisado, fotos, monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (prev && !libreOf(prev) && prev.comentario === comentario ? !!prev.leido : false), pagado: !!prev?.pagado, pagadoEl: prev?.pagadoEl || null, metodo: prev?.metodo || null});
+    await db.doc('reportes/' + uid + '/dias/' + fecha).set({cambios, revisado, fotos, gasFoto, monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (prev && !libreOf(prev) && prev.comentario === comentario ? !!prev.leido : false), pagado: !!prev?.pagado, pagadoEl: prev?.pagadoEl || null, metodo: prev?.metodo || null});
     await db.doc('reportes/' + uid).set({ultimo: fecha, actualizado: now});
     lastFilled = '';
-    pendFotos = []; renderPend();
-    msg.innerHTML = `<div class="ok">¡Listo! Reporte del ${esc(nice(fecha))} enviado: ${esc(amt(monto, pesos))}${gasolina ? ' · gasolina ' + esc(money(gasolina)) + ' MXN' : ''}${nuevas.length ? ' con ' + nuevas.length + (nuevas.length === 1 ? ' foto' : ' fotos') : ''}.</div>`;
+    pendFotos = []; renderPend(); pendGas = null;
+    msg.innerHTML = `<div class="ok">¡Listo! Reporte del ${esc(nice(fecha))} enviado: ${esc(amt(monto, pesos))}${gasolina ? ' · gasolina ' + esc(money(gasolina)) + ' MXN' : ''}${gasNueva ? ' con recibo' : ''}${nuevas.length ? ' con ' + nuevas.length + (nuevas.length === 1 ? ' foto' : ' fotos') : ''}.</div>`;
   } catch (err) {
     msg.innerHTML = `<div class="warn">${err.code === 'invalid_argument' ? 'No tienes permiso para enviar. Pide a Fernando una liga nueva.' : 'No se pudo enviar. Intenta otra vez.'}</div>`;
   }
@@ -793,7 +809,7 @@ function startOwner(timer) {
     b.disabled = true;
     try { for (const [uid, f] of list) await db.doc('reportes/' + uid + '/dias/' + f).update({revisado: true}); } catch { b.disabled = false; }
   };
-  $('tAll').onclick = e => { const b = e.target.closest('[data-edit]'); if (b) { const [uid, f] = b.dataset.edit.split('|'); openEdit({uid, f}); } };
+  $('tAll').onclick = e => { const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; } const b = e.target.closest('[data-edit]'); if (b) { const [uid, f] = b.dataset.edit.split('|'); openEdit({uid, f}); } };
 }
 function watchDriver(id) {
   if (unsubs[id]) return;
@@ -818,7 +834,7 @@ function rows() {
   const out = [];
   for (const [uid, d] of Object.entries(drivers)) {
     if (sel !== 'all' && sel !== uid) continue;
-    for (const [f, r] of Object.entries(d.days)) if (!libreOf(r)) out.push({uid, f, monto: +r.monto || 0, pesos: +r.pesos || 0, gas: +r.gasolina > 0 ? +r.gasolina : 0, cambios: Array.isArray(r.cambios) ? r.cambios.filter(c => c && typeof c === 'object' && c.antes && c.despues) : [], revisado: r.revisado !== false, tc: +r.tc || 0, eq: eqUsd(r.monto, r.pesos, r.tc), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || ''), detalle: r.detalle && r.detalle.efectivo && r.detalle.otro ? r.detalle : null});
+    for (const [f, r] of Object.entries(d.days)) if (!libreOf(r)) out.push({uid, f, monto: +r.monto || 0, pesos: +r.pesos || 0, gas: +r.gasolina > 0 ? +r.gasolina : 0, gasFoto: typeof r.gasFoto === 'string' ? r.gasFoto : '', cambios: Array.isArray(r.cambios) ? r.cambios.filter(c => c && typeof c === 'object' && c.antes && c.despues) : [], revisado: r.revisado !== false, tc: +r.tc || 0, eq: eqUsd(r.monto, r.pesos, r.tc), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || ''), detalle: r.detalle && r.detalle.efectivo && r.detalle.otro ? r.detalle : null});
   }
   return out.sort((a, b) => b.f.localeCompare(a.f));
 }
@@ -940,15 +956,22 @@ function renderTable() {
   const all = rs.concat(ls).sort((a, b) => b.f.localeCompare(a.f));
   const tot = rs.reduce((s, r) => s + r.monto, 0), totP = rs.reduce((s, r) => s + r.pesos, 0), totG = rs.reduce((s, r) => s + r.gas, 0);
   $('tAll').innerHTML = `<thead><tr><th>Fecha</th>${multi ? '<th>Chofer</th>' : ''}<th class="num">Cantidad</th><th class="num">Gasolina</th><th>Entregado</th><th>Comentario</th><th></th></tr></thead><tbody>` +
-    (all.length ? all.map(r => r.libre ? `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num">${libTag(r.libre)}</td><td class="num"></td><td></td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>` : `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num ${isLow(r) ? 'low' : ''}">${esc(amt(r.monto, r.pesos))}${isLow(r) ? ' <span class="tag">bajo</span>' : ''}${r.cambios.length ? ` <span class="tag fix" title="${esc(r.cambios.map(c => fmtWhen(c.en) + ': ' + amt(+c.antes.monto || 0, +c.antes.pesos || 0) + ' → ' + amt(+c.despues.monto || 0, +c.despues.pesos || 0)).join('\n'))}">corregido</span>` : ''}</td><td class="num">${r.gas ? esc(money(r.gas)) + ' MXN' : ''}</td><td>${r.pagado ? `<span class="pill">${esc(r.metodo || 'Sí')}${r.pagadoEl ? ' · ' + esc(nice(r.pagadoEl)) : ''}</span>` : '<span class="pill no">Pendiente</span>'}</td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>`).join('') +
+    (all.length ? all.map(r => r.libre ? `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num">${libTag(r.libre)}</td><td class="num"></td><td></td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>` : `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num ${isLow(r) ? 'low' : ''}">${esc(amt(r.monto, r.pesos))}${isLow(r) ? ' <span class="tag">bajo</span>' : ''}${r.cambios.length ? ` <span class="tag fix" title="${esc(r.cambios.map(c => fmtWhen(c.en) + ': ' + amt(+c.antes.monto || 0, +c.antes.pesos || 0) + ' → ' + amt(+c.despues.monto || 0, +c.despues.pesos || 0)).join('\n'))}">corregido</span>` : ''}</td><td class="num">${r.gas ? esc(money(r.gas)) + ' MXN' : ''}${r.gasFoto ? ` <button type="button" class="thb gth" data-foto="${esc(r.uid)}|${esc(r.gasFoto)}" aria-label="Ver recibo de gasolina"><img class="th" alt=""></button>` : ''}</td><td>${r.pagado ? `<span class="pill">${esc(r.metodo || 'Sí')}${r.pagadoEl ? ' · ' + esc(nice(r.pagadoEl)) : ''}</span>` : '<span class="pill no">Pendiente</span>'}</td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>`).join('') +
       `<tr><td><strong>Total</strong></td>${multi ? '<td></td>' : ''}<td class="num"><strong>${esc(amt(tot, totP))}</strong></td><td class="num">${totG ? '<strong>' + esc(money(totG)) + ' MXN</strong>' : ''}</td><td></td><td class="note">${rs.length} reportes${ls.length ? ' · ' + esc(libCount(ls)) : ''}</td><td></td></tr>` : '<tr><td colspan="7" class="note">No hay reportes en este periodo.</td></tr>') + '</tbody>';
+  loadThumbs($('tAll'));
 }
 
 
 
 
 /* ---------- fotos ---------- */
-let pendFotos = [], pendBusy = false;
+let pendFotos = [], pendBusy = false, pendGas = null, gasBusy = false;
+function renderGas() {
+  const ex = drivers[dUid]?.days?.[$('dDate').value], old = ex && !libreOf(ex) && typeof ex.gasFoto === 'string' ? ex.gasFoto : '';
+  $('dGasPrev').innerHTML = pendGas && okImg(pendGas) ? `<div class="thw"><img class="th" alt="Recibo de gasolina" src="${pendGas}"><button type="button" data-rmgas="1" aria-label="Quitar recibo">×</button></div>${old ? '<span class="note">Reemplaza al recibo que ya enviaste.</span>' : ''}`
+    : old ? `<button type="button" class="thb" data-foto="${esc(dUid)}|${esc(old)}" aria-label="Ver recibo de gasolina enviado"><img class="th" alt=""></button><span class="note">✓ Recibo enviado</span>` : '';
+  if (old && !pendGas) loadThumbs($('dGasPrev'));
+}
 const okImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
 let capImg = null, capBusy = false, cuoTipo = null;
 function renderCap() {
@@ -1449,7 +1472,7 @@ async function saveEdit(e) {
       closeEdit(); return;
     }
     const pagado = $('ePaid').checked;
-    await db.doc('reportes/' + uid + '/dias/' + f).set({cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null});
+    await db.doc('reportes/' + uid + '/dias/' + f).set({cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], gasFoto: !libreOf(prev) && typeof prev?.gasFoto === 'string' ? prev.gasFoto : null, monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null});
     if (!drivers[uid]) await db.doc('reportes/' + uid).set({ultimo: f, actualizado: now});
     closeEdit();
   } catch { $('eMsg').textContent = 'No se pudo guardar. Intenta otra vez.'; }
