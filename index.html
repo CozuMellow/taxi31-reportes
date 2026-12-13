@@ -13,7 +13,7 @@
    PICTURE: chofer = el taxímetro donde teclea el monto; dueño = la gráfica de entradas diarias.
    COLOUR and TYPE: blanco dominante, rojo Cozumel de franja, negro de apoyo, ámbar solo para alertas; Barlow Condensed + Barlow.
    LAYOUT: puerta blanca con franja roja arriba, una columna tranquila para el chofer, panel en rejilla para el dueño. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#101112);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62605a,#a6a39b);--line:light-dark(#e2e4e7,#2c2e31);--y:#d71920;--yd:light-dark(#d71920,#ff4a4f);--pes:light-dark(#1f7a4d,#3fbf7f);--led:#ff3b30;--red:light-dark(#b86e00,#ffb238);--grn:light-dark(#1c7c45,#5fd391);--blk:#141414}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#101112);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62605a,#a6a39b);--line:light-dark(#e2e4e7,#2c2e31);--y:#d71920;--yd:light-dark(#d71920,#ff4a4f);--pes:light-dark(#1f7a4d,#3fbf7f);--led:#ff3b30;--red:light-dark(#b86e00,#ffb238);--grn:light-dark(#1c7c45,#5fd391);--blk:#141414;--lib:light-dark(#1d5fb8,#8db8f0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -28,6 +28,8 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;background:var(--bg);gap:3px}
 .seg button{border:0;min-height:40px;background:transparent;border-radius:9px}
 .seg button[aria-pressed=true]{background:var(--y);color:#fff}
+.seg.full{display:flex;width:100%;margin-top:14px}.seg.full button{flex:1;min-height:50px;font-size:17px;font-weight:600}#dLibT button{font-size:15px;padding:4px 6px;line-height:1.15}
+.tag.lib{background:light-dark(#e6effc,#13233a);color:var(--lib)}
 .preview{background:light-dark(#fff3f3,#2a1516);border:1.5px dashed var(--y);border-radius:12px;padding:12px 14px;font-size:15px}
 .preview label{margin:10px 0 4px}
 .due{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
@@ -155,6 +157,14 @@ pre,.scroll{overflow-x:auto}
     <form class="card" id="fDriver" novalidate>
       <h2>Reporte del día</h2>
       <div class="dateRow"><label for="dDate">Fecha</label><input id="dDate" type="date"></div>
+      <div class="seg full" id="dModo" role="group" aria-label="¿Trabajaste ese día?"><button type="button" data-modo="rep" aria-pressed="true">Trabajé</button><button type="button" data-modo="libre" aria-pressed="false">No trabajé</button></div>
+      <div id="dLib" class="hide">
+        <label class="q" id="dLibL">¿Por qué no trabajaste?</label>
+        <div class="seg full" id="dLibT" role="group" aria-labelledby="dLibL" style="margin-top:0"><button type="button" data-lib="descanso" aria-pressed="true">Descanso</button><button type="button" data-lib="incapacidad" aria-pressed="false">Incapacidad</button><button type="button" data-lib="otro" aria-pressed="false">Otro motivo</button></div>
+        <div class="dateRow" style="margin-top:14px"><label for="dHasta">Hasta</label><input id="dHasta" type="date"></div>
+        <p class="note" style="margin:4px 0 0">Si fueron varios días (por ejemplo una incapacidad), elige hasta qué día. Si fue solo uno, déjalo igual. Puedes marcar días que vienen.</p>
+      </div>
+      <div id="dRep">
       <label for="dAmt" class="q">Reporte en dólares</label>
       <div class="meter"><label class="mrow" for="dAmt"><span class="cc">USD<small>dólares</small></span><span class="sym">$</span><input id="dAmt" class="amt" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label></div>
       <label for="dPes" class="q">Reporte en pesos</label>
@@ -164,7 +174,10 @@ pre,.scroll{overflow-x:auto}
         <div class="calcR"><label for="cUsd">USD</label><input id="cUsd" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span aria-hidden="true">⇄</span><label for="cMxn">MXN</label><input id="cMxn" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
       </div>
       <div id="dWarn" class="warn hide">Es menos del mínimo de $35 USD. Escribe abajo el motivo.</div>
-      <label for="dCom">Comentario o sugerencia <span class="note">(opcional)</span></label>
+      <label for="dGas" class="q">Gasolina <span class="note" style="font-weight:500">(opcional, lo que cargaste ese día)</span></label>
+      <div class="meter"><label class="mrow" for="dGas"><span class="cc">MXN<small>gasolina</small></span><span class="sym">$</span><input id="dGas" class="amt" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      </div>
+      <label for="dCom" id="dComL">Comentario o sugerencia <span class="note">(opcional)</span></label>
       <textarea id="dCom" maxlength="1000" placeholder="Ej.: la llanta trasera está baja, el aire no enfría, servicio de aceite pronto…"></textarea>
       <label for="dFoto">Fotos <span class="note">(opcional, hasta 4)</span></label>
       <input id="dFoto" class="vh" type="file" accept="image/*" multiple>
@@ -218,11 +231,11 @@ pre,.scroll{overflow-x:auto}
       <div class="card">
         <h2>Entradas diarias, últimos 30 días</h2>
         <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
-        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span></div>
+        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span></div>
         <p class="note">La parte verde son los pesos, medidos en dólares con el tipo de cambio de San Jorge del día del reporte. Toca una barra para ver las cantidades reales.</p>
       </div>
       <div class="card">
-        <h2>Comentarios de Marco</h2>
+        <h2>Comentarios y avisos de Marco</h2>
         <div id="cms" style="max-height:420px;overflow:auto"></div>
       </div>
     </div>
@@ -277,10 +290,14 @@ pre,.scroll{overflow-x:auto}
     <h2 id="eTitle">Editar reporte</h2>
     <label for="eDrv" id="eDrvL">Chofer</label><select id="eDrv"></select>
     <label for="eDate">Fecha</label><input id="eDate" type="date">
+    <label for="eTipo">Tipo de día</label><select id="eTipo"><option value="rep">Trabajó (reporte)</option><option value="descanso">Descanso</option><option value="incapacidad">Incapacidad</option><option value="otro">No trabajó (otro motivo)</option></select>
+    <div id="eMoney">
     <label for="eAmt">Dólares (USD)</label><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.5">
     <label for="ePes">Pesos (MXN)</label><input id="ePes" type="number" inputmode="decimal" min="0" step="1">
+    <label for="eGas">Gasolina (MXN) <span class="note">(solo registro, no se descuenta)</span></label><input id="eGas" type="number" inputmode="decimal" min="0" step="1">
+    </div>
     <label for="eCom">Comentario</label><textarea id="eCom" maxlength="1000"></textarea>
-    <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="ePaid" style="width:22px;min-height:22px;height:22px"> Ya me lo entregó</label>
+    <label id="ePaidL" style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="ePaid" style="width:22px;min-height:22px;height:22px"> Ya me lo entregó</label>
     <div id="eMsg" class="warn"></div>
     <div class="row"><button type="button" id="eDel" style="color:var(--red)">Borrar</button><button type="button" id="eCancel">Cancelar</button><button type="submit" class="pri" style="margin:0">Guardar</button></div>
   </form>
@@ -343,6 +360,11 @@ const DIA = ['dom','lun','mar','mié','jue','vie','sáb'];
 const nice = s => { const d = parse(s); return DIA[d.getDay()] + ' ' + d.getDate() + ' ' + MES[d.getMonth()].slice(0, 3); };
 const monthName = k => { const [y, m] = k.split('-'); return MES[m - 1][0].toUpperCase() + MES[m - 1].slice(1) + ' ' + y; };
 const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+const LIBRE = {descanso: 'Descanso', incapacidad: 'Incapacidad', otro: 'No trabajó'};
+const LIBRE_C = {descanso: 'D', incapacidad: 'I', otro: 'N'};
+const libreOf = r => r && LIBRE[r.libre] ? r.libre : '';
+const LIB_MAX = 60; // días hacia adelante que se pueden marcar
+const libTag = t => `<span class="tag lib">${esc(LIBRE[t])}</span>`;
 
 let db = null, user = null, me = null;
 let drivers = {};      // uid -> {name, days: {fecha: data}}
@@ -405,7 +427,15 @@ function initDriverUI() {
   };
   $('dAmt').oninput = checkMin; $('dPes').oninput = checkMin;
   $('cUsd').oninput = () => calcFrom('usd'); $('cMxn').oninput = () => calcFrom('mxn');
-  for (const el of [$('dAmt'), $('dPes'), $('cUsd'), $('cMxn')]) { el.onfocus = () => el.select(); el.onblur = () => { if (el.value === '') el.value = 0; }; }
+  $('dModo').onclick = e => { const b = e.target.closest('[data-modo]'); if (b) { setModo(b.dataset.modo); $('dMsg').innerHTML = ''; } };
+  $('dLibT').onclick = e => { const b = e.target.closest('[data-lib]'); if (b) setLib(b.dataset.lib); };
+  $('dList').onclick = async e => {
+    const b = e.target.closest('[data-libdel]'); if (!b) return;
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '¿Seguro?'; setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Quitar'; }, 4000); return; }
+    b.disabled = true;
+    try { await db.doc('reportes/' + (dUid || me) + '/dias/' + b.dataset.libdel).delete(); lastFilled = ''; fillExisting(); } catch { b.disabled = false; b.textContent = 'No se pudo'; }
+  };
+  for (const el of [$('dAmt'), $('dPes'), $('dGas'), $('cUsd'), $('cMxn')]) { el.onfocus = () => el.select(); el.onblur = () => { if (el.value === '') el.value = 0; }; }
   $('dDate').onchange = fillExisting;
   $('fDriver').onsubmit = sendDriver;
   $('dFoto').onchange = addFotos;
@@ -422,7 +452,7 @@ function initDriverUI() {
   $('ovFoto').onclick = e => { if (e.target.id === 'ovFoto') $('ovFoto').classList.add('hide'); };
   $('fAviso').onsubmit = async e => {
     e.preventDefault();
-    const pendD = Object.values(drivers[dUid]?.days || {}).filter(r => !r.pagado), monto = pendD.reduce((s, r) => s + (+r.monto || 0), 0), pesos = pendD.reduce((s, r) => s + (+r.pesos || 0), 0);
+    const pendD = Object.values(drivers[dUid]?.days || {}).filter(r => !r.pagado && !libreOf(r)), monto = pendD.reduce((s, r) => s + (+r.monto || 0), 0), pesos = pendD.reduce((s, r) => s + (+r.pesos || 0), 0);
     $('aOk').disabled = true;
     try {
       if (capBusy) { $('payMsg').innerHTML = '<div class="note">Espera, se está preparando la captura…</div>'; $('aOk').disabled = false; return; }
@@ -476,22 +506,75 @@ function checkMin() {
   const v = parseFloat($('dAmt').value) || 0, p = parseFloat($('dPes').value) || 0;
   $('dWarn').classList.toggle('hide', !(v || p) || eqUsd(v, p) >= MIN);
 }
-let lastFilled = '';
+let lastFilled = '', dModo = 'rep', dLib = 'descanso';
+function setModo(m) {
+  dModo = m === 'libre' ? 'libre' : 'rep';
+  for (const b of $('dModo').querySelectorAll('[data-modo]')) b.setAttribute('aria-pressed', String(b.dataset.modo === dModo));
+  $('dLib').classList.toggle('hide', dModo !== 'libre'); $('dRep').classList.toggle('hide', dModo === 'libre');
+  const lim = addDays(today(), LIB_MAX);
+  $('dDate').max = dModo === 'libre' ? lim : today();
+  if (dModo === 'rep' && $('dDate').value > today()) { $('dDate').value = today(); fillExisting(); }
+  $('dHasta').min = $('dDate').value; $('dHasta').max = lim;
+  if (!validDate($('dHasta').value) || $('dHasta').value < $('dDate').value) $('dHasta').value = $('dDate').value;
+  setLib(dLib);
+}
+function setLib(t) {
+  dLib = LIBRE[t] ? t : 'descanso';
+  for (const b of $('dLibT').querySelectorAll('[data-lib]')) b.setAttribute('aria-pressed', String(b.dataset.lib === dLib));
+  const ex = drivers[dUid]?.days?.[$('dDate').value];
+  $('dComL').innerHTML = dModo === 'libre' && dLib === 'otro' ? 'Motivo <span class="note">(escríbelo aquí)</span>' : 'Comentario o sugerencia <span class="note">(opcional)</span>';
+  $('dSend').textContent = dModo === 'libre' ? 'Marcar como ' + (dLib === 'otro' ? 'día sin trabajar' : LIBRE[dLib].toLowerCase()) : (ex && !libreOf(ex) ? 'Corregir reporte de ese día' : 'Enviar reporte');
+}
 function fillExisting() {
-  const f = $('dDate').value, ex = drivers[dUid]?.days?.[f];
-  const key = dUid + '|' + f + '|' + (ex ? ex.monto + '/' + (ex.pesos || 0) + ex.comentario : '');
+  const f = $('dDate').value, ex = drivers[dUid]?.days?.[f], lib = libreOf(ex);
+  const key = dUid + '|' + f + '|' + (ex ? lib + ex.monto + '/' + (ex.pesos || 0) + '/' + (ex.gasolina || 0) + ex.comentario : '');
   if (key === lastFilled) return;
   lastFilled = key;
-  $('dSend').textContent = ex ? 'Corregir reporte de ese día' : 'Enviar reporte';
-  $('dAmt').value = 0; $('dPes').value = 0; $('dCom').value = '';
-  $('dMsg').innerHTML = ex ? `<div class="ok">Ya enviaste el reporte del ${esc(nice(f))}: ${esc(amt(+ex.monto || 0, +ex.pesos || 0))}. Si te equivocaste, escribe las cantidades correctas y toca “Corregir”.</div>` : '';
+  $('dAmt').value = 0; $('dPes').value = 0; $('dGas').value = ex && !lib ? (+ex.gasolina || 0) : 0; $('dCom').value = '';
+  $('dHasta').value = f;
+  if (lib) { dLib = lib; setModo('libre'); }
+  else if (ex || f > today()) setModo(f > today() ? 'libre' : 'rep');
+  else setModo(dModo);
+  $('dMsg').innerHTML = lib ? `<div class="ok">Marcaste el ${esc(nice(f))} como <strong>${esc(LIBRE[lib].toLowerCase())}</strong>${ex.comentario ? ': “' + esc(ex.comentario) + '”' : ''}. Si sí trabajaste, toca “Trabajé” y envía tu reporte.</div>`
+    : ex ? `<div class="ok">Ya enviaste el reporte del ${esc(nice(f))}: ${esc(amt(+ex.monto || 0, +ex.pesos || 0))}${+ex.gasolina ? ' · gasolina ' + esc(money(+ex.gasolina)) + ' MXN' : ''}. Si te equivocaste, escribe las cantidades correctas y toca “Corregir”.</div>` : '';
   checkMin();
+}
+async function sendLibre() {
+  const uid = dUid || me, desde = $('dDate').value, h0 = $('dHasta').value, hasta = validDate(h0) && h0 > desde ? h0 : desde;
+  const tipo = dLib, comentario = $('dCom').value.trim(), msg = $('dMsg'), lim = addDays(today(), LIB_MAX);
+  if (!validDate(desde) || desde > lim || hasta > lim) { msg.innerHTML = `<div class="warn">Elige una fecha válida (puede ser hasta ${LIB_MAX} días adelante).</div>`; return; }
+  const dias = []; for (let f = desde; f <= hasta && dias.length < 32; f = addDays(f, 1)) dias.push(f);
+  if (dias.length > 31) { msg.innerHTML = '<div class="warn">Marca máximo 31 días a la vez.</div>'; return; }
+  if (tipo === 'otro' && !comentario) { msg.innerHTML = '<div class="warn">Escribe el motivo en el comentario.</div>'; $('dCom').focus(); return; }
+  if (pendBusy) { msg.innerHTML = '<div class="note">Espera, se están preparando las fotos…</div>'; return; }
+  const days = drivers[uid]?.days || {};
+  const conRep = dias.filter(f => days[f] && !libreOf(days[f])), libres = dias.filter(f => !conRep.includes(f));
+  if (!libres.length) { const r = days[desde]; msg.innerHTML = `<div class="warn">${dias.length === 1 ? `El ${esc(nice(desde))} ya tiene reporte de ${esc(amt(+r.monto || 0, +r.pesos || 0))}. Si ese día no trabajaste, pídele a Fernando que lo borre.` : 'Todos esos días ya tienen reporte.'}</div>`; return; }
+  $('dSend').disabled = true;
+  try {
+    const now = new Date().toISOString(), nuevas = [];
+    for (const img of pendFotos) { const id = libres[0] + '_' + Math.random().toString(36).slice(2, 9); msg.innerHTML = `<div class="note">Subiendo foto ${nuevas.length + 1} de ${pendFotos.length}…</div>`; await db.doc('reportes/' + uid + '/fotos/' + id).set({img, fecha: libres[0], creado: now}); nuevas.push(id); }
+    for (const f of libres) {
+      const prev = days[f], fotos = (Array.isArray(prev?.fotos) ? prev.fotos : []).concat(f === libres[0] ? nuevas : []);
+      const igual = prev && prev.libre === tipo && String(prev.comentario || '') === comentario && !(f === libres[0] && nuevas.length);
+      await db.doc('reportes/' + uid + '/dias/' + f).set({libre: tipo, monto: 0, pesos: 0, gasolina: 0, tc: null, comentario, fecha: f, fotos, cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: prev?.revisado ?? true, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (igual ? !!prev.leido : false), pagado: false, pagadoEl: null, metodo: null});
+    }
+    await db.doc('reportes/' + uid).set({ultimo: libres[0], actualizado: now});
+    lastFilled = ''; pendFotos = []; renderPend();
+    const nom = tipo === 'otro' ? 'día sin trabajar' : LIBRE[tipo].toLowerCase();
+    msg.innerHTML = `<div class="ok">¡Listo! ${libres.length === 1 ? 'El ' + esc(nice(libres[0])) + ' quedó' : esc(libres.length) + ' días (del ' + esc(nice(libres[0])) + ' al ' + esc(nice(libres[libres.length - 1])) + ') quedaron'} marcados como ${esc(nom)}.${conRep.length ? ' No se cambi' + (conRep.length === 1 ? 'ó el ' : 'aron ') + esc(conRep.map(nice).join(', ')) + ' porque ya ' + (conRep.length === 1 ? 'tiene' : 'tienen') + ' reporte.' : ''}</div>`;
+  } catch (err) {
+    msg.innerHTML = `<div class="warn">${err.code === 'invalid_argument' ? 'No tienes permiso para enviar. Pide a Fernando una liga nueva.' : 'No se pudo guardar. Intenta otra vez.'}</div>`;
+  }
+  $('dSend').disabled = false;
 }
 async function sendDriver(e) {
   e.preventDefault();
+  if (dModo === 'libre') return sendLibre();
+  const rawG = parseFloat($('dGas').value), gasolina = rawG > 0 ? Math.round(rawG * 100) / 100 : 0;
   const rawU = parseFloat($('dAmt').value), rawP = parseFloat($('dPes').value), fecha = $('dDate').value, comentario0 = $('dCom').value.trim();
   const exPrev = drivers[dUid || me]?.days?.[fecha], keepAmt = exPrev && !(rawU > 0) && !(rawP > 0);
-  const comentario = comentario0 || (exPrev ? String(exPrev.comentario || '') : '');
+  const comentario = comentario0 || (exPrev && !libreOf(exPrev) ? String(exPrev.comentario || '') : '');
   const pesos = keepAmt ? (+exPrev.pesos || 0) : (rawP > 0 ? rawP : 0), monto = keepAmt ? (+exPrev.monto || 0) : (rawU > 0 ? rawU : 0);
   const msg = $('dMsg');
   if (!(monto >= 0)) { msg.innerHTML = '<div class="warn">Escribe la cantidad que reportas.</div>'; $('dAmt').focus(); return; }
@@ -506,14 +589,14 @@ async function sendDriver(e) {
     for (const img of pendFotos) { const id = fecha + '_' + Math.random().toString(36).slice(2, 9); msg.innerHTML = `<div class="note">Subiendo foto ${nuevas.length + 1} de ${pendFotos.length}…</div>`; await db.doc('reportes/' + uid + '/fotos/' + id).set({img, fecha, creado: now}); nuevas.push(id); }
     const fotos = (Array.isArray(prev?.fotos) ? prev.fotos : []).concat(nuevas);
     const prevCambios = Array.isArray(prev?.cambios) ? prev.cambios : [];
-    const cambio = prev && !isOwnerView && ((+prev.monto || 0) !== monto || (+prev.pesos || 0) !== pesos || String(prev.comentario || '') !== comentario || nuevas.length)
-      ? {en: now, antes: {monto: +prev.monto || 0, pesos: +prev.pesos || 0, comentario: String(prev.comentario || '')}, despues: {monto, pesos, comentario}, fotos: nuevas.length, pagado: !!prev.pagado} : null;
+    const cambio = prev && !isOwnerView && (libreOf(prev) || (+prev.monto || 0) !== monto || (+prev.pesos || 0) !== pesos || (+prev.gasolina || 0) !== gasolina || String(prev.comentario || '') !== comentario || nuevas.length)
+      ? {en: now, antes: {libre: libreOf(prev) || null, monto: +prev.monto || 0, pesos: +prev.pesos || 0, gasolina: +prev.gasolina || 0, comentario: String(prev.comentario || '')}, despues: {monto, pesos, gasolina, comentario}, fotos: nuevas.length, pagado: !!prev.pagado} : null;
     const cambios = cambio ? prevCambios.concat(cambio).slice(-10) : prevCambios, revisado = cambio ? false : (prev?.revisado ?? true);
-    await db.doc('reportes/' + uid + '/dias/' + fecha).set({cambios, revisado, fotos, monto, pesos, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (prev && prev.comentario === comentario ? !!prev.leido : false), pagado: !!prev?.pagado, pagadoEl: prev?.pagadoEl || null, metodo: prev?.metodo || null});
+    await db.doc('reportes/' + uid + '/dias/' + fecha).set({cambios, revisado, fotos, monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (prev && !libreOf(prev) && prev.comentario === comentario ? !!prev.leido : false), pagado: !!prev?.pagado, pagadoEl: prev?.pagadoEl || null, metodo: prev?.metodo || null});
     await db.doc('reportes/' + uid).set({ultimo: fecha, actualizado: now});
     lastFilled = '';
     pendFotos = []; renderPend();
-    msg.innerHTML = `<div class="ok">¡Listo! Reporte del ${esc(nice(fecha))} enviado: ${esc(amt(monto, pesos))}${nuevas.length ? ' con ' + nuevas.length + (nuevas.length === 1 ? ' foto' : ' fotos') : ''}.</div>`;
+    msg.innerHTML = `<div class="ok">¡Listo! Reporte del ${esc(nice(fecha))} enviado: ${esc(amt(monto, pesos))}${gasolina ? ' · gasolina ' + esc(money(gasolina)) + ' MXN' : ''}${nuevas.length ? ' con ' + nuevas.length + (nuevas.length === 1 ? ' foto' : ' fotos') : ''}.</div>`;
   } catch (err) {
     msg.innerHTML = `<div class="warn">${err.code === 'invalid_argument' ? 'No tienes permiso para enviar. Pide a Fernando una liga nueva.' : 'No se pudo enviar. Intenta otra vez.'}</div>`;
   }
@@ -527,7 +610,7 @@ function renderDriverList() {
   const av = Object.entries(drivers[dUid]?.avisos || {}).sort((a, b) => String(b[1].creado).localeCompare(String(a[1].creado))).slice(0, 3);
   $('dAvisos').innerHTML = av.map(([, a]) => `<li><span>${esc(a.metodo || 'Transferencia')} · ${validDate(a.fecha) ? esc(nice(a.fecha)) : ''} <span class="note">${a.comprobante ? '· con captura ' : ''}${a.estado === 'confirmado' ? '' : a.estado === 'descartado' ? '· no confirmado' : '· esperando confirmación'}</span></span><span class="num">${a.estado === 'confirmado' ? '<span class="pill">Recibido ✓</span>' : ''}</span></li>`).join('');
   const days = Object.entries(drivers[dUid]?.days || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
-  $('dList').innerHTML = days.length ? days.map(([f, d]) => `<li><span>${esc(nice(f))}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${isLow(d) ? 'low' : ''}">${esc(amt(+d.monto || 0, +d.pesos || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
+  $('dList').innerHTML = days.length ? days.map(([f, d]) => libreOf(d) ? `<li><span>${esc(nice(f))} · ${libTag(libreOf(d))}${d.comentario ? ' · <span class="note">' + esc(d.comentario) + '</span>' : ''}</span><span class="num"><button type="button" class="rowbtn" data-libdel="${esc(f)}">Quitar</button></span></li>` : `<li><span>${esc(nice(f))}${+d.gasolina ? ' · <span class="note">gasolina ' + esc(money(+d.gasolina)) + ' MXN</span>' : ''}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${isLow(d) ? 'low' : ''}">${esc(amt(+d.monto || 0, +d.pesos || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
 }
 
 /* ---------- DUEÑO ---------- */
@@ -632,10 +715,19 @@ function rows() {
   const out = [];
   for (const [uid, d] of Object.entries(drivers)) {
     if (sel !== 'all' && sel !== uid) continue;
-    for (const [f, r] of Object.entries(d.days)) out.push({uid, f, monto: +r.monto || 0, pesos: +r.pesos || 0, cambios: Array.isArray(r.cambios) ? r.cambios.filter(c => c && typeof c === 'object' && c.antes && c.despues) : [], revisado: r.revisado !== false, tc: +r.tc || 0, eq: eqUsd(r.monto, r.pesos, r.tc), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || '')});
+    for (const [f, r] of Object.entries(d.days)) if (!libreOf(r)) out.push({uid, f, monto: +r.monto || 0, pesos: +r.pesos || 0, gas: +r.gasolina > 0 ? +r.gasolina : 0, cambios: Array.isArray(r.cambios) ? r.cambios.filter(c => c && typeof c === 'object' && c.antes && c.despues) : [], revisado: r.revisado !== false, tc: +r.tc || 0, eq: eqUsd(r.monto, r.pesos, r.tc), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || '')});
   }
   return out.sort((a, b) => b.f.localeCompare(a.f));
 }
+function libres() {
+  const out = [];
+  for (const [uid, d] of Object.entries(drivers)) {
+    if (sel !== 'all' && sel !== uid) continue;
+    for (const [f, r] of Object.entries(d.days)) if (libreOf(r)) out.push({uid, f, libre: libreOf(r), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : []});
+  }
+  return out.sort((a, b) => b.f.localeCompare(a.f));
+}
+const libCount = ls => { const c = {}; ls.forEach(l => c[l.libre] = (c[l.libre] || 0) + 1); return Object.keys(LIBRE).filter(k => c[k]).map(k => c[k] + ' ' + LIBRE[k].toLowerCase()).join(' · '); };
 const sumBy = (rs, keyFn) => rs.reduce((m, r) => { const k = keyFn(r); m[k] = (m[k] || 0) + r.eq; return m; }, {});
 
 function renderOwner() {
@@ -661,9 +753,12 @@ function renderOwner() {
   const low = moRows.filter(isLow).length;
   const first = rs.length ? rs[rs.length - 1].f : t;
   let start = mo + '-01'; if (first > start) start = first;
-  let missing = 0, elapsed = 0;
-  for (let f = start; f <= t; f = addDays(f, 1)) { elapsed++; if (!byDay[f]) missing++; }
+  const ls = libres(), libSet = new Set(ls.map(l => l.f)), libMo = ls.filter(l => l.f.startsWith(mo) && l.f <= t);
+  let missing = 0, elapsed = 0, libN = 0;
+  for (let f = start; f <= t; f = addDays(f, 1)) { if (!byDay[f] && libSet.has(f)) { libN++; continue; } elapsed++; if (!byDay[f]) missing++; }
   const expected = elapsed * MIN;
+  const gasMo = moRows.reduce((s, r) => s + r.gas, 0), gasWk = wkRows.reduce((s, r) => s + r.gas, 0), gasN = moRows.filter(r => r.gas).length;
+  const libHoy = ls.find(l => l.f === t);
   const todayAmt = byDay[t];
   const delta = wkTot - prevTot;
   const pend = rs.filter(r => !r.pagado), pendTot = sumU(pend), pendP = sumP(pend), pendN = pend.length;
@@ -684,26 +779,28 @@ function renderOwner() {
     const dl = (d, cur) => (d >= 0 ? '▲ ' : '▼ ') + money(Math.abs(d)) + ' ' + cur;
     $('kpis').innerHTML = [
       ['main', 'Por cobrar', two(pendTot, pendP - cuoP), (cuoP ? 'pesos ya con −' + money(cuoP) + ' MXN de cuotas · ' : '') + (pendN ? pendN + (pendN === 1 ? ' día' : ' días') + ' sin entregar · próxima entrega ' + nextDueText() : 'Todo entregado ✓')],
-      ['', 'Hoy', todayRows.length ? two(sumU(todayRows), sumP(todayRows)) : ['—'], todayRows.length ? (todayRows.some(isLow) ? 'Abajo del mínimo' : 'Reporte recibido') : 'Aún no llega el reporte'],
+      ['', 'Hoy', todayRows.length ? two(sumU(todayRows), sumP(todayRows)) : [libHoy ? LIBRE[libHoy.libre] : '—'], todayRows.length ? (todayRows.some(isLow) ? 'Abajo del mínimo' : 'Reporte recibido') : libHoy ? 'Marco avisó que hoy no trabaja' : 'Aún no llega el reporte'],
       ['', 'Esta semana', two(sumU(wkRows), sumP(wkRows)), dl(sumU(wkRows) - sumU(prevRows), 'USD') + ' · ' + dl(sumP(wkRows) - sumP(prevRows), 'MXN') + ' vs. la semana pasada a esta altura'],
-      ['', 'Este mes · ' + MES[+mo.slice(5) - 1], two(sumU(moRows), sumP(moRows)), 'Mínimo esperado: ' + money(expected) + ' USD'],
+      ['', 'Este mes · ' + MES[+mo.slice(5) - 1], two(sumU(moRows), sumP(moRows)), 'Mínimo esperado: ' + money(expected) + ' USD' + (libN ? ' (sin contar ' + libN + (libN === 1 ? ' día' : ' días') + ' de descanso o incapacidad)' : '')],
       ['', 'Promedio diario del mes', two(sumU(moRows) / nMo, sumP(moRows) / nMo), moDays.length + ' días con reporte'],
       ['', 'Días abajo de $35', [String(low)], 'en ' + MES[+mo.slice(5) - 1]],
-      ['', 'Días sin reporte', [String(missing)], 'en ' + MES[+mo.slice(5) - 1] + ', hasta hoy']
+      ['', 'Días sin reporte', [String(missing)], 'en ' + MES[+mo.slice(5) - 1] + ', hasta hoy, sin avisar'],
+      ['', 'Descanso e incapacidad', [String(libMo.length)], libMo.length ? libCount(libMo) + ' en ' + MES[+mo.slice(5) - 1] : 'ninguno en ' + MES[+mo.slice(5) - 1]],
+      ['', 'Gasolina del mes', [money(gasMo) + ' MXN'], (gasN ? gasN + (gasN === 1 ? ' día con carga' : ' días con carga') + ' · ' : '') + money(gasWk) + ' MXN esta semana']
     ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(x => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(x).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(s)}</span></div>`).join('');
   }
 
-  daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); const dr = rs.filter(r => r.f === f); daily.push({f, rep: dr.length > 0, u: sumU(dr), mx: sumP(dr), pe: sumE(dr) - sumU(dr), low: dr.length > 0 && dr.every(isLow)}); }
+  daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); const dr = rs.filter(r => r.f === f); daily.push({f, rep: dr.length > 0, lib: (ls.find(l => l.f === f) || {}).libre || '', u: sumU(dr), mx: sumP(dr), pe: sumE(dr) - sumU(dr), low: dr.length > 0 && dr.every(isLow)}); }
   weeks = []; for (let i = 11; i >= 0; i--) { const w = addDays(wk, -7 * i); const wr = rs.filter(r => r.f >= w && r.f <= addDays(w, 6)); weeks.push({f: w, u: sumU(wr), mx: sumP(wr), pe: sumE(wr) - sumU(wr)}); }
   drawDaily(); drawWeek();
   allByDay = byDay; allByDayP = byDayP; allByDayMx = byDayMx;
   renderYear();
 
   const months = {};
-  rs.forEach(r => { const k = r.f.slice(0, 7), m = months[k] = months[k] || {u: 0, p: 0, d: new Set()}; m.u += r.monto; m.p += r.pesos; m.d.add(r.f); });
+  rs.forEach(r => { const k = r.f.slice(0, 7), m = months[k] = months[k] || {u: 0, p: 0, g: 0, d: new Set()}; m.u += r.monto; m.p += r.pesos; m.g += r.gas; m.d.add(r.f); });
   const mk = Object.keys(months).sort().reverse();
-  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th></tr></thead><tbody>' +
-    (mk.length ? mk.map(k => { const m = months[k], n = m.d.size; return `<tr><td>${esc(monthName(k))}</td><td class="num">${n}</td><td class="num"><strong>${esc(money(m.u))}</strong><br><span class="note">${esc(money(m.u / n))}/día</span></td><td class="num"><strong>${esc(money(m.p))}</strong><br><span class="note">${esc(money(m.p / n))}/día</span></td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th><th class="num">Gasolina</th></tr></thead><tbody>' +
+    (mk.length ? mk.map(k => { const m = months[k], n = m.d.size; return `<tr><td>${esc(monthName(k))}</td><td class="num">${n}</td><td class="num"><strong>${esc(money(m.u))}</strong><br><span class="note">${esc(money(m.u / n))}/día</span></td><td class="num"><strong>${esc(money(m.p))}</strong><br><span class="note">${esc(money(m.p / n))}/día</span></td><td class="num">${m.g ? esc(money(m.g)) : '—'}</td></tr>`; }).join('') : '<tr><td colspan="5" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 
   const mSel = $('oMonth'), cur = mSel.value;
   const mOpts = (mk.length ? mk : [mo]);
@@ -711,14 +808,16 @@ function renderOwner() {
   mSel.value = cur && (mOpts.includes(cur) || cur === 'all') ? cur : mOpts[0];
   renderTable();
 
-  const cms = rs.filter(r => r.comentario || r.fotos.length).slice(0, 60);
-  $('cms').innerHTML = cms.length ? cms.map(r => `<div class="cm ${r.leido ? '' : 'new'}"><div class="note">${esc(nice(r.f))}${ids.length > 1 ? ' · ' + esc(nm(r.uid)) : ''} · ${esc(amt(r.monto, r.pesos))}</div>${r.comentario ? `<p>${esc(r.comentario)}</p>` : ''}${r.fotos.length ? `<div class="thumbs" style="margin:6px 0 8px">${r.fotos.map(id => `<button type="button" class="thb" data-foto="${esc(r.uid)}|${esc(id)}" aria-label="Ver foto"><img class="th" alt=""></button>`).join('')}</div>` : ''}${r.leido ? '<span class="note">Leído</span>' : `<button class="rowbtn" data-read="${esc(r.uid)}|${esc(r.f)}">Marcar como leído</button>`}</div>`).join('') : '<p class="note">Cuando Marco escriba algo o mande fotos del taxi, lo verás aquí.</p>';
+  const cms = rs.filter(r => r.comentario || r.fotos.length).concat(ls).sort((a, b) => b.f.localeCompare(a.f)).slice(0, 60);
+  $('cms').innerHTML = cms.length ? cms.map(r => `<div class="cm ${r.leido ? '' : 'new'}"><div class="note">${esc(nice(r.f))}${ids.length > 1 ? ' · ' + esc(nm(r.uid)) : ''} · ${r.libre ? libTag(r.libre) + ' no trabajó' : esc(amt(r.monto, r.pesos))}</div>${r.comentario ? `<p>${esc(r.comentario)}</p>` : ''}${r.fotos.length ? `<div class="thumbs" style="margin:6px 0 8px">${r.fotos.map(id => `<button type="button" class="thb" data-foto="${esc(r.uid)}|${esc(id)}" aria-label="Ver foto"><img class="th" alt=""></button>`).join('')}</div>` : ''}${r.leido ? '<span class="note">Leído</span>' : `<button class="rowbtn" data-read="${esc(r.uid)}|${esc(r.f)}">Marcar como leído</button>`}</div>`).join('') : '<p class="note">Cuando Marco escriba algo, mande fotos del taxi o avise un día de descanso o incapacidad, lo verás aquí.</p>';
   loadThumbs($('cms'));
 }
 function fmtWhen(iso) { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('es-MX', {weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}); }
 function diffTxt(c) {
   const a = c.antes, d = c.despues, out = [];
+  if (LIBRE[a.libre] || LIBRE[d.libre]) out.push(`<div>Día: <s>${esc(LIBRE[a.libre] || 'Reporte')}</s> → <strong>${esc(LIBRE[d.libre] || 'Trabajó')}</strong></div>`);
   if ((+a.monto || 0) !== (+d.monto || 0) || (+a.pesos || 0) !== (+d.pesos || 0)) out.push(`<div>Cantidad: <s>${esc(amt(+a.monto || 0, +a.pesos || 0))}</s> → <strong>${esc(amt(+d.monto || 0, +d.pesos || 0))}</strong></div>`);
+  if ((+a.gasolina || 0) !== (+d.gasolina || 0)) out.push(`<div>Gasolina: <s>${esc(money(+a.gasolina || 0))}</s> → <strong>${esc(money(+d.gasolina || 0))} MXN</strong></div>`);
   if (String(a.comentario || '') !== String(d.comentario || '')) out.push(`<div>Comentario: ${a.comentario ? '<s>' + esc(a.comentario) + '</s> → ' : ''}<strong>${d.comentario ? esc(d.comentario) : '(lo borró)'}</strong></div>`);
   if (+c.fotos > 0) out.push(`<div>Agregó ${+c.fotos} ${+c.fotos === 1 ? 'foto' : 'fotos'}</div>`);
   return out.join('');
@@ -734,11 +833,12 @@ let daily = [], weeks = [], allByDay = {}, allByDayP = {}, allByDayMx = {}, year
 
 function renderTable() {
   const m = $('oMonth').value, multi = Object.keys(drivers).length > 1;
-  const rs = rows().filter(r => m === 'all' || r.f.startsWith(m));
-  const tot = rs.reduce((s, r) => s + r.monto, 0), totP = rs.reduce((s, r) => s + r.pesos, 0);
-  $('tAll').innerHTML = `<thead><tr><th>Fecha</th>${multi ? '<th>Chofer</th>' : ''}<th class="num">Cantidad</th><th>Entregado</th><th>Comentario</th><th></th></tr></thead><tbody>` +
-    (rs.length ? rs.map(r => `<tr><td>${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num ${isLow(r) ? 'low' : ''}">${esc(amt(r.monto, r.pesos))}${isLow(r) ? ' <span class="tag">bajo</span>' : ''}${r.cambios.length ? ` <span class="tag fix" title="${esc(r.cambios.map(c => fmtWhen(c.en) + ': ' + amt(+c.antes.monto || 0, +c.antes.pesos || 0) + ' → ' + amt(+c.despues.monto || 0, +c.despues.pesos || 0)).join('\n'))}">corregido</span>` : ''}</td><td>${r.pagado ? `<span class="pill">${esc(r.metodo || 'Sí')}${r.pagadoEl ? ' · ' + esc(nice(r.pagadoEl)) : ''}</span>` : '<span class="pill no">Pendiente</span>'}</td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>`).join('') +
-      `<tr><td><strong>Total</strong></td>${multi ? '<td></td>' : ''}<td class="num"><strong>${esc(amt(tot, totP))}</strong></td><td></td><td class="note">${rs.length} reportes</td><td></td></tr>` : '<tr><td colspan="6" class="note">No hay reportes en este periodo.</td></tr>') + '</tbody>';
+  const rs = rows().filter(r => m === 'all' || r.f.startsWith(m)), ls = libres().filter(r => (m === 'all' || r.f.startsWith(m)));
+  const all = rs.concat(ls).sort((a, b) => b.f.localeCompare(a.f));
+  const tot = rs.reduce((s, r) => s + r.monto, 0), totP = rs.reduce((s, r) => s + r.pesos, 0), totG = rs.reduce((s, r) => s + r.gas, 0);
+  $('tAll').innerHTML = `<thead><tr><th>Fecha</th>${multi ? '<th>Chofer</th>' : ''}<th class="num">Cantidad</th><th class="num">Gasolina</th><th>Entregado</th><th>Comentario</th><th></th></tr></thead><tbody>` +
+    (all.length ? all.map(r => r.libre ? `<tr><td>${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num">${libTag(r.libre)}</td><td class="num"></td><td></td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>` : `<tr><td>${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num ${isLow(r) ? 'low' : ''}">${esc(amt(r.monto, r.pesos))}${isLow(r) ? ' <span class="tag">bajo</span>' : ''}${r.cambios.length ? ` <span class="tag fix" title="${esc(r.cambios.map(c => fmtWhen(c.en) + ': ' + amt(+c.antes.monto || 0, +c.antes.pesos || 0) + ' → ' + amt(+c.despues.monto || 0, +c.despues.pesos || 0)).join('\n'))}">corregido</span>` : ''}</td><td class="num">${r.gas ? esc(money(r.gas)) + ' MXN' : ''}</td><td>${r.pagado ? `<span class="pill">${esc(r.metodo || 'Sí')}${r.pagadoEl ? ' · ' + esc(nice(r.pagadoEl)) : ''}</span>` : '<span class="pill no">Pendiente</span>'}</td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>`).join('') +
+      `<tr><td><strong>Total</strong></td>${multi ? '<td></td>' : ''}<td class="num"><strong>${esc(amt(tot, totP))}</strong></td><td class="num">${totG ? '<strong>' + esc(money(totG)) + ' MXN</strong>' : ''}</td><td></td><td class="note">${rs.length} reportes${ls.length ? ' · ' + esc(libCount(ls)) : ''}</td><td></td></tr>` : '<tr><td colspan="7" class="note">No hay reportes en este periodo.</td></tr>') + '</tbody>';
 }
 
 
@@ -798,7 +898,7 @@ function nextDue(from) { let f = from || today(); for (let i = 0; i < 7; i++) { 
 function nextDueText() { const n = nextDue(); return n === today() ? 'hoy' : nice(n); }
 function renderDueDriver() {
   const days = drivers[dUid]?.days || {};
-  const pend = Object.entries(days).filter(([, r]) => !r.pagado);
+  const pend = Object.entries(days).filter(([, r]) => !r.pagado && !libreOf(r));
   const tot = pend.reduce((s, [, r]) => s + (+r.monto || 0), 0), totP = pend.reduce((s, [, r]) => s + (+r.pesos || 0), 0), cuo = sumC(cuotasPend(dUid));
   const n = nextDue(), isToday = n === today(), d = parse(n);
   $('dDue').innerHTML = `<div class="cal">${isToday ? 'HOY' : esc(DIA[d.getDay()])}<b>${d.getDate()}</b>${esc(MES[d.getMonth()].slice(0, 3))}</div>
@@ -889,7 +989,7 @@ function setupOwnerPay() {
   $('fPay').onsubmit = savePaid;
 }
 let avisoRef = null;
-const pendOf = uid => Object.entries(drivers[uid]?.days || {}).filter(([, r]) => !r.pagado).sort((a, b) => a[0].localeCompare(b[0]));
+const pendOf = uid => Object.entries(drivers[uid]?.days || {}).filter(([, r]) => !r.pagado && !libreOf(r)).sort((a, b) => a[0].localeCompare(b[0]));
 function openPaid() {
   const ids = Object.keys(drivers);
   $('pDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
@@ -930,12 +1030,14 @@ function renderYear() {
   const tot = inY.reduce((s, [, v]) => s + v, 0);
   const yP = rows().filter(r => r.f.startsWith(y)).reduce((s, r) => s + r.pesos, 0);
   const prevSame = ent.filter(([f]) => f.startsWith(py) && f.slice(5) <= (y === cy ? t.slice(5) : '12-31')).reduce((s, [, v]) => s + v, 0);
+  const libY = libres().filter(l => l.f.startsWith(y) && l.f <= t && !allByDay[l.f]).map(l => l.f), libYset = [...new Set(libY)];
   const months = Array.from({length: 12}, (_, i) => { const k = y + '-' + pad(i + 1), kp = py + '-' + pad(i + 1);
     const v = inY.filter(([f]) => f.startsWith(k)).reduce((s, [, x]) => s + x, 0), vp = inY.filter(([f]) => f.startsWith(k)).reduce((s, [f]) => s + (allByDayP[f] || 0), 0), vmx = inY.filter(([f]) => f.startsWith(k)).reduce((s, [f]) => s + (allByDayMx[f] || 0), 0);
     const pv = ent.filter(([f]) => f.startsWith(kp)).reduce((s, [, x]) => s + x, 0);
     const dim = new Date(+y, i + 1, 0).getDate();
     let days = dim; if (k === t.slice(0, 7)) days = +t.slice(8); else if (k > t.slice(0, 7)) days = 0;
-    return {i, v, vp, vmx, pv, exp: days * MIN, n: inY.filter(([f]) => f.startsWith(k)).length}; });
+    if (days) days -= libYset.filter(f => f.startsWith(k)).length;
+    return {i, v, vp, vmx, pv, exp: Math.max(0, days) * MIN, n: inY.filter(([f]) => f.startsWith(k)).length}; });
   const withData = months.filter(m => m.n);
   const best = withData.slice().sort((a, b) => b.v - a.v)[0];
   const low = inY.filter(([, v]) => v < MIN).length;
@@ -943,6 +1045,7 @@ function renderYear() {
   let start = y + '-01-01'; if (firstF > start) start = firstF;
   const end = y === cy ? t : y + '-12-31';
   let elapsed = 0; if (start <= end) for (let f = start; f <= end; f = addDays(f, 1)) elapsed++;
+  elapsed -= libYset.filter(f => f >= start && f <= end).length;
   const exp = elapsed * MIN;
   const allR = rows(), yR = allR.filter(r => r.f.startsWith(y)), pR = allR.filter(r => r.f.startsWith(py) && r.f.slice(5) <= (y === cy ? t.slice(5) : '12-31'));
   const sU = a => a.reduce((x, r) => x + r.monto, 0), sP = a => a.reduce((x, r) => x + r.pesos, 0);
@@ -952,11 +1055,13 @@ function renderYear() {
   const bestR = best ? yR.filter(r => r.f.startsWith(y + '-' + pad(best.i + 1))) : [];
   $('yKpis').innerHTML = (inY.length ? [
     ['main', 'Total ' + y, two(sU(yR), sP(yR)), pR.length ? dl(sU(yR) - sU(pR), 'USD') + ' · ' + dl(sP(yR) - sP(pR), 'MXN') + ' vs. ' + py + (y === cy ? ' a la misma fecha' : '') : 'Sin datos de ' + py + ' para comparar'],
-    ['', 'Mínimo esperado del año', [money(exp) + ' USD'], elapsed + ' días × $35'],
+    ['', 'Mínimo esperado del año', [money(exp) + ' USD'], elapsed + ' días × $35' + (libYset.length ? ' · sin ' + libYset.length + ' de descanso o incapacidad' : '')],
     ['', 'Promedio mensual', two(sU(yR) / nM, sP(yR) / nM), withData.length + (withData.length === 1 ? ' mes' : ' meses') + ' con reportes'],
     ['', 'Promedio diario', two(sU(yR) / nD, sP(yR) / nD), inY.length + ' días con reporte'],
     ['', 'Mejor mes', [best ? MES[best.i][0].toUpperCase() + MES[best.i].slice(1) : '—'], best ? money(sU(bestR)) + ' USD · ' + money(sP(bestR)) + ' MXN' : ''],
     ['', 'Días abajo de $35', [String(low)], 'en ' + y],
+    ['', 'Gasolina ' + y, [money(yR.reduce((x, r) => x + r.gas, 0)) + ' MXN'], yR.filter(r => r.gas).length + ' días con carga'],
+    ['', 'Descanso e incapacidad', [String(libres().filter(l => l.f.startsWith(y) && l.f <= t).length)], libCount(libres().filter(l => l.f.startsWith(y) && l.f <= t)) || 'ninguno en ' + y],
     ['', 'Cuotas del sindicato', [money(sumC((sel === 'all' ? Object.keys(drivers) : [sel]).flatMap(cuotasOf).filter(c => c.fecha.startsWith(y)))) + ' MXN'], 'pagadas por Marco y descontadas']
   ] : [['main', 'Total ' + y, ['$0'], 'No hay reportes en ' + y]]).map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(x => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(x).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(s)}</span></div>`).join('');
   yearData = months;
@@ -1002,7 +1107,8 @@ function drawDaily() {
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
   daily.forEach((d, i) => {
     const x = L + i * bw, t = d.rep ? stackTip(nice(d.f), d.u, d.mx) : `<title>${esc(nice(d.f))}: sin reporte</title>`;
-    if (!d.rep) g += `<circle cx="${x + bw / 2}" cy="${y(0) - 3}" r="2" fill="var(--mute)">${t}</circle>`;
+    if (!d.rep && d.lib) g += `<text x="${x + bw / 2}" y="${y(0) - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--lib)"><title>${esc(nice(d.f))}: ${esc(LIBRE[d.lib].toLowerCase())}</title>${LIBRE_C[d.lib]}</text>`;
+    else if (!d.rep) g += `<circle cx="${x + bw / 2}" cy="${y(0) - 3}" r="2" fill="var(--mute)">${t}</circle>`;
     else {
       const tot = d.u + d.pe;
       g += `<rect x="${x + bw * .15}" y="${y(tot)}" width="${bw * .7}" height="${Math.max(1, y(0) - y(tot))}" rx="2" fill="${d.low ? 'var(--red)' : 'var(--y)'}">${t}</rect>`;
@@ -1035,7 +1141,13 @@ roCharts.observe($('cDaily')); roCharts.observe($('cWeek')); roCharts.observe($(
 
 /* ---------- editar / registrar (dueño) ---------- */
 let editing = null;
+function eTipoUI() {
+  const lib = $('eTipo').value !== 'rep';
+  $('eMoney').classList.toggle('hide', lib); $('ePaidL').classList.toggle('hide', lib);
+  $('eDate').max = lib ? addDays(today(), LIB_MAX) : today();
+}
 function openEdit(ref) {
+  $('eTipo').onchange = eTipoUI;
   editing = ref;
   const ids = Object.keys(drivers); if (!ids.includes(me)) ids.push(me);
   $('eDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
@@ -1043,29 +1155,35 @@ function openEdit(ref) {
   if (ref) {
     const r = drivers[ref.uid].days[ref.f];
     $('eTitle').textContent = 'Editar reporte';
-    $('eDrv').value = ref.uid; $('eDate').value = ref.f; $('eAmt').value = +r.monto || 0; $('ePes').value = +r.pesos || 0; $('eCom').value = r.comentario || ''; $('ePaid').checked = !!r.pagado;
+    $('eDrv').value = ref.uid; $('eDate').value = ref.f; $('eTipo').value = libreOf(r) || 'rep'; $('eAmt').value = +r.monto || 0; $('ePes').value = +r.pesos || 0; $('eGas').value = +r.gasolina || 0; $('eCom').value = r.comentario || ''; $('ePaid').checked = !!r.pagado;
     $('eDrv').disabled = $('eDate').disabled = true; $('eDel').classList.remove('hide');
   } else {
     $('eTitle').textContent = 'Registrar un reporte';
     $('eDrv').value = sel !== 'all' ? sel : (Object.keys(drivers).find(id => id !== me) || me);
-    $('eDate').value = today(); $('eAmt').value = 0; $('ePes').value = 0; $('eCom').value = ''; $('ePaid').checked = false;
+    $('eDate').value = today(); $('eTipo').value = 'rep'; $('eAmt').value = 0; $('ePes').value = 0; $('eGas').value = 0; $('eCom').value = ''; $('ePaid').checked = false;
     $('eDrv').disabled = $('eDate').disabled = false; $('eDel').classList.add('hide');
   }
-  $('eDate').max = today();
-  $('ov').classList.remove('hide'); $('eAmt').focus();
+  eTipoUI();
+  $('ov').classList.remove('hide'); ($('eTipo').value === 'rep' ? $('eAmt') : $('eCom')).focus();
 }
 function closeEdit() { $('ov').classList.add('hide'); editing = null; }
 async function saveEdit(e) {
   e.preventDefault();
   const uid = $('eDrv').value, f = $('eDate').value, rawP = parseFloat($('ePes').value), pesos = rawP > 0 ? rawP : 0, rawU = parseFloat($('eAmt').value), monto = rawU > 0 ? rawU : 0, comentario = $('eCom').value.trim();
   if (!(monto >= 0)) { $('eMsg').textContent = 'Escribe una cantidad.'; return; }
-  if (!validDate(f) || f > today()) { $('eMsg').textContent = 'Elige una fecha válida.'; return; }
+  const tipo = $('eTipo').value, lib = LIBRE[tipo] ? tipo : '', rawG = parseFloat($('eGas').value), gasolina = rawG > 0 ? rawG : 0;
+  if (!validDate(f) || f > (lib ? addDays(today(), LIB_MAX) : today())) { $('eMsg').textContent = 'Elige una fecha válida.'; return; }
   const prev = drivers[uid]?.days?.[f];
   if (!editing && prev) { $('eMsg').textContent = 'Ya hay un reporte ese día; usa “Editar” en el récord.'; return; }
   const now = new Date().toISOString();
   try {
+    if (lib) {
+      await db.doc('reportes/' + uid + '/dias/' + f).set({libre: lib, monto: 0, pesos: 0, gasolina: 0, tc: null, comentario, fecha: f, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado: false, pagadoEl: null, metodo: null});
+      if (!drivers[uid]) await db.doc('reportes/' + uid).set({ultimo: f, actualizado: now});
+      closeEdit(); return;
+    }
     const pagado = $('ePaid').checked;
-    await db.doc('reportes/' + uid + '/dias/' + f).set({cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], monto, pesos, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null});
+    await db.doc('reportes/' + uid + '/dias/' + f).set({cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null});
     if (!drivers[uid]) await db.doc('reportes/' + uid).set({ultimo: f, actualizado: now});
     closeEdit();
   } catch { $('eMsg').textContent = 'No se pudo guardar. Intenta otra vez.'; }
@@ -1079,7 +1197,8 @@ async function delEdit() {
 }
 async function copyCsv() {
   const q = s => '"' + String(s).replace(/"/g, '""') + '"';
-  const csv = ['fecha,chofer,dolares,pesos,comentario'].concat(rows().slice().reverse().map(r => [r.f, q(nm(r.uid)), r.monto, r.pesos, q(r.comentario)].join(','))).join('\n');
+  const all = rows().concat(libres()).sort((a, b) => a.f.localeCompare(b.f));
+  const csv = ['fecha,chofer,tipo,dolares,pesos,gasolina,comentario'].concat(all.map(r => [r.f, q(nm(r.uid)), q(r.libre ? LIBRE[r.libre] : 'Reporte'), r.libre ? 0 : r.monto, r.libre ? 0 : r.pesos, r.libre ? 0 : r.gas, q(r.comentario)].join(','))).join('\n');
   try { await navigator.clipboard.writeText(csv); $('oCsvMsg').textContent = 'Copiado. Pégalo en Excel o Google Sheets.'; }
   catch { $('oCsvMsg').textContent = 'Tu navegador no permitió copiar.'; }
   setTimeout(() => $('oCsvMsg').textContent = '', 4000);
