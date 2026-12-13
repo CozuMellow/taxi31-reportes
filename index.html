@@ -34,6 +34,8 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .tag.lib{background:light-dark(#e6effc,#13233a);color:var(--lib)}
 .preview{background:light-dark(#fff3f3,#2a1516);border:1.5px dashed var(--y);border-radius:12px;padding:12px 14px;font-size:15px}
 .preview label{margin:10px 0 4px}
+.card.rec{border-left:8px solid var(--red);display:grid;gap:4px}.card.rec.late{border-left-color:var(--y);background:light-dark(#fff3f3,#2a1516)}
+.rec b{font:800 26px/1.1 "Barlow Condensed",sans-serif}.rec .pri{margin-top:8px}
 .due{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
 .due .cal{grid-row:span 3;background:var(--y);color:#fff;border-radius:12px;padding:8px 14px;text-align:center;font:800 15px/1.1 "Barlow Condensed",sans-serif;text-transform:none}
 .due .cal b{display:block;font-size:38px;line-height:1}
@@ -154,6 +156,7 @@ pre,.scroll{overflow-x:auto}
   <section id="vDriver" class="driver hide">
     <div class="preview hide" id="dPrev"><strong>Así ve la app Marco.</strong> Lo que envíes aquí se guarda como un reporte real.
       <label for="dFor">Registrar a nombre de</label><select id="dFor"></select></div>
+    <div class="card rec hide" id="dRec" role="status"></div>
     <div class="card due" id="dDue"></div>
     <div class="tcd" id="dTc" aria-live="polite"></div>
     <form class="card" id="fDriver" novalidate>
@@ -467,6 +470,8 @@ function initDriverUI() {
   };
   $('dAmt').oninput = checkMin; $('dPes').oninput = checkMin;
   $('cUsd').oninput = () => calcFrom('usd'); $('cMxn').oninput = () => calcFrom('mxn');
+  $('dRec').onclick = e => { if (e.target.closest('[data-rec]')) { $('dDate').value = today(); fillExisting(); setModo('rep'); $('fDriver').scrollIntoView({behavior: 'smooth', block: 'start'}); } };
+  setInterval(() => { if (dUid) renderRec(); }, 60000);
   $('dModo').onclick = e => { const b = e.target.closest('[data-modo]'); if (b) { setModo(b.dataset.modo); $('dMsg').innerHTML = ''; } };
   $('dLibT').onclick = e => { const b = e.target.closest('[data-lib]'); if (b) setLib(b.dataset.lib); };
   $('dList').onclick = async e => {
@@ -646,7 +651,18 @@ async function sendDriver(e) {
   }
   $('dSend').disabled = false;
 }
+const REC_DESDE = 18, REC_LIMITE = 22; // aviso desde las 6 pm; el reporte va antes de las 10 pm
+function renderRec() {
+  const el = $('dRec'), now = new Date(), h = now.getHours() + now.getMinutes() / 60, hoy = drivers[dUid]?.days?.[today()];
+  if (hoy || h < REC_DESDE) { el.classList.add('hide'); return; }
+  const late = h >= REC_LIMITE, min = Math.max(0, Math.round((REC_LIMITE - h) * 60)), q = min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min';
+  el.classList.remove('hide'); el.classList.toggle('late', late);
+  el.innerHTML = late
+    ? '<b>Tu reporte de hoy va tarde</b><span>Era antes de las 10 pm. Envíalo en cuanto puedas.</span><button type="button" class="pri" data-rec="1">Enviar reporte de hoy</button>'
+    : `<b>Recuerda enviar tu reporte de hoy antes de las 10 pm</b><span>Te quedan <strong>${esc(q)}</strong>.</span><button type="button" class="pri" data-rec="1">Enviar reporte de hoy</button>`;
+}
 function renderDriverList() {
+  renderRec();
   renderDueDriver();
   const cu = cuotasOf(dUid).slice(0, 6);
   $('cList').innerHTML = cu.length ? cu.map(c => `<li class="culi">${c.foto ? `<button type="button" class="thb" data-foto="${esc(c.uid)}|${esc(c.foto)}" aria-label="Ver foto de la nota"><img class="th" alt=""></button>` : ''}<span class="cut">${esc(CUOTAS[c.tipo].n)}${c.nota ? ' · <span class="note">' + esc(c.nota) + '</span>' : ''}<br><span class="note">${c.descontada ? 'Descontada' + (c.descontadaEl ? ' el ' + esc(nice(c.descontadaEl)) : '') : 'Se descuenta en la próxima entrega'}</span></span><span class="num">−${esc(money(c.monto))} MXN${c.descontada ? '' : ` <button type="button" class="rowbtn" data-cdel="${esc(c.id)}">Borrar</button>`}</span></li>`).join('') : '';
