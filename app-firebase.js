@@ -141,7 +141,7 @@ function ownerExtras(u) {
   box.innerHTML = `<div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Liga de Marco</h2><button type="button" class="rowbtn" id="fbOut">Cerrar sesión</button></div>
     <p class="note" style="margin-top:4px">Mándale esta liga a Marco. Con abrirla ya puede enviar reportes, fotos y avisos; no necesita cuenta. Que la guarde en la pantalla de inicio de su celular.</p>
     <div id="fbLink"><p class="note">Cargando…</p></div>`;
-  const v = $('vOwner'); v.insertBefore(box, v.children[1] || null);
+  const v = $('vOwner'); v.appendChild(box);
   $('fbOut').onclick = () => signOut(auth).then(() => location.reload());
   const ref = fdoc(fs, 'privado/choferes');
   const base = location.origin + location.pathname;
