@@ -48,7 +48,7 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .pill.no{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .fotobtn{display:flex;align-items:center;gap:14px;min-height:66px;padding:10px 16px 10px 10px;border:2px dashed light-dark(#e6aaa6,#5c2c29);border-radius:16px;font-weight:700;font-size:17px;line-height:1.2;cursor:pointer;margin:0;background:light-dark(#fff6f5,#1e1415);color:var(--ink);transition:transform .15s,border-color .15s}
-.sep{display:flex;align-items:center;gap:10px;margin:30px 0 2px;font:800 14px/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--yd)}.sep::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}.sep+label.q,.sep+label{margin-top:10px}.fotobtn:hover{border-color:var(--y)}.fotopair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fotopair .fotobtn{flex-direction:column;justify-content:center;gap:8px;padding:12px 8px;text-align:center;width:100%;font:inherit;font-weight:700;font-size:17px}.fotobtn:active{transform:scale(.98)}
+.sep{display:flex;align-items:center;gap:10px;margin:30px 0 2px;font:800 14px/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--yd)}.sep::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}.sep+label.q,.sep+label{margin-top:10px}.seg.full.tabs{margin:0 0 12px}.seg.full.tabs button{min-height:44px;font-size:16px;padding:0 4px}.fotobtn:hover{border-color:var(--y)}.fotopair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fotopair .fotobtn{flex-direction:column;justify-content:center;gap:8px;padding:12px 8px;text-align:center;width:100%;font:inherit;font-weight:700;font-size:17px}.fotobtn:active{transform:scale(.98)}
 .fotobtn svg{flex:none;width:46px;height:46px;padding:11px;border-radius:50%;background:var(--y);color:#fff;box-shadow:0 4px 12px rgba(215,25,32,.3)}
 input:focus-visible+.fotobtn{outline:3px solid var(--yd);outline-offset:2px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -253,45 +253,50 @@ pre,.scroll{overflow-x:auto}
     <form class="tcbar" id="fTc" novalidate><span id="oTcInfo">Tipo de cambio para sumar los pesos:</span><span id="oTcMan" class="tcman"><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button></span><button type="button" class="rowbtn" id="oTcProp">Usar mi propio tipo de cambio</button><button type="button" class="rowbtn hide" id="oTcSJ">Volver a San Jorge</button><span class="note" id="oTcMsg"></span></form>
     <div id="oFix" class="hide"></div>
     <div class="kpis" id="kpis"></div>
+    <div class="sep">📌 Pendientes y avisos</div>
     <div class="grid2">
       <div class="card">
-        <div class="toolbar" style="justify-content:space-between;align-items:center;margin:0 0 8px"><h2 style="margin:0" id="entT">Entradas diarias</h2><div class="seg" id="entModo" role="group" aria-label="Ver entradas por"><button type="button" data-em="dia" aria-pressed="true">Día</button><button type="button" data-em="sem" aria-pressed="false">Semana</button></div></div>
-        <div id="entDia">
-        <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
-        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span><span><i style="background:var(--sun);border:1px solid var(--line)"></i>Domingo (sin mínimo)</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span></div>
-        <p class="note">Últimos 30 días. La parte verde son los pesos, medidos en dólares con el tipo de cambio de San Jorge del día del reporte. Toca una barra para ver las cantidades reales.</p>
-        </div>
-        <div id="entSem" class="hide">
-        <div class="fig"><svg id="cWeek" role="img" aria-label="Gráfica de totales por semana"></svg></div>
-        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--ink)"></i>Semana actual</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo semanal $210 (domingo sin mínimo)</span></div>
-        <p class="note">Semanas de lunes a domingo, últimas 12.</p>
-        </div>
+        <h2>Entregas · lunes y jueves</h2>
+        <div id="oDue"></div>
       </div>
       <div class="card">
         <h2>Comentarios y avisos de Marco</h2>
         <div id="cms" style="max-height:420px;overflow:auto"></div>
       </div>
     </div>
+    <div class="sep">📊 Gráficas</div>
     <div class="card">
-      <h2>Resumen por mes</h2>
-      <div class="scroll"><table id="tMonth" class="stack"></table></div>
-      <p class="note" style="margin-bottom:0">Ganancia en pesos = dólares (al tipo de cambio de cada reporte) + pesos − cuotas − otros gastos. La gasolina es solo de control.</p>
+      <h2 style="margin:0 0 10px">Entradas</h2>
+      <div class="seg full tabs" id="entModo" role="group" aria-label="Ver entradas por"><button type="button" data-em="dia" aria-pressed="true">Día</button><button type="button" data-em="sem" aria-pressed="false">Semana</button><button type="button" data-em="mes" aria-pressed="false">Mes</button><button type="button" data-em="ano" aria-pressed="false">Año</button></div>
+      <div id="entDia">
+      <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span><span><i style="background:var(--sun);border:1px solid var(--line)"></i>Domingo (sin mínimo)</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span></div>
+      <p class="note">Últimos 30 días. La parte verde son los pesos, medidos en dólares con el tipo de cambio de San Jorge del día del reporte. Toca una barra para ver las cantidades reales.</p>
+      </div>
+      <div id="entSem" class="hide">
+      <div class="fig"><svg id="cWeek" role="img" aria-label="Gráfica de totales por semana"></svg></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--ink)"></i>Semana actual</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo semanal $210 (domingo sin mínimo)</span></div>
+      <p class="note">Semanas de lunes a domingo, últimas 12.</p>
+      </div>
+      <div id="entMes" class="hide">
+      <div class="fig"><svg id="cMes" role="img" aria-label="Gráfica de totales por mes, últimos 12 meses"></svg></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span></div>
+      <p class="note">Últimos 12 meses. Toca una barra para ver las cantidades.</p>
+      </div>
+      <div id="entAno" class="hide">
+      <div class="fig"><svg id="cAno" role="img" aria-label="Gráfica de totales por año"></svg></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--ink)"></i>Año en curso</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span></div>
+      <p class="note">Por año (hasta 6 años). Toca una barra para ver las cantidades.</p>
+      </div>
     </div>
-    <div class="card">
-      <h2>Entregas · lunes y jueves</h2>
-      <div id="oDue"></div>
-    </div>
-    <div class="card">
-      <h2>Cuotas del sindicato</h2>
-      <div class="kpis" id="cuKpis" style="margin-bottom:12px"></div>
-      <ul class="list" id="oCuo"></ul>
-    </div>
+    <div class="sep">💸 Gastos y ganancia</div>
     <div class="card" id="oEgr">
       <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Egresos y ganancia</h2><button type="button" class="rowbtn" id="oGasto2">− Registrar un gasto</button></div>
       <p class="note" style="margin-top:4px">Egresos = cuotas del sindicato + los gastos que registras tú. La gasolina que anota Marco es solo de control y no se resta. Los dólares se pasan a pesos con el tipo de cambio de cada reporte para poder restar. Aquí se cuentan todos los choferes.</p>
       <div class="kpis" id="egKpis" style="margin-bottom:16px"></div>
       <div id="gasBox" style="margin-bottom:20px;padding-top:18px;border-top:2px solid var(--line)">
-        <div class="toolbar" style="justify-content:space-between;align-items:center;margin:0 0 8px"><h3 style="font-size:20px;margin:0">Gasolina</h3><div class="seg" id="gasModo" role="group" aria-label="Ver gasolina por"><button type="button" data-gm="sem" aria-pressed="true">Semana</button><button type="button" data-gm="mes" aria-pressed="false">Mes</button><button type="button" data-gm="ano" aria-pressed="false">Año</button></div></div>
+        <h3 style="font-size:20px;margin:0 0 10px">Gasolina</h3>
+        <div class="seg full tabs" id="gasModo" role="group" aria-label="Ver gasolina por"><button type="button" data-gm="sem" aria-pressed="true">Semana</button><button type="button" data-gm="mes" aria-pressed="false">Mes</button><button type="button" data-gm="ano" aria-pressed="false">Año</button></div>
         <div class="kpis" id="gasKpis" style="margin-bottom:10px"></div>
         <div class="fig" style="min-height:220px"><svg id="cGas" role="img" aria-label="Gráfica de gasolina por semana, últimas 12 semanas"></svg></div>
         <div class="legend"><span><i style="background:var(--gas)"></i>Gasolina (MXN)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i><span id="gasAvgL">Promedio semanal</span></span><span><b style="color:var(--yd)">?</b>&nbsp;Días trabajados sin gasolina anotada</span></div>
@@ -303,15 +308,23 @@ pre,.scroll{overflow-x:auto}
       </div>
     </div>
     <div class="card">
+      <h2>Cuotas del sindicato</h2>
+      <div class="kpis" id="cuKpis" style="margin-bottom:12px"></div>
+      <ul class="list" id="oCuo"></ul>
+    </div>
+    <div class="sep">🗂️ Resúmenes</div>
+    <div class="card">
+      <h2>Resumen por mes</h2>
+      <div class="scroll"><table id="tMonth" class="stack"></table></div>
+      <p class="note" style="margin-bottom:0">Ganancia en pesos = dólares (al tipo de cambio de cada reporte) + pesos − cuotas − otros gastos. La gasolina es solo de control.</p>
+    </div>
+    <div class="card">
       <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0" id="yTitle">Resumen anual</h2>
         <div><label for="oYear">Año</label><select id="oYear"></select></div></div>
       <div id="yKpis" style="margin-bottom:18px"></div>
-      <div class="grid2">
-        <div><div class="fig" style="min-height:260px"><svg id="cYear" role="img" aria-label="Gráfica de totales por mes del año"></svg></div>
-          <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo del mes (días × $35, sin domingos)</span></div></div>
-        <div><h3 style="font-size:20px;margin-bottom:8px">Todos los años</h3><div class="scroll"><table id="tYear"></table></div></div>
-      </div>
+      <h3 style="font-size:20px;margin-bottom:8px">Todos los años</h3><div class="scroll"><table id="tYear"></table></div>
     </div>
+    <div class="sep">⚙️ Registros y ajustes</div>
     <div class="card">
       <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Récord de reportes</h2>
         <div><label for="oMonth">Mes</label><select id="oMonth"></select></div></div>
@@ -434,6 +447,7 @@ const LIB_MAX = 60; // días hacia adelante que se pueden marcar
 const libTag = t => `<span class="tag lib">${esc(LIBRE[t])}</span>`;
 
 let db = null, user = null, me = null;
+let mons = [], anos = []; // gráficas por mes y por año
 let drivers = {};      // uid -> {name, days: {fecha: data}}
 let unsubs = {};
 let sel = 'all';
@@ -451,7 +465,7 @@ let names = {};
 {
   const root = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches;
-  const paint = () => { root.classList.toggle('dk', isDark()); $('tema').setAttribute('aria-label', isDark() ? 'Cambiar a modo día' : 'Cambiar a modo noche'); if (typeof drawDaily === 'function') { drawDaily(); drawWeek(); drawYear(); } };
+  const paint = () => { root.classList.toggle('dk', isDark()); $('tema').setAttribute('aria-label', isDark() ? 'Cambiar a modo día' : 'Cambiar a modo noche'); if (typeof drawDaily === 'function') { drawDaily(); drawWeek(); drawMes(); drawAno(); } };
   $('tema').onclick = () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('taxi31_tema', root.dataset.theme); } catch {} paint(); };
   mq.addEventListener('change', paint); paint();
 }
@@ -756,7 +770,7 @@ function setView(v) {
   $('vDriver').classList.toggle('hide', !isOwnerView || !ownerReady);
   $('dPrev').classList.toggle('hide', !isOwnerView);
   $('sub').textContent = isOwnerView ? 'Vista de Marco (chofer)' : 'Panel de control de los reportes';
-  if (isOwnerView) renderDriverPreview(); else { drawDaily(); drawWeek(); drawYear(); }
+  if (isOwnerView) renderDriverPreview(); else { drawDaily(); drawWeek(); drawMes(); drawAno(); }
 }
 function renderDriverPreview() {
   const ids = Object.keys(drivers).filter(id => id !== me).concat(me); // primero el chofer, al final Fernando
@@ -919,7 +933,11 @@ function renderOwner() {
 
   daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); const dr = rs.filter(r => r.f === f); daily.push({f, rep: dr.length > 0, lib: (ls.find(l => l.f === f) || {}).libre || '', u: sumU(dr), mx: sumP(dr), pe: sumE(dr) - sumU(dr), low: dr.length > 0 && dr.every(isLow)}); }
   weeks = []; for (let i = 11; i >= 0; i--) { const w = addDays(wk, -7 * i); const wr = rs.filter(r => r.f >= w && r.f <= addDays(w, 6)); weeks.push({f: w, u: sumU(wr), mx: sumP(wr), pe: sumE(wr) - sumU(wr)}); }
-  drawDaily(); drawWeek();
+  mons = []; for (let i = 11; i >= 0; i--) { const d = parse(t.slice(0, 8) + '01'); d.setMonth(d.getMonth() - i); const k = ymd(d).slice(0, 7), kp = (+k.slice(0, 4) - 1) + k.slice(4), mr = rs.filter(r => r.f.startsWith(k));
+    mons.push({k, i: d.getMonth(), u: sumU(mr), mx: sumP(mr), pe: sumE(mr) - sumU(mr), prev: sumE(rs.filter(r => r.f.startsWith(kp))), n: mr.length}); }
+  const ysAll = [...new Set(rs.map(r => r.f.slice(0, 4)).concat(t.slice(0, 4)))].sort().slice(-6);
+  anos = ysAll.map(y => { const yr = rs.filter(r => r.f.startsWith(y)); return {y, u: sumU(yr), mx: sumP(yr), pe: sumE(yr) - sumU(yr), n: yr.length}; });
+  drawDaily(); drawWeek(); drawMes(); drawAno();
   allByDay = byDay; allByDayP = byDayP; allByDayMx = byDayMx;
   renderYear();
   renderEgresos();
@@ -1249,7 +1267,6 @@ function renderGasKpis(mo, m) {
   const cargas = rows().filter(r => r.f.startsWith(mo) && r.gas > 0), mesN = MES[+mo.slice(5) - 1];
   $('gasKpis').innerHTML = [
     ['Promedio por día trabajado', td ? money(Math.round(tg / td)) + ' MXN' : '—', 'últimas 12 semanas · ' + td + ' días'],
-    ['Parte de los ingresos', m.ing > 0 ? Math.round(m.gas / m.ing * 1000) / 10 + '%' : '—', 'de lo que entró en ' + mesN],
     ['Cargas en ' + mesN, String(cargas.length), money(m.gas) + ' MXN en total']
   ].map(([l, v, x]) => `<div class="kpi"><span class="l">${esc(l)}</span><b>${esc(v).replace(/ (MXN)/g, '<small class="cu"> $1</small>')}</b><span class="s">${esc(x)}</span></div>`).join('');
   drawGas();
@@ -1412,7 +1429,7 @@ function renderYear() {
     (yk.length ? yk.map(k => { const o = byYear[k], nm = o.m.size; return `<tr><td>${esc(k)}</td><td class="num">${o.d.size}</td><td class="num"><strong>${esc(money(o.u))}</strong><br><span class="note">${esc(money(o.u / nm))}/mes</span></td><td class="num"><strong>${esc(money(o.p))}</strong><br><span class="note">${esc(money(o.p / nm))}/mes</span></td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 }
 function drawYear() {
-  const s = $('cYear'), W = s.clientWidth, H = s.clientHeight; if (!W || !yearData) return;
+  const s = $('cYear'); if (!s || !yearData) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
   const L = 54, R = 8, T = 12, B = 26, iw = W - L - R, ih = H - T - B;
   const eg = yearData.map(m => egrUsd(f => f.startsWith(m.k)));
   const max = Math.max(MIN * 31, ...yearData.map((m, i) => Math.max(m.v, m.pv, eg[m.i])));
@@ -1484,11 +1501,32 @@ function drawWeek() {
   g += `<line x1="${L}" x2="${W - R}" y1="${y(MIN * 6)}" y2="${y(MIN * 6)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/>${W < 520 ? '' : `<text x="${L + 4}" y="${y(MIN * 6) - 5}" text-anchor="start" font-size="12" fill="var(--mute)">mínimo semanal ${money(MIN * 6)}</text>`}`;
   s.innerHTML = g;
 }
-const roCharts = new ResizeObserver(() => { drawDaily(); drawWeek(); drawYear(); drawGas(); });
+function barsChart(svgId, items, opt) {
+  const s = $(svgId); if (!s) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const hx = 'hx' + svgId, L = 54, R = 8, T = 14, B = 26, iw = W - L - R, ih = H - T - B;
+  const eg = items.map(opt.egr), {top, step} = axis(Math.max(50, ...items.map((m, i) => Math.max(m.u + m.pe, m.prev || 0, eg[i]))));
+  const y = v => T + ih - v / top * ih, bw = iw / items.length;
+  let g = HATCH(hx);
+  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
+  items.forEach((m, i) => {
+    const x = L + i * bw, tot = m.u + m.pe, last = i === items.length - 1, t = stackTip(opt.tit(m) + (last ? ' (en curso)' : '') + (m.n ? ' · ' + m.n + (m.n === 1 ? ' día' : ' días') : ''), m.u, m.mx).replace('</title>', esc((m.prev ? '\nMismo mes del año anterior: ' + money(m.prev) + ' USD' : '') + egrTip(eg[i])) + '</title>');
+    g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${t}</rect>`;
+    if (m.prev) g += `<rect x="${x + bw * .1}" y="${y(m.prev)}" width="${bw * .8}" height="${y(0) - y(m.prev)}" rx="3" fill="var(--line)">${t}</rect>`;
+    if (tot > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(0) - y(tot))}" rx="3" fill="${last && opt.curInk ? 'var(--ink)' : 'var(--y)'}">${t}</rect>`;
+    if (m.pe > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(m.u) - y(tot))}" rx="3" fill="var(--pes)">${t}</rect>`;
+    if (eg[i] > 0) g += `<rect x="${x + bw * .22}" y="${y(eg[i])}" width="${bw * .56}" height="${Math.max(0, y(0) - y(eg[i]))}" rx="3" fill="url(#${hx})"${eg[i] > tot ? ' stroke="var(--yd)" stroke-width="1.5"' : ''}>${t}</rect>`;
+    g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(opt.lbl(m, W))}</text>`;
+  });
+  s.innerHTML = g;
+}
+function drawMes() { barsChart('cMes', mons, {egr: m => egrUsd(f => f.startsWith(m.k)), tit: m => MES[m.i][0].toUpperCase() + MES[m.i].slice(1) + ' ' + m.k.slice(0, 4), lbl: (m, W) => W < 520 ? MES[m.i][0].toUpperCase() : MES[m.i].slice(0, 3)}); }
+function drawAno() { barsChart('cAno', anos, {egr: m => egrUsd(f => f.startsWith(m.y)), tit: m => 'Año ' + m.y, lbl: m => m.y, curInk: true}); }
+const roCharts = new ResizeObserver(() => { drawDaily(); drawWeek(); drawMes(); drawAno(); drawGas(); });
 setupGasModo(); roCharts.observe($('cGas'));
-$('entModo').onclick = e => { const b = e.target.closest('[data-em]'); if (!b) return; const sem = b.dataset.em === 'sem';
+$('entModo').onclick = e => { const b = e.target.closest('[data-em]'); if (!b) return; const m = b.dataset.em;
   for (const x of $('entModo').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
-  $('entDia').classList.toggle('hide', sem); $('entSem').classList.toggle('hide', !sem); $('entT').textContent = sem ? 'Total por semana' : 'Entradas diarias'; sem ? drawWeek() : drawDaily(); }; roCharts.observe($('cDaily')); roCharts.observe($('cWeek')); roCharts.observe($('cYear'));
+  for (const [k, id] of [['dia', 'entDia'], ['sem', 'entSem'], ['mes', 'entMes'], ['ano', 'entAno']]) $(id).classList.toggle('hide', k !== m);
+  ({dia: drawDaily, sem: drawWeek, mes: drawMes, ano: drawAno})[m](); }; roCharts.observe($('cDaily')); roCharts.observe($('cWeek')); roCharts.observe($('cMes')); roCharts.observe($('cAno'));
 
 /* ---------- editar / registrar (dueño) ---------- */
 let editing = null;
