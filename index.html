@@ -633,7 +633,7 @@ function fillExisting() {
   const key = dUid + '|' + f + '|' + (ex ? lib + ex.monto + '/' + (ex.pesos || 0) + '/' + (ex.gasolina || 0) + ex.comentario : '');
   if (key === lastFilled) return;
   lastFilled = key; pendGas = null; renderGas();
-  $('dAmt').value = 0; $('dPes').value = 0; $('dGas').value = ex && !lib ? (+ex.gasolina || 0) : 0; $('dCom').value = '';
+  $('dAmt').value = 0; $('dPes').value = 0; $('dGas').value = 0; $('dCom').value = '';
   $('dHasta').value = f;
   if (lib) { dLib = lib; setModo('libre'); }
   else if (ex || f > today()) setModo(f > today() ? 'libre' : 'rep');
@@ -674,9 +674,9 @@ async function sendLibre() {
 async function sendDriver(e) {
   e.preventDefault();
   if (dModo === 'libre') return sendLibre();
-  const rawG = parseFloat($('dGas').value), gasolina = rawG > 0 ? Math.round(rawG * 100) / 100 : 0;
   const rawU = parseFloat($('dAmt').value), rawP = parseFloat($('dPes').value), fecha = $('dDate').value, comentario0 = $('dCom').value.trim();
   const exPrev = drivers[dUid || me]?.days?.[fecha], keepAmt = exPrev && !(rawU > 0) && !(rawP > 0);
+  const rawG = parseFloat($('dGas').value), gasolina = rawG > 0 ? Math.round(rawG * 100) / 100 : (exPrev && !libreOf(exPrev) ? +exPrev.gasolina || 0 : 0); // en 0 conserva la gasolina ya enviada
   const comentario = comentario0 || (exPrev && !libreOf(exPrev) ? String(exPrev.comentario || '') : '');
   const pesos = keepAmt ? (+exPrev.pesos || 0) : (rawP > 0 ? rawP : 0), monto = keepAmt ? (+exPrev.monto || 0) : (rawU > 0 ? rawU : 0);
   const msg = $('dMsg');
