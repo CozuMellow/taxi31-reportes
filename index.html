@@ -74,6 +74,7 @@ button:disabled{opacity:.5;cursor:default}
 .meter input:focus-visible{outline:none}
 .meter:focus-within{box-shadow:inset 0 -4px 0 var(--led),0 6px 18px rgba(0,0,0,.18)}
 .q{font-weight:700;font-size:17px;margin:18px 0 8px;display:block}
+.tcd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.tcdH{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.tcdV{display:flex;gap:24px;margin:6px 0 4px}.tcdV div{display:flex;flex-direction:column}.tcdV b{font:800 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .calc{margin-top:12px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}.calcH{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px;font-size:15px}
 .calcR{display:grid;grid-template-columns:auto 1fr auto auto 1fr;gap:8px;align-items:center}.calcR label{margin:0;font-weight:700;font-size:14px}.calcR input{min-height:40px;padding:6px 10px}.calcR span{color:var(--mute)}
 .dateRow{display:flex;align-items:center;gap:12px}.dateRow label{margin:0;flex:0 0 auto}.dateRow input{flex:1}
@@ -146,6 +147,7 @@ pre,.scroll{overflow-x:auto}
     <div class="preview hide" id="dPrev"><strong>Así ve la app Marco.</strong> Lo que envíes aquí se guarda como un reporte real.
       <label for="dFor">Registrar a nombre de</label><select id="dFor"></select></div>
     <div class="card due" id="dDue"></div>
+    <div class="tcd" id="dTc" aria-live="polite"></div>
     <form class="card" id="fDriver" novalidate>
       <h2>Reporte del día</h2>
       <div class="dateRow"><label for="dDate">Fecha</label><input id="dDate" type="date"></div>
@@ -807,7 +809,7 @@ async function loadSanJorge() {
   try {
     const r = await fetch(SJ_URL + '?t=' + Math.floor(Date.now() / 600000), {cache: 'no-store'});
     const j = await r.json(), v = +j?.divisas?.USD?.compra;
-    if (v >= 5 && v < 100) { tcAuto = {v, f: String(j.actualizado || '')}; applyTc(); }
+    if (v >= 5 && v < 100) { const ve = +j.divisas.USD.venta; tcAuto = {v, ve: ve > v && ve < 100 ? ve : null, f: String(j.actualizado || '')}; applyTc(); }
   } catch {}
 }
 function calcFrom(src) {
@@ -820,6 +822,10 @@ function applyTc() {
   if (document.activeElement !== $('oTc')) $('oTc').value = TC;
   $('oTcMan').classList.toggle('hide', !!tcAuto);
   $('oTcInfo').innerHTML = tcAuto ? 'Tipo de cambio automático · <strong>Divisas San Jorge</strong> (compra): <strong>1 USD = ' + esc(money(TC)) + ' MXN</strong>' + (tcAuto.f ? ' · actualizado ' + esc(validDate(tcAuto.f.slice(0, 10)) ? nice(tcAuto.f.slice(0, 10)) + ' ' + tcAuto.f.slice(11) : tcAuto.f) : '') : 'Tipo de cambio para sumar los pesos (no se pudo leer San Jorge):';
+  const fTxt = tcAuto?.f ? (validDate(tcAuto.f.slice(0, 10)) ? nice(tcAuto.f.slice(0, 10)) + ' ' + tcAuto.f.slice(11) : tcAuto.f) : '';
+  $('dTc').innerHTML = tcAuto
+    ? `<div class="tcdH"><strong>Tipo de cambio hoy</strong><span class="note">San Jorge Cozumel${fTxt ? ' · ' + esc(fTxt) : ''}</span></div><div class="tcdV"><div><span class="note">Compra</span><b>$${tcAuto.v.toFixed(2)}</b></div>${tcAuto.ve ? `<div><span class="note">Venta</span><b>$${tcAuto.ve.toFixed(2)}</b></div>` : ''}</div><div class="note">Tus pesos se cuentan a $${tcAuto.v.toFixed(2)} por dólar (precio de compra).</div>`
+    : `<div class="tcdH"><strong>Tipo de cambio</strong></div><div class="tcdV"><div><span class="note">1 USD =</span><b>${esc(money(TC))} MXN</b></div></div><div class="note">Precio que puso Fernando para contar tus pesos.</div>`;
   $('cTc').textContent = '1 USD = ' + money(TC) + ' MXN' + (tcAuto ? ' · San Jorge' : '');
   calcFrom('usd');
   checkMin(); if (amOwner) renderOwner();
