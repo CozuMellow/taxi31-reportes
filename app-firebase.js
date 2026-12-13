@@ -61,8 +61,8 @@ function makeUser(role, uid) {
     isOwner: async () => role === 'owner',
     canEdit: async () => role === 'owner',
     can: async () => true,
-    me: async () => ({ id: myId, name: role === 'owner' ? 'Dueño' : 'Marco' }),
-    profiles: async ids => Object.fromEntries(ids.map(i => [i, { id: i, name: i === 'marco' ? 'Marco' : (i === uid && role === 'owner' ? 'Tú (dueño)' : 'Chofer') }]))
+    me: async () => ({ id: myId, name: role === 'owner' ? 'Fernando' : 'Marco' }),
+    profiles: async ids => Object.fromEntries(ids.map(i => [i, { id: i, name: i === 'marco' ? 'Marco' : (i === uid && role === 'owner' ? 'Fernando' : 'Chofer') }]))
   });
 }
 
@@ -91,16 +91,16 @@ async function asMarco() {
     start('marco', cred.user);
   } catch (e) {
     try { localStorage.removeItem(KEY); } catch {}
-    card('<h2>Esta liga ya no sirve</h2><p>Pídele al dueño la liga nueva de Taxi 31 y ábrela otra vez.</p>');
+    card('<h2>Esta liga ya no sirve</h2><p>Pídele a Fernando la liga nueva de Taxi 31 y ábrela otra vez.</p>');
   }
 }
 
 function loginScreen(msg) {
   card(`<h2>Entrar</h2>
     ${msg ? `<p class="warn">${esc(msg)}</p>` : ''}
-    <p><strong>¿Eres el dueño?</strong> Entra con tu cuenta de Google.</p>
+    <p><strong>¿Eres Fernando?</strong> Entra con tu cuenta de Google.</p>
     <button class="pri" id="gIn" type="button" style="max-width:360px">Entrar con Google</button>
-    <p class="note" style="margin-top:18px"><strong>¿Eres el chofer?</strong> Abre la liga que te mandó el dueño por WhatsApp. No necesitas cuenta.</p>`);
+    <p class="note" style="margin-top:18px"><strong>¿Eres el chofer?</strong> Abre la liga que te mandó Fernando por WhatsApp. No necesitas cuenta.</p>`);
   $('gIn').onclick = async () => {
     const p = new GoogleAuthProvider();
     try { await signInWithPopup(auth, p); }
@@ -116,7 +116,7 @@ onAuthStateChanged(auth, u => {
   if (started) return;
   if (u && !u.isAnonymous) {
     if (!OWNER_UID) {
-      card(`<h2>Casi listo</h2><p>Entraste con Google. Este es tu <strong>ID de dueño</strong>; cópialo y pégaselo a Claude para terminar la configuración:</p>
+      card(`<h2>Casi listo</h2><p>Entraste con Google. Este es tu <strong>ID</strong>; cópialo y pégaselo a Claude para terminar la configuración:</p>
         <p style="font:600 18px/1.4 monospace;overflow-wrap:anywhere;background:var(--bg);padding:10px;border-radius:10px;border:1px solid var(--line)">${esc(u.uid)}</p>
         <button class="rowbtn" id="cpUid" type="button">Copiar ID</button> <button class="rowbtn" id="gOut" type="button">Cerrar sesión</button>`);
       $('cpUid').onclick = () => navigator.clipboard.writeText(u.uid).then(() => $('cpUid').textContent = 'Copiado ✓', () => {});
@@ -125,7 +125,7 @@ onAuthStateChanged(auth, u => {
     }
     if (u.uid === OWNER_UID) return start('owner', u);
     if (clave) return asMarco();
-    card('<h2>Esta cuenta no es la del dueño</h2><p class="note">Entra con la cuenta de Google del dueño.</p><button class="rowbtn" id="gOut" type="button">Cerrar sesión</button>');
+    card('<h2>Esta cuenta no es la de Fernando</h2><p class="note">Entra con la cuenta de Google de Fernando.</p><button class="rowbtn" id="gOut" type="button">Cerrar sesión</button>');
     $('gOut').onclick = () => signOut(auth).then(() => location.reload());
     return;
   }

@@ -114,7 +114,7 @@ pre,.scroll{overflow-x:auto}
 <header>
   <div class="band wrap">
     <div class="hd"><span class="door" aria-hidden="true">31</span><div><h1>Taxi 31 · Reportes</h1><div id="sub" style="font-weight:600;color:var(--mute)">Reporte diario del chofer · Cozumel</div></div></div>
-    <div class="hd"><div class="seg hide" id="views" role="group" aria-label="Cambiar vista"><button type="button" data-view="dueno" aria-pressed="true">Vista dueño</button><button type="button" data-view="chofer" aria-pressed="false">Vista de Marco</button></div><span class="who" id="who">Cargando…</span></div>
+    <div class="hd"><div class="seg hide" id="views" role="group" aria-label="Cambiar vista"><button type="button" data-view="dueno" aria-pressed="true">Vista de Fernando</button><button type="button" data-view="chofer" aria-pressed="false">Vista de Marco</button></div><span class="who" id="who">Cargando…</span></div>
   </div>
   <div class="checker"></div>
 </header>
@@ -299,7 +299,7 @@ const status = (t) => { const s = $('status'); s.textContent = t; s.classList.to
     [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
   } catch (e) { db = null; }
   timer = setTimeout(() => status('Los datos tardan en llegar. Revisa tu conexión; la página seguirá intentando.'), 10000);
-  if (!db || !user) { clearTimeout(timer); status('No se pudo conectar. Vuelve a abrir la liga que te mandó el dueño.'); $('who').textContent = 'Sin sesión'; return; }
+  if (!db || !user) { clearTimeout(timer); status('No se pudo conectar. Vuelve a abrir la liga que te mandó Fernando.'); $('who').textContent = 'Sin sesión'; return; }
   me = await user.id();
   const owner = (await user.isOwner()) ?? false;
   if (owner) { initDriverUI(); startOwner(timer); setupViews(); setupOwnerPay(); } else startDriver(timer);
@@ -334,13 +334,13 @@ function initDriverUI() {
     $('aOk').disabled = true;
     try {
       if (capBusy) { $('payMsg').innerHTML = '<div class="note">Espera, se está preparando la captura…</div>'; $('aOk').disabled = false; return; }
-      if (!capImg) { $('payMsg').innerHTML = '<div class="warn">Adjunta la captura de la transferencia para que el dueño pueda revisarla.</div>'; $('aOk').disabled = false; return; }
+      if (!capImg) { $('payMsg').innerHTML = '<div class="warn">Adjunta la captura de la transferencia para que Fernando pueda revisarla.</div>'; $('aOk').disabled = false; return; }
       const uid = dUid || me, now = new Date().toISOString();
       let comprobante = null;
       if (capImg) { comprobante = today() + '_cap_' + Math.random().toString(36).slice(2, 9); $('payMsg').innerHTML = '<div class="note">Subiendo captura…</div>'; await db.doc('reportes/' + uid + '/fotos/' + comprobante).set({img: capImg, fecha: today(), creado: now, tipo: 'comprobante'}); }
       await db.doc('reportes/' + uid).collection('avisos').add({monto, metodo: 'Transferencia', ref: '', comprobante, fecha: today(), creado: now, por: me, estado: null});
       capImg = null; renderCap();
-      $('payMsg').innerHTML = '<div class="ok">Aviso enviado con tu captura. El dueño lo confirmará cuando le llegue.</div>';
+      $('payMsg').innerHTML = '<div class="ok">Aviso enviado con tu captura. Fernando lo confirmará cuando le llegue.</div>';
     } catch { $('payMsg').innerHTML = '<div class="warn">No se pudo enviar el aviso. Intenta otra vez.</div>'; }
     $('aOk').disabled = false;
   };
@@ -362,7 +362,7 @@ function startDriver(timer) {
     drivers[me] = {...drivers[me], days};
     renderDriverList();
     fillExisting();
-  }, err => { clearTimeout(timer); status('No se pudieron cargar tus reportes (' + err.code + '). Pide al dueño una liga nueva.'); $('vDriver').classList.remove('hide'); });
+  }, err => { clearTimeout(timer); status('No se pudieron cargar tus reportes (' + err.code + '). Pide a Fernando una liga nueva.'); $('vDriver').classList.remove('hide'); });
 }
 function watchAvisos(uid, after) {
   return db.doc('reportes/' + uid).collection('avisos').onSnapshot(snap => {
@@ -408,7 +408,7 @@ async function sendDriver(e) {
     pendFotos = []; renderPend();
     msg.innerHTML = `<div class="ok">¡Listo! Reporte del ${esc(nice(fecha))} enviado: ${esc(money(monto))}${nuevas.length ? ' con ' + nuevas.length + (nuevas.length === 1 ? ' foto' : ' fotos') : ''}.</div>`;
   } catch (err) {
-    msg.innerHTML = `<div class="warn">${err.code === 'invalid_argument' ? 'No tienes permiso para enviar. Pide al dueño una liga nueva.' : 'No se pudo enviar. Intenta otra vez.'}</div>`;
+    msg.innerHTML = `<div class="warn">${err.code === 'invalid_argument' ? 'No tienes permiso para enviar. Pide a Fernando una liga nueva.' : 'No se pudo enviar. Intenta otra vez.'}</div>`;
   }
   $('dSend').disabled = false;
 }
@@ -446,7 +446,7 @@ function renderDriverPreview() {
 }
 let ownerReady = false, dChosen = false;
 function startOwner(timer) {
-  $('who').textContent = 'Dueño';
+  $('who').textContent = 'Fernando';
   $('sub').textContent = 'Panel de control de los reportes';
   db.collection('reportes').onSnapshot(snap => {
     if (!snap.metadata.fromCache) clearTimeout(timer);
@@ -491,9 +491,9 @@ function watchDriver(id) {
 async function resolveNames() {
   const ids = Object.keys(drivers);
   if (!ids.length) return;
-  try { const ps = await user.profiles(ids); ids.forEach(id => names[id] = id === me ? 'Tú (dueño)' : (ps[id]?.name || 'Marco')); } catch { ids.forEach(id => names[id] = names[id] || 'Marco'); }
+  try { const ps = await user.profiles(ids); ids.forEach(id => names[id] = id === me ? 'Fernando' : (ps[id]?.name || 'Marco')); } catch { ids.forEach(id => names[id] = names[id] || 'Marco'); }
 }
-const nm = id => names[id] || (id === me ? 'Tú (dueño)' : 'Marco');
+const nm = id => names[id] || (id === me ? 'Fernando' : 'Marco');
 
 function rows() {
   const out = [];
