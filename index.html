@@ -29,6 +29,7 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .seg button{border:0;min-height:40px;background:transparent;border-radius:9px}
 .seg button[aria-pressed=true]{background:var(--y);color:#fff}
 .seg.full{display:flex;width:100%;margin-top:14px}.seg.full button{flex:1;min-height:50px;font-size:17px;font-weight:600}#dLibT button{font-size:15px;padding:4px 6px;line-height:1.15}
+.kgh{font:600 15px/1.2 Barlow,sans-serif;color:var(--mute);margin:16px 0 8px}.kgh:first-child{margin-top:0}
 .tag.lib{background:light-dark(#e6effc,#13233a);color:var(--lib)}
 .preview{background:light-dark(#fff3f3,#2a1516);border:1.5px dashed var(--y);border-radius:12px;padding:12px 14px;font-size:15px}
 .preview label{margin:10px 0 4px}
@@ -270,7 +271,7 @@ pre,.scroll{overflow-x:auto}
     </div>
     <div class="card" id="oEgr">
       <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Egresos y ganancia</h2><button type="button" class="rowbtn" id="oGasto2">− Registrar un gasto</button></div>
-      <p class="note" style="margin-top:4px">Egresos = gasolina que anota Marco + cuotas del sindicato + los gastos que registras tú. Los dólares se pasan a pesos con el tipo de cambio de cada reporte para poder restar. Aquí se cuentan todos los choferes.</p>
+      <p class="note" style="margin-top:4px">Egresos = cuotas del sindicato + los gastos que registras tú + gasolina que anota Marco. Los dólares se pasan a pesos con el tipo de cambio de cada reporte para poder restar. Aquí se cuentan todos los choferes.</p>
       <div class="kpis" id="egKpis" style="margin-bottom:16px"></div>
       <div class="grid2">
         <div><h3 style="font-size:20px;margin-bottom:8px">Por mes</h3><div class="scroll"><table id="tEgr"></table></div></div>
@@ -280,7 +281,7 @@ pre,.scroll{overflow-x:auto}
     <div class="card">
       <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0" id="yTitle">Resumen anual</h2>
         <div><label for="oYear">Año</label><select id="oYear"></select></div></div>
-      <div class="kpis" id="yKpis" style="margin-bottom:18px"></div>
+      <div id="yKpis" style="margin-bottom:18px"></div>
       <div class="grid2">
         <div><div class="fig" style="min-height:260px"><svg id="cYear" role="img" aria-label="Gráfica de totales por mes del año"></svg></div>
           <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo del mes (días × $35)</span></div></div>
@@ -1065,17 +1066,17 @@ function renderEgresos() {
     ['main', 'Ganancia neta · ' + mesN, sg(m.net), 'mes pasado: ' + sg(pm.net)],
     ['', 'Ingresos · ' + mesN, money(m.ing) + ' MXN', 'dólares y pesos, en pesos'],
     ['', 'Egresos · ' + mesN, money(m.egr) + ' MXN', 'mes pasado: ' + money(pm.egr) + ' MXN'],
-    ['', 'Gasolina', money(m.gas) + ' MXN', 'la anota Marco'],
     ['', 'Cuotas del sindicato', money(m.cuo) + ' MXN', 'semanales y defunción'],
-    ['', 'Otros gastos', money(m.otr) + ' MXN', 'los que registras tú']
+    ['', 'Otros gastos', money(m.otr) + ' MXN', 'los que registras tú'],
+    ['', 'Gasolina', money(m.gas) + ' MXN', 'la anota Marco']
   ].map(([c, l, v, x]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v).replace(/ (MXN)/g, '<small class="cu"> $1</small>')}</b><span class="s">${esc(x)}</span></div>`).join('');
   const ks = new Set();
   for (const d of Object.values(drivers)) Object.keys(d.days || {}).forEach(f => ks.add(f.slice(0, 7)));
   Object.keys(drivers).flatMap(cuotasOf).forEach(c => c.fecha && ks.add(c.fecha.slice(0, 7)));
   gastosList().forEach(g => ks.add(g.fecha.slice(0, 7)));
   const mk = [...ks].filter(k => k <= mo).sort().reverse().slice(0, 24);
-  $('tEgr').innerHTML = '<thead><tr><th>Mes</th><th class="num">Ingresos</th><th class="num">Gasolina</th><th class="num">Cuotas</th><th class="num">Otros</th><th class="num">Ganancia</th></tr></thead><tbody>' +
-    (mk.length ? mk.map(k => { const r = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(monthName(k))}</td><td class="num">${esc(money(r.ing))}</td><td class="num">${r.gas ? esc(money(r.gas)) : '—'}</td><td class="num">${r.cuo ? esc(money(r.cuo)) : '—'}</td><td class="num">${r.otr ? esc(money(r.otr)) : '—'}</td><td class="num"><strong class="${r.net < 0 ? 'low' : ''}">${esc((r.net < 0 ? '−' : '') + money(Math.abs(r.net)))}</strong></td></tr>`; }).join('') : '<tr><td colspan="6" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+  $('tEgr').innerHTML = '<thead><tr><th>Mes</th><th class="num">Ingresos</th><th class="num">Cuotas</th><th class="num">Otros</th><th class="num">Gasolina</th><th class="num">Ganancia</th></tr></thead><tbody>' +
+    (mk.length ? mk.map(k => { const r = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(monthName(k))}</td><td class="num">${esc(money(r.ing))}</td><td class="num">${r.cuo ? esc(money(r.cuo)) : '—'}</td><td class="num">${r.otr ? esc(money(r.otr)) : '—'}</td><td class="num">${r.gas ? esc(money(r.gas)) : '—'}</td><td class="num"><strong class="${r.net < 0 ? 'low' : ''}">${esc((r.net < 0 ? '−' : '') + money(Math.abs(r.net)))}</strong></td></tr>`; }).join('') : '<tr><td colspan="6" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
   const gl = gastosList().slice(0, 15);
   $('oGastos').innerHTML = gl.length ? gl.map(g => `<li class="culi">${g.foto ? `<button type="button" class="thb" data-foto="_g|${esc(g.foto)}" aria-label="Ver foto del ticket"><img class="th" alt=""></button>` : ''}<span class="cut">${esc(GCAT[g.cat])}${g.desc ? ' · <span class="note">' + esc(g.desc) + '</span>' : ''}<br><span class="note">${esc(nice(g.fecha))}</span></span><span class="num">−${esc(money(g.monto))} MXN <button type="button" class="rowbtn" data-gedit="${esc(g.id)}">Editar</button></span></li>`).join('') : '<li class="note">Toca “Registrar un gasto” para anotar mantenimiento, llantas, seguro, etc.</li>';
   loadThumbs($('oGastos'));
@@ -1167,6 +1168,7 @@ function renderYear() {
   let start = y + '-01-01'; if (firstF > start) start = firstF;
   const end = y === cy ? t : y + '-12-31';
   let elapsed = 0; if (start <= end) for (let f = start; f <= end; f = addDays(f, 1)) elapsed++;
+  const span = elapsed;
   elapsed -= libYset.filter(f => f >= start && f <= end).length;
   const exp = elapsed * MIN;
   const allR = rows(), yR = allR.filter(r => r.f.startsWith(y)), pR = allR.filter(r => r.f.startsWith(py) && r.f.slice(5) <= (y === cy ? t.slice(5) : '12-31'));
@@ -1175,18 +1177,41 @@ function renderYear() {
   const dl = (d, cur) => (d >= 0 ? '▲ ' : '▼ ') + money(Math.abs(d)) + ' ' + cur;
   const nM = withData.length || 1, nD = inY.length || 1;
   const bestR = best ? yR.filter(r => r.f.startsWith(y + '-' + pad(best.i + 1))) : [];
-  $('yKpis').innerHTML = (inY.length ? [
-    ['main', 'Total ' + y, two(sU(yR), sP(yR)), pR.length ? dl(sU(yR) - sU(pR), 'USD') + ' · ' + dl(sP(yR) - sP(pR), 'MXN') + ' vs. ' + py + (y === cy ? ' a la misma fecha' : '') : 'Sin datos de ' + py + ' para comparar'],
-    ['', 'Mínimo esperado del año', [money(exp) + ' USD'], elapsed + ' días × $35' + (libYset.length ? ' · sin ' + libYset.length + ' de descanso o incapacidad' : '')],
-    ['', 'Promedio mensual', two(sU(yR) / nM, sP(yR) / nM), withData.length + (withData.length === 1 ? ' mes' : ' meses') + ' con reportes'],
-    ['', 'Promedio diario', two(sU(yR) / nD, sP(yR) / nD), inY.length + ' días con reporte'],
-    ['', 'Mejor mes', [best ? MES[best.i][0].toUpperCase() + MES[best.i].slice(1) : '—'], best ? money(sU(bestR)) + ' USD · ' + money(sP(bestR)) + ' MXN' : ''],
-    ['', 'Días abajo de $35', [String(low)], 'en ' + y],
-    ['', 'Gasolina ' + y, [money(yR.reduce((x, r) => x + r.gas, 0)) + ' MXN'], yR.filter(r => r.gas).length + ' días con carga'],
-    ['', 'Descanso e incapacidad', [String(libres().filter(l => l.f.startsWith(y) && l.f <= t).length)], libCount(libres().filter(l => l.f.startsWith(y) && l.f <= t)) || 'ninguno en ' + y],
-    ...(e => [['', 'Egresos ' + y, [money(e.egr) + ' MXN'], 'gasolina ' + money(e.gas) + ' · cuotas ' + money(e.cuo) + ' · otros ' + money(e.otr)], ['', 'Ganancia neta ' + y, [(e.net < 0 ? '−' : '') + money(Math.abs(e.net)) + ' MXN'], 'ingresos ' + money(e.ing) + ' MXN menos egresos']])(finanzas(k => k.startsWith(y))),
-    ['', 'Cuotas del sindicato', [money(sumC((sel === 'all' ? Object.keys(drivers) : [sel]).flatMap(cuotasOf).filter(c => c.fecha.startsWith(y)))) + ' MXN'], 'pagadas por Marco y descontadas']
-  ] : [['main', 'Total ' + y, ['$0'], 'No hay reportes en ' + y]]).map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(x => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(x).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(s)}</span></div>`).join('');
+  const kp = ([c, l, v, x]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(z => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(z).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(x)}</span></div>`;
+  const grp = (h, items) => `<h3 class="kgh">${esc(h)}</h3><div class="kpis">${items.map(kp).join('')}</div>`;
+  if (!inY.length) $('yKpis').innerHTML = grp('Totales del año', [['main', 'Total ' + y, ['$0'], 'No hay reportes en ' + y]]);
+  else {
+    const nW = Math.max(1, span / 7), e = finanzas(k => k.startsWith(y)), sg = n => (n < 0 ? '−' : '') + money(Math.abs(n)) + ' MXN';
+    const wk = {}; yR.forEach(r => { const k = monday(r.f), o = wk[k] = wk[k] || {u: 0, p: 0, eq: 0}; o.u += r.monto; o.p += r.pesos; o.eq += r.eq; });
+    const bw = Object.entries(wk).sort((a, b) => b[1].eq - a[1].eq)[0];
+    const libYr = libres().filter(l => l.f.startsWith(y) && l.f <= t);
+    const cuoY = sumC((sel === 'all' ? Object.keys(drivers) : [sel]).flatMap(cuotasOf).filter(c => c.fecha.startsWith(y)));
+    const gasY = yR.reduce((x, r) => x + r.gas, 0), gasN = yR.filter(r => r.gas).length;
+    $('yKpis').innerHTML =
+      grp('Totales del año', [
+        ['main', 'Total ' + y, two(sU(yR), sP(yR)), pR.length ? dl(sU(yR) - sU(pR), 'USD') + ' · ' + dl(sP(yR) - sP(pR), 'MXN') + ' vs. ' + py + (y === cy ? ' a la misma fecha' : '') : 'Sin datos de ' + py + ' para comparar'],
+        ['', 'Ganancia neta', [sg(e.net)], 'ingresos ' + money(e.ing) + ' MXN menos egresos'],
+        ['', 'Egresos', [money(e.egr) + ' MXN'], 'cuotas ' + money(e.cuo) + ' · otros ' + money(e.otr) + ' · gasolina ' + money(e.gas)]
+      ]) +
+      grp('Promedios', [
+        ['', 'Promedio diario', two(sU(yR) / nD, sP(yR) / nD), 'por día trabajado · ' + inY.length + ' días'],
+        ['', 'Promedio semanal', two(sU(yR) / nW, sP(yR) / nW), Math.round(nW * 10) / 10 + ' semanas'],
+        ['', 'Promedio mensual', two(sU(yR) / nM, sP(yR) / nM), withData.length + (withData.length === 1 ? ' mes' : ' meses') + ' con reportes'],
+        ['', 'Mejor semana', bw ? two(bw[1].u, bw[1].p) : ['—'], bw ? 'semana del ' + nice(bw[0]) : ''],
+        ['', 'Mejor mes', best ? two(sU(bestR), sP(bestR)) : ['—'], best ? MES[best.i][0].toUpperCase() + MES[best.i].slice(1) : '']
+      ]) +
+      grp('Días', [
+        ['', 'Días con reporte', [String(inY.length)], 'de ' + span + ' días' + (libYr.length ? ' · ' + libYr.length + ' de descanso o incapacidad' : '')],
+        ['', 'Días abajo de $35', [String(low)], 'en ' + y],
+        ['', 'Descanso e incapacidad', [String(libYr.length)], libCount(libYr) || 'ninguno en ' + y],
+        ['', 'Mínimo esperado', [money(exp) + ' USD'], elapsed + ' días × $35']
+      ]) +
+      grp('Gastos', [
+        ['', 'Cuotas del sindicato', [money(cuoY) + ' MXN'], 'pagadas por Marco y descontadas'],
+        ['', 'Otros gastos', [money(e.otr) + ' MXN'], 'los que registras tú'],
+        ['', 'Gasolina', [money(gasY) + ' MXN'], gasN + (gasN === 1 ? ' día con carga' : ' días con carga')]
+      ]);
+  }
   yearData = months;
   drawYear();
   const byYear = {};
