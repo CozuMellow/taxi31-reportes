@@ -169,6 +169,10 @@ pre,.scroll{overflow-x:auto}
       <div class="q" id="dForL" style="margin-top:10px;font-weight:600">Registrar a nombre de</div><div class="seg full" id="dFor" role="group" aria-labelledby="dForL" style="margin-top:6px"></div></div>
     <div class="card rec hide" id="dRec" role="status"></div>
     <div class="card due" id="dDue"></div>
+    <div class="card" id="dUlt">
+      <h2>Reportes de los últimos 7 días</h2>
+      <ul class="list" id="dList"></ul>
+    </div>
     <div class="tcd" id="dTc" aria-live="polite"></div>
     <form class="card" id="fDriver" novalidate>
       <h2>Reporte del día</h2>
@@ -234,10 +238,6 @@ pre,.scroll{overflow-x:auto}
       <ul class="list" id="dAvisos"></ul>
     </div>
     <a class="wa hide" id="dWa" href="#" target="_blank" rel="noopener"><span class="waic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg></span><span class="watx"><b>Escribir a Fernando</b><small id="dWaSub">por WhatsApp</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
-    <div class="card">
-      <h2>Reportes de los últimos 7 días</h2>
-      <ul class="list" id="dList"></ul>
-    </div>
   </section>
 
   <!-- VISTA DUEÑO -->
@@ -274,7 +274,8 @@ pre,.scroll{overflow-x:auto}
     </div>
     <div class="card">
       <h2>Resumen por mes</h2>
-      <div class="scroll"><table id="tMonth"></table></div>
+      <div class="scroll"><table id="tMonth" class="stack"></table></div>
+      <p class="note" style="margin-bottom:0">Ganancia en pesos = dólares (al tipo de cambio de cada reporte) + pesos − cuotas − otros gastos. La gasolina es solo de control.</p>
     </div>
     <div class="card">
       <h2>Entregas · lunes y jueves</h2>
@@ -296,9 +297,9 @@ pre,.scroll{overflow-x:auto}
         <div class="legend"><span><i style="background:var(--gas)"></i>Gasolina (MXN)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i><span id="gasAvgL">Promedio semanal</span></span><span><b style="color:var(--yd)">?</b>&nbsp;Días trabajados sin gasolina anotada</span></div>
         <p class="note" style="margin:6px 0 0"><span id="gasRango">Últimas 12 semanas, de lunes a domingo.</span> Toca una barra para ver el detalle. Solo de control.</p>
       </div>
-      <div class="grid2" style="padding-top:18px;border-top:2px solid var(--line)">
-        <div><h3 style="font-size:20px;margin-bottom:8px">Por mes</h3><div class="scroll"><table id="tEgr"></table></div></div>
-        <div><h3 style="font-size:20px;margin-bottom:8px">Últimos gastos registrados</h3><ul class="list" id="oGastos"></ul></div>
+      <div style="padding-top:18px;border-top:2px solid var(--line)">
+        <h3 style="font-size:20px;margin-bottom:8px">Últimos gastos registrados</h3><ul class="list" id="oGastos"></ul>
+        <p class="note" style="margin-bottom:0">El detalle por mes (ingresos, cuotas, gastos y ganancia) está en “Resumen por mes”.</p>
       </div>
     </div>
     <div class="card">
@@ -926,8 +927,9 @@ function renderOwner() {
   const months = {};
   rs.forEach(r => { const k = r.f.slice(0, 7), m = months[k] = months[k] || {u: 0, p: 0, g: 0, d: new Set()}; m.u += r.monto; m.p += r.pesos; m.g += r.gas; m.d.add(r.f); });
   const mk = Object.keys(months).sort().reverse();
-  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th><th class="num">Gasolina</th></tr></thead><tbody>' +
-    (mk.length ? mk.map(k => { const m = months[k], n = m.d.size; return `<tr><td>${esc(monthName(k))}</td><td class="num">${n}</td><td class="num"><strong>${esc(money(m.u))}</strong><br><span class="note">${esc(money(m.u / n))}/día</span></td><td class="num"><strong>${esc(money(m.p))}</strong><br><span class="note">${esc(money(m.p / n))}/día</span></td><td class="num">${m.g ? esc(money(m.g)) : '—'}</td></tr>`; }).join('') : '<tr><td colspan="5" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+  const dash = v => v ? esc(money(v)) : '—';
+  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th><th class="num">Cuotas</th><th class="num">Otros gastos</th><th class="num">Ganancia</th><th class="num">Gasolina</th></tr></thead><tbody>' +
+    (mk.length ? mk.map(k => { const m = months[k], n = m.d.size, r = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(monthName(k))}</td><td class="num">${n}</td><td class="num"><strong>${esc(money(m.u))}</strong><br><span class="note">${esc(money(m.u / n))}/día</span></td><td class="num"><strong>${esc(money(m.p))}</strong><br><span class="note">${esc(money(m.p / n))}/día</span></td><td class="num">${dash(r.cuo)}</td><td class="num">${dash(r.otr)}</td><td class="num"><strong class="${r.net < 0 ? 'low' : ''}">${esc((r.net < 0 ? '−' : '') + money(Math.abs(r.net)))} MXN</strong></td><td class="num"><span class="note">${m.g ? esc(money(m.g)) + ' MXN' : '—'}</span></td></tr>`; }).join('') : '<tr><td colspan="8" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 
   const mSel = $('oMonth'), cur = mSel.value;
   const mOpts = (mk.length ? mk : [mo]);
@@ -1266,13 +1268,6 @@ function renderEgresos() {
     ['', 'Otros gastos', money(m.otr) + ' MXN', 'los que registras tú'],
     ['', 'Gasolina', money(m.gas) + ' MXN', 'solo control, no se resta']
   ].map(([c, l, v, x]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v).replace(/ (MXN)/g, '<small class="cu"> $1</small>')}</b><span class="s">${esc(x)}</span></div>`).join('');
-  const ks = new Set();
-  for (const d of Object.values(drivers)) Object.keys(d.days || {}).forEach(f => ks.add(f.slice(0, 7)));
-  Object.keys(drivers).flatMap(cuotasOf).forEach(c => c.fecha && ks.add(c.fecha.slice(0, 7)));
-  gastosList().forEach(g => ks.add(g.fecha.slice(0, 7)));
-  const mk = [...ks].filter(k => k <= mo).sort().reverse().slice(0, 24);
-  $('tEgr').innerHTML = '<thead><tr><th>Mes</th><th class="num">Ingresos</th><th class="num">Cuotas</th><th class="num">Otros</th><th class="num">Ganancia</th><th class="num">Gasolina <span class="note">(control)</span></th></tr></thead><tbody>' +
-    (mk.length ? mk.map(k => { const r = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(monthName(k))}</td><td class="num">${esc(money(r.ing))}</td><td class="num">${r.cuo ? esc(money(r.cuo)) : '—'}</td><td class="num">${r.otr ? esc(money(r.otr)) : '—'}</td><td class="num"><strong class="${r.net < 0 ? 'low' : ''}">${esc((r.net < 0 ? '−' : '') + money(Math.abs(r.net)))}</strong></td><td class="num note">${r.gas ? esc(money(r.gas)) : '—'}</td></tr>`; }).join('') : '<tr><td colspan="6" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
   const gl = gastosList().slice(0, 15);
   $('oGastos').innerHTML = gl.length ? gl.map(g => `<li class="culi">${g.foto ? `<button type="button" class="thb" data-foto="_g|${esc(g.foto)}" aria-label="Ver foto del ticket"><img class="th" alt=""></button>` : ''}<span class="cut">${esc(GCAT[g.cat])}${g.desc ? ' · <span class="note">' + esc(g.desc) + '</span>' : ''}<br><span class="note">${esc(nice(g.fecha))}</span></span><span class="num">−${esc(money(g.monto))} MXN <button type="button" class="rowbtn" data-gedit="${esc(g.id)}">Editar</button></span></li>`).join('') : '<li class="note">Toca “Registrar un gasto” para anotar mantenimiento, llantas, seguro, etc.</li>';
   loadThumbs($('oGastos'));
@@ -1294,7 +1289,7 @@ function openGasto(id) {
 }
 function setupGastos() {
   const ref = db.doc('privado/gastos');
-  ref.onSnapshot(snap => { gastos = snap.exists ? (snap.data().items || {}) : {}; renderEgresos(); if (!isOwnerView) renderYear(); }, () => {});
+  ref.onSnapshot(snap => { gastos = snap.exists ? (snap.data().items || {}) : {}; renderOwner(); }, () => {});
   $('oGasto').onclick = () => openGasto(null); $('oGasto2').onclick = () => openGasto(null);
   $('gCancel').onclick = () => $('ovGasto').classList.add('hide');
   $('ovGasto').onclick = e => { if (e.target.id === 'ovGasto') $('ovGasto').classList.add('hide'); };
