@@ -48,7 +48,7 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .pill.no{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .fotobtn{display:flex;align-items:center;gap:14px;min-height:66px;padding:10px 16px 10px 10px;border:2px dashed light-dark(#e6aaa6,#5c2c29);border-radius:16px;font-weight:700;font-size:17px;line-height:1.2;cursor:pointer;margin:0;background:light-dark(#fff6f5,#1e1415);color:var(--ink);transition:transform .15s,border-color .15s}
-.fotobtn:hover{border-color:var(--y)}.fotobtn:active{transform:scale(.98)}
+.fotobtn:hover{border-color:var(--y)}.fotopair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fotopair .fotobtn{flex-direction:column;justify-content:center;gap:8px;padding:12px 8px;text-align:center;width:100%;font:inherit;font-weight:700;font-size:17px}.fotobtn:active{transform:scale(.98)}
 .fotobtn svg{flex:none;width:46px;height:46px;padding:11px;border-radius:50%;background:var(--y);color:#fff;box-shadow:0 4px 12px rgba(215,25,32,.3)}
 input:focus-visible+.fotobtn{outline:3px solid var(--yd);outline-offset:2px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -483,6 +483,8 @@ function initDriverUI() {
   };
   $('dCuo').onclick = async e => {
     const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
+    const fu = e.target.closest('[data-cfuente]');
+    if (fu) { const i = $('cFoto'); if (fu.dataset.cfuente === 'cam') i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click(); return; }
     const del = e.target.closest('[data-cdel]');
     if (del) { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Seguro?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = 'Borrar'; }, 4000); return; }
       try { await db.doc('reportes/' + (dUid || me) + '/cuotas/' + del.dataset.cdel).delete(); } catch { $('cMsg').innerHTML = '<div class="warn">No se pudo borrar.</div>'; } return; }
@@ -493,7 +495,8 @@ function initDriverUI() {
       if (ya) { b.dataset.sure = '1'; $('cMsg').innerHTML = `<div class="warn">Ya registraste la cuota semanal el ${esc(nice(ya.fecha))}. Si de verdad pagaste otra, toca otra vez.</div>`; setTimeout(() => b.dataset.sure = '', 6000); return; }
     }
     b.dataset.sure = ''; $('cMsg').innerHTML = '';
-    cuoTipo = tipo; $('cFoto').click();
+    cuoTipo = tipo;
+    $('cMsg').innerHTML = `<p class="note" style="margin:4px 0 8px">Foto de la nota de <strong>${esc(CUOTAS[tipo].n.toLowerCase())}</strong>:</p><div class="fotopair"><button type="button" class="fotobtn" data-cfuente="cam">${CAM_I}Tomar foto</button><button type="button" class="fotobtn" data-cfuente="gal">${GAL_I}Galería</button></div>`;
   };
   $('dAmt').oninput = checkMin; $('dPes').oninput = checkMin;
   $('cUsd').oninput = () => calcFrom('usd'); $('cMxn').oninput = () => calcFrom('mxn');
@@ -513,6 +516,17 @@ function initDriverUI() {
   $('dDate').onchange = fillExisting;
   $('fDriver').onsubmit = sendDriver;
   $('dFoto').onchange = addFotos;
+  /* fotos: botón de cámara y botón de galería */
+  const CAM_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>', GAL_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg>';
+  const fotoPar = id => {
+    const inp = $(id), lab = document.querySelector('label.fotobtn[for="' + id + '"]'); if (!inp || !lab) return;
+    const cam = document.createElement('input'); cam.type = 'file'; cam.accept = 'image/*'; cam.setAttribute('capture', 'environment'); cam.className = 'vh'; cam.id = id + 'Cam';
+    cam.onchange = () => { if (cam.files.length) { inp.files = cam.files; inp.dispatchEvent(new Event('change')); } cam.value = ''; };
+    const cl = document.createElement('label'); cl.htmlFor = cam.id; cl.className = 'fotobtn'; cl.innerHTML = CAM_I + 'Tomar foto';
+    const pair = document.createElement('div'); pair.className = 'fotopair'; lab.replaceWith(pair);
+    lab.innerHTML = GAL_I + 'Galería'; pair.append(cam, cl, lab);
+  };
+  fotoPar('dFoto'); fotoPar('gFoto');
   $('aCap').onchange = async () => {
     const f = $('aCap').files[0]; $('aCap').value = ''; if (!f) return;
     capBusy = true; $('payMsg').innerHTML = '<div class="note">Preparando captura…</div>';
