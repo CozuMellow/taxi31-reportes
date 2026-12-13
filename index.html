@@ -37,7 +37,7 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .preview label{margin:10px 0 4px}
 .card.rec{border-left:8px solid var(--red);display:grid;gap:4px}.card.rec.late{border-left-color:var(--y);background:light-dark(#fff3f3,#2a1516)}
 .rec b{font:800 26px/1.1 "Barlow Condensed",sans-serif}.rec .pri{margin-top:8px}
-.due{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.due{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}.due>:not(.cal){grid-column:2}
 .due .cal{grid-row:span 3;background:var(--y);color:#fff;border-radius:12px;padding:8px 14px;text-align:center;font:800 15px/1.1 "Barlow Condensed",sans-serif;text-transform:none}
 .due .cal b{display:block;font-size:38px;line-height:1}
 .due .big{font:800 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
@@ -118,8 +118,7 @@ button:disabled{opacity:.5;cursor:default}
 .cunew{background:light-dark(#fff6f6,#2a1414)}
 .tag.fix{background:light-dark(#fff1d6,#3a2a0a);color:light-dark(#8a5a00,#f5c26b)}
 .cuoRow{display:flex;align-items:center;gap:12px}.cuoRow label{margin:0;flex:0 0 auto}.cuoRow input{flex:1}
-.cuoBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.cuoBtns button.pri{margin:0;font-size:17px;line-height:1.15;padding:12px 8px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.cuoBtns small{font-weight:500;font-size:13px;opacity:.9}
-.cuoBtns svg{width:24px;height:24px}
+.cuoBtns{display:grid;gap:10px;margin-top:14px}.cuoRow{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-radius:14px;background:light-dark(#fff6f5,#1e1415);border:1.5px solid light-dark(#f0c9c6,#3a2224)}.cuoTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.15}.cuoTx b{font-size:19px}.cuoTx small{font-size:15px;color:var(--mute);font-weight:600}.cuoRow button{flex:none;width:68px;min-height:64px;margin:0;padding:6px 2px;border:0;border-radius:12px;background:var(--y);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 13px/1 Barlow,sans-serif}.cuoRow button svg{width:24px;height:24px}.cuoRow button:disabled{opacity:.5}
 
 .kpi.main{background:var(--y);color:#fff;border-color:var(--y)}
 .kpi.main b{color:#fff}.kpi.main .l,.kpi.main .s{color:#ffe1e2}
@@ -204,9 +203,9 @@ pre,.scroll{overflow-x:auto}
     </form>
     <div class="card" id="dCuo">
       <h2>Cuotas del sindicato</h2>
-      <p class="note" style="margin-top:0">¿Pagaste una cuota? Toca cuál y tómale foto a la nota. Se descuenta de la próxima entrega del reporte.</p>
+      <p class="note" style="margin-top:0">¿Pagaste una cuota? Tómale foto a la nota o elígela de tu galería. Se descuenta de tu próxima entrega.</p>
       <input id="cFoto" class="vh" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
-      <div class="cuoBtns"><button type="button" class="pri" data-cuota="semanal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Cuota semanal<small>$350 MXN</small></button><button type="button" class="pri" data-cuota="defuncion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Defunción<small>$150 MXN</small></button></div>
+      <div class="cuoBtns"><div class="cuoRow"><div class="cuoTx"><b>Cuota semanal</b><small>$350 MXN</small></div><button type="button" data-cuota="semanal" data-cfuente="cam" aria-label="Cuota semanal: tomar foto de la nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span>Cámara</span></button><button type="button" data-cuota="semanal" data-cfuente="gal" aria-label="Cuota semanal: elegir foto de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg><span>Galería</span></button></div><div class="cuoRow"><div class="cuoTx"><b>Defunción</b><small>$150 MXN</small></div><button type="button" data-cuota="defuncion" data-cfuente="cam" aria-label="Defunción: tomar foto de la nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span>Cámara</span></button><button type="button" data-cuota="defuncion" data-cfuente="gal" aria-label="Defunción: elegir foto de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg><span>Galería</span></button></div></div>
       <div id="cMsg"></div>
       <ul class="list" id="cList"></ul>
     </div>
@@ -481,22 +480,22 @@ function initDriverUI() {
     } catch { $('cMsg').innerHTML = '<div class="warn">No se pudo registrar. Intenta otra vez.</div>'; }
     bs.forEach(x => x.disabled = false);
   };
+  let cSure = false;
   $('dCuo').onclick = async e => {
     const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
-    const fu = e.target.closest('[data-cfuente]');
-    if (fu) { const i = $('cFoto'); if (fu.dataset.cfuente === 'cam') i.setAttribute('capture', 'environment'); else i.removeAttribute('capture'); i.click(); return; }
     const del = e.target.closest('[data-cdel]');
     if (del) { if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = '¿Seguro?'; setTimeout(() => { del.dataset.sure = ''; del.textContent = 'Borrar'; }, 4000); return; }
       try { await db.doc('reportes/' + (dUid || me) + '/cuotas/' + del.dataset.cdel).delete(); } catch { $('cMsg').innerHTML = '<div class="warn">No se pudo borrar.</div>'; } return; }
     const b = e.target.closest('[data-cuota]'); if (!b) return;
     const tipo = b.dataset.cuota, fecha = today(), uid = dUid || me;
-    if (tipo === 'semanal' && b.dataset.sure !== '1') {
+    if (tipo === 'semanal' && !cSure) {
       const wk = monday(fecha), ya = cuotasOf(uid).find(c => c.tipo === 'semanal' && c.fecha >= wk && c.fecha <= addDays(wk, 6));
-      if (ya) { b.dataset.sure = '1'; $('cMsg').innerHTML = `<div class="warn">Ya registraste la cuota semanal el ${esc(nice(ya.fecha))}. Si de verdad pagaste otra, toca otra vez.</div>`; setTimeout(() => b.dataset.sure = '', 6000); return; }
+      if (ya) { cSure = true; $('cMsg').innerHTML = `<div class="warn">Ya registraste la cuota semanal el ${esc(nice(ya.fecha))}. Si de verdad pagaste otra, toca otra vez.</div>`; setTimeout(() => cSure = false, 6000); return; }
     }
-    b.dataset.sure = ''; $('cMsg').innerHTML = '';
-    cuoTipo = tipo;
-    $('cMsg').innerHTML = `<p class="note" style="margin:4px 0 8px">Foto de la nota de <strong>${esc(CUOTAS[tipo].n.toLowerCase())}</strong>:</p><div class="fotopair"><button type="button" class="fotobtn" data-cfuente="cam">${CAM_I}Tomar foto</button><button type="button" class="fotobtn" data-cfuente="gal">${GAL_I}Galería</button></div>`;
+    cSure = false; $('cMsg').innerHTML = '';
+    cuoTipo = tipo; const i = $('cFoto');
+    if (b.dataset.cfuente === 'cam') i.setAttribute('capture', 'environment'); else i.removeAttribute('capture');
+    i.click();
   };
   $('dAmt').oninput = checkMin; $('dPes').oninput = checkMin;
   $('cUsd').oninput = () => calcFrom('usd'); $('cMxn').oninput = () => calcFrom('mxn');
