@@ -325,7 +325,12 @@ pre,.scroll{overflow-x:auto}
     <label for="pDrv" id="pDrvL">Chofer</label><select id="pDrv"></select>
     <div id="pSum" style="margin-top:14px"></div>
     <label for="pMet">¿Cómo te pagó?</label>
-    <select id="pMet"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option></select>
+    <select id="pMet"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option><option value="Efectivo + Transferencia">Efectivo + transferencia</option><option value="Efectivo + Depósito">Efectivo + depósito</option></select>
+    <div id="pMix" class="hide">
+      <label>¿Cuánto te dio en efectivo?</label>
+      <div class="row" style="margin-top:0"><label style="flex:1;margin:0">USD<input id="pEfU" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label><label style="flex:1;margin:0">MXN<input id="pEfP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      <div id="pMixTxt" class="note" style="margin-top:6px"></div>
+    </div>
     <label for="pDate">Fecha de la entrega</label><input id="pDate" type="date">
     <div id="pMsg" class="warn"></div>
     <div class="row"><button type="button" id="pCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="pOk">Marcar como entregado</button></div>
@@ -752,7 +757,7 @@ function rows() {
   const out = [];
   for (const [uid, d] of Object.entries(drivers)) {
     if (sel !== 'all' && sel !== uid) continue;
-    for (const [f, r] of Object.entries(d.days)) if (!libreOf(r)) out.push({uid, f, monto: +r.monto || 0, pesos: +r.pesos || 0, gas: +r.gasolina > 0 ? +r.gasolina : 0, cambios: Array.isArray(r.cambios) ? r.cambios.filter(c => c && typeof c === 'object' && c.antes && c.despues) : [], revisado: r.revisado !== false, tc: +r.tc || 0, eq: eqUsd(r.monto, r.pesos, r.tc), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || '')});
+    for (const [f, r] of Object.entries(d.days)) if (!libreOf(r)) out.push({uid, f, monto: +r.monto || 0, pesos: +r.pesos || 0, gas: +r.gasolina > 0 ? +r.gasolina : 0, cambios: Array.isArray(r.cambios) ? r.cambios.filter(c => c && typeof c === 'object' && c.antes && c.despues) : [], revisado: r.revisado !== false, tc: +r.tc || 0, eq: eqUsd(r.monto, r.pesos, r.tc), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || ''), detalle: r.detalle && r.detalle.efectivo && r.detalle.otro ? r.detalle : null});
   }
   return out.sort((a, b) => b.f.localeCompare(a.f));
 }
@@ -945,7 +950,7 @@ function renderDueDriver() {
 }
 function renderDueOwner(rs, pend, pendTot, pendP, cuoP) {
   const groups = {};
-  rs.filter(r => r.pagado).forEach(r => { const k = (r.pagadoEl || r.f) + '|' + r.metodo + '|' + r.uid; const g = groups[k] = groups[k] || {f: r.pagadoEl || r.f, m: r.metodo, uid: r.uid, s: 0, p: 0, n: 0}; g.s += r.monto; g.p += r.pesos; g.n++; });
+  rs.filter(r => r.pagado).forEach(r => { const k = (r.pagadoEl || r.f) + '|' + r.metodo + '|' + r.uid; const g = groups[k] = groups[k] || {f: r.pagadoEl || r.f, m: r.metodo, uid: r.uid, det: r.detalle, s: 0, p: 0, n: 0}; g.s += r.monto; g.p += r.pesos; g.n++; });
   const hist = Object.values(groups).sort((a, b) => b.f.localeCompare(a.f)).slice(0, 8);
   const multi = Object.keys(drivers).length > 1, n = nextDue();
   const avs = [];
@@ -953,7 +958,7 @@ function renderDueOwner(rs, pend, pendTot, pendP, cuoP) {
   avs.sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
   $('oDue').innerHTML = (avs.length ? avs.map(a => `<div class="cm new" style="margin-bottom:10px"><div><strong>${esc(nm(a.uid))} avisa que te hizo un${a.metodo === 'Depósito' ? ' depósito' : 'a transferencia'}</strong></div><div class="note">${(+a.monto > 0 || +a.pesos > 0) ? 'Tenía pendiente ' + esc(amt(+a.monto || 0, +a.pesos || 0)) + ' · revisa el monto en la captura' : 'Revisa el monto en la captura'}</div><div class="note">${validDate(a.fecha) ? esc(nice(a.fecha)) : ''}${a.ref ? ' · ' + esc(a.ref) : ''}</div>${typeof a.comprobante === 'string' && /^[\w.~:@+-]+$/.test(a.comprobante) ? `<div class="thumbs" style="margin:8px 0 0"><button type="button" class="thb" data-foto="${esc(a.uid)}|${esc(a.comprobante)}" aria-label="Ver captura de la transferencia"><img class="th" alt=""></button><span class="note" style="align-self:center">Toca la captura para verla en grande</span></div>` : '<div class="note">Sin captura</div>'}<div class="row" style="margin-top:8px"><button type="button" class="rowbtn" data-avdesc="${esc(a.uid)}|${esc(a.id)}">No me llegó</button><button type="button" class="rowbtn" style="background:var(--y);color:#fff;border-color:var(--y)" data-avok="${esc(a.uid)}|${esc(a.id)}">Ya me llegó · registrar</button></div></div>`).join('') : '') + `<div class="kpi" style="margin-bottom:12px"><span class="l">${n === today() ? 'Hoy es día de entrega' : 'Próxima entrega: ' + esc(nice(n))}</span><b>${esc(amt(pendTot, pendP))}</b>${cuoP ? `<span class="s">Ya se restaron ${esc(money(cuoP))} MXN de cuotas del sindicato</span>` : ''}<span class="s">${pend.length ? 'pendiente de ' + pend.length + (pend.length === 1 ? ' día' : ' días') + ' (desde el ' + esc(nice(pend[pend.length - 1].f)) + ')' : 'No hay nada pendiente'}</span></div>` +
     '<h3 style="font-size:18px;margin:6px 0 4px">Últimas entregas</h3><ul class="list">' +
-    (hist.length ? hist.map(g => `<li><span>${esc(nice(g.f))} · ${esc(g.m || 'Entregado')}${multi ? ' · ' + esc(nm(g.uid)) : ''} <span class="note">(${g.n} ${g.n === 1 ? 'día' : 'días'})</span></span><span class="num"><strong>${esc(amt(g.s, g.p))}</strong></span></li>`).join('') : '<li class="note">Cuando registres una entrega aparecerá aquí.</li>') + '</ul>';
+    (hist.length ? hist.map(g => `<li><span>${esc(nice(g.f))} · ${esc(g.m || 'Entregado')}${multi ? ' · ' + esc(nm(g.uid)) : ''} <span class="note">(${g.n} ${g.n === 1 ? 'día' : 'días'})</span>${g.det ? `<br><span class="note">efectivo ${esc(amt(+g.det.efectivo.usd || 0, +g.det.efectivo.mxn || 0))} · ${esc(String(g.det.otro.metodo || '').toLowerCase())} ${esc(amt(+g.det.otro.usd || 0, +g.det.otro.mxn || 0))}</span>` : ''}</span><span class="num"><strong>${esc(amt(g.s, g.p))}</strong></span></li>`).join('') : '<li class="note">Cuando registres una entrega aparecerá aquí.</li>') + '</ul>';
   loadThumbs($('oDue'));
 }
 let pago = null;
@@ -1014,6 +1019,7 @@ function setupOwnerPay() {
     catch { $('bMsg').textContent = 'No se pudo guardar.'; } };
   $('oPaid').onclick = openPaid;
   $('pDrv').onchange = sumPaid;
+  $('pMet').onchange = mixPaid; $('pEfU').oninput = mixPaid; $('pEfP').oninput = mixPaid;
   $('pCancel').onclick = () => { $('ovPay').classList.add('hide'); avisoRef = null; };
   $('oDue').onclick = async e => {
     const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
@@ -1032,20 +1038,33 @@ function openPaid() {
   $('pDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
   $('pDrv').value = sel !== 'all' && ids.includes(sel) ? sel : (ids.find(id => id !== me && pendOf(id).length) || ids.find(id => pendOf(id).length) || ids[0] || '');
   $('pDrv').classList.toggle('hide', ids.length < 2); $('pDrvL').classList.toggle('hide', ids.length < 2);
-  $('pDate').value = today(); $('pDate').max = today(); $('pMsg').textContent = '';
+  $('pDate').value = today(); $('pDate').max = today(); $('pMsg').textContent = ''; $('pEfU').value = 0; $('pEfP').value = 0;
   sumPaid(); $('ovPay').classList.remove('hide');
 }
 function sumPaid() {
   const p = pendOf($('pDrv').value), tot = p.reduce((s, [, r]) => s + (+r.monto || 0), 0), totP = p.reduce((s, [, r]) => s + (+r.pesos || 0), 0), cu = cuotasPend($('pDrv').value), cuo = sumC(cu);
   $('pSum').innerHTML = p.length ? `<div class="kpi"><span class="l">Se marcarán como entregados</span><b>${esc(amt(tot, totP - cuo))}</b><span class="s">${p.length} ${p.length === 1 ? 'día' : 'días'}: del ${esc(nice(p[0][0]))} al ${esc(nice(p[p.length - 1][0]))}${cuo ? ' · reportes ' + esc(amt(tot, totP)) + ' menos ' + cu.length + (cu.length === 1 ? ' cuota' : ' cuotas') + ' del sindicato (−' + esc(money(cuo)) + ' MXN)' : ''}</span></div>` : '<p class="note">No hay reportes pendientes de entregar.</p>';
   $('pOk').disabled = !p.length;
+  mixPaid();
+}
+// Pago combinado: lo que no fue en efectivo se paga por el otro método.
+function mixPaid() {
+  const met = $('pMet').value, mix = met.startsWith('Efectivo + ');
+  $('pMix').classList.toggle('hide', !mix);
+  if (!mix) return null;
+  const uid = $('pDrv').value, p = pendOf(uid), u = p.reduce((s, [, r]) => s + (+r.monto || 0), 0), mx = p.reduce((s, [, r]) => s + (+r.pesos || 0), 0) - sumC(cuotasPend(uid));
+  const eu = Math.max(0, parseFloat($('pEfU').value) || 0), ep = Math.max(0, parseFloat($('pEfP').value) || 0), ou = u - eu, op = mx - ep, otro = met.slice(11).toLowerCase();
+  const bad = ou < 0 || op < 0;
+  $('pMixTxt').innerHTML = bad ? '<span class="warn">El efectivo es más de lo que se debe.</span>' : `Por ${esc(otro)}: <strong>${esc(amt(ou, op))}</strong>`;
+  return bad ? false : {efectivo: {usd: eu, mxn: ep}, otro: {metodo: met.slice(11), usd: ou, mxn: op}};
 }
 async function savePaid(e) {
   e.preventDefault();
-  const uid = $('pDrv').value, p = pendOf(uid), f = $('pDate').value, metodo = $('pMet').value;
+  const uid = $('pDrv').value, p = pendOf(uid), f = $('pDate').value, metodo = $('pMet').value, detalle = mixPaid();
   if (!validDate(f)) { $('pMsg').textContent = 'Elige una fecha válida.'; return; }
+  if (detalle === false) { $('pMsg').textContent = 'Revisa la cantidad en efectivo: es más de lo que se debe.'; return; }
   $('pOk').disabled = true;
-  try { for (const [d] of p) await db.doc('reportes/' + uid + '/dias/' + d).update({pagado: true, pagadoEl: f, metodo});
+  try { for (const [d] of p) await db.doc('reportes/' + uid + '/dias/' + d).update({pagado: true, pagadoEl: f, metodo, detalle: detalle || null});
     for (const c of cuotasPend(uid)) await db.doc('reportes/' + uid + '/cuotas/' + c.id).update({descontada: true, descontadaEl: f});
     if (avisoRef) { await db.doc('reportes/' + avisoRef.uid + '/avisos/' + avisoRef.id).update({estado: 'confirmado', confirmado: new Date().toISOString()}); avisoRef = null; }
     $('ovPay').classList.add('hide'); }
