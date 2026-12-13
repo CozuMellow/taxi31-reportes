@@ -194,8 +194,6 @@ pre,.scroll{overflow-x:auto}
       <input id="dFoto" class="vh" type="file" accept="image/*" multiple>
       <label for="dFoto" class="fotobtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Tomar o elegir fotos</label>
       <div class="thumbs" id="dThumbs"></div>
-      <button class="pri" id="dSend" type="submit">Enviar reporte</button>
-      <div id="dMsg"></div>
     </form>
     <div class="card" id="dCuo">
       <h2>Cuotas del sindicato</h2>
@@ -204,6 +202,10 @@ pre,.scroll{overflow-x:auto}
       <div class="cuoBtns"><button type="button" class="pri" data-cuota="semanal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Cuota semanal<small>$350 MXN</small></button><button type="button" class="pri" data-cuota="defuncion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Defunción<small>$150 MXN</small></button></div>
       <div id="cMsg"></div>
       <ul class="list" id="cList"></ul>
+    </div>
+    <div class="card" id="dEnviar">
+      <button class="pri" id="dSend" type="submit" form="fDriver" style="margin-top:0">Enviar reporte</button>
+      <div id="dMsg"></div>
     </div>
     <div class="card" id="dPay">
       <h2>Datos para transferencia</h2>
