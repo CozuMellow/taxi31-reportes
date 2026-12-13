@@ -480,15 +480,17 @@ function fillExisting() {
   const key = dUid + '|' + f + '|' + (ex ? ex.monto + '/' + (ex.pesos || 0) + ex.comentario : '');
   if (key === lastFilled) return;
   lastFilled = key;
-  $('dSend').textContent = ex ? 'Actualizar reporte de ese día' : 'Enviar reporte';
-  if (ex) { $('dAmt').value = +ex.monto || 0; $('dPes').value = +ex.pesos || 0; $('dCom').value = ex.comentario || ''; $('dMsg').innerHTML = `<div class="ok">Ya enviaste el reporte del ${esc(nice(f))}: ${esc(amt(+ex.monto || 0, +ex.pesos || 0))}. Puedes corregirlo si te equivocaste.</div>`; }
-  else { $('dMsg').innerHTML = ''; $('dAmt').value = 0; $('dPes').value = 0; }
+  $('dSend').textContent = ex ? 'Corregir reporte de ese día' : 'Enviar reporte';
+  $('dAmt').value = 0; $('dPes').value = 0; $('dCom').value = '';
+  $('dMsg').innerHTML = ex ? `<div class="ok">Ya enviaste el reporte del ${esc(nice(f))}: ${esc(amt(+ex.monto || 0, +ex.pesos || 0))}. Si te equivocaste, escribe las cantidades correctas y toca “Corregir”.</div>` : '';
   checkMin();
 }
 async function sendDriver(e) {
   e.preventDefault();
-  const rawU = parseFloat($('dAmt').value), rawP = parseFloat($('dPes').value), fecha = $('dDate').value, comentario = $('dCom').value.trim();
-  const pesos = rawP > 0 ? rawP : 0, monto = rawU > 0 ? rawU : 0;
+  const rawU = parseFloat($('dAmt').value), rawP = parseFloat($('dPes').value), fecha = $('dDate').value, comentario0 = $('dCom').value.trim();
+  const exPrev = drivers[dUid || me]?.days?.[fecha], keepAmt = exPrev && !(rawU > 0) && !(rawP > 0);
+  const comentario = comentario0 || (exPrev ? String(exPrev.comentario || '') : '');
+  const pesos = keepAmt ? (+exPrev.pesos || 0) : (rawP > 0 ? rawP : 0), monto = keepAmt ? (+exPrev.monto || 0) : (rawU > 0 ? rawU : 0);
   const msg = $('dMsg');
   if (!(monto >= 0)) { msg.innerHTML = '<div class="warn">Escribe la cantidad que reportas.</div>'; $('dAmt').focus(); return; }
   if (!validDate(fecha) || fecha > today()) { msg.innerHTML = '<div class="warn">Elige una fecha válida (hoy o antes).</div>'; return; }
