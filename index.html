@@ -526,7 +526,7 @@ function initDriverUI() {
     const pair = document.createElement('div'); pair.className = 'fotopair'; lab.replaceWith(pair);
     lab.innerHTML = GAL_I + 'Galería'; pair.append(cam, cl, lab);
   };
-  fotoPar('dFoto'); fotoPar('gFoto');
+  fotoPar('dFoto'); fotoPar('gFoto'); fotoPar('aCap');
   $('aCap').onchange = async () => {
     const f = $('aCap').files[0]; $('aCap').value = ''; if (!f) return;
     capBusy = true; $('payMsg').innerHTML = '<div class="note">Preparando captura…</div>';
@@ -954,7 +954,7 @@ const okImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64
 let capImg = null, capBusy = false, cuoTipo = null;
 function renderCap() {
   $('aCapPrev').innerHTML = capImg && okImg(capImg) ? `<div class="thw"><img class="th" alt="Captura de la transferencia" src="${capImg}"><button type="button" data-rmcap="1" aria-label="Quitar captura">×</button></div>` : '';
-  $('aCapBtn').lastChild.textContent = capImg ? 'Cambiar captura' : 'Adjuntar captura';
+
 }
 async function shrink(file, maxSide) {
   const url = URL.createObjectURL(file);
