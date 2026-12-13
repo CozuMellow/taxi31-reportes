@@ -1,10 +1,10 @@
 rules_version = '2';
 // Reglas de seguridad de Taxi 31 Reportes.
-// Reemplaza OWNER_UID por el ID del dueño antes de publicarlas.
+// Copia todo este archivo en Firebase → Firestore → Reglas y toca Publicar.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner() {
-      return request.auth != null && request.auth.uid == 'OWNER_UID';
+      return request.auth != null && request.auth.uid == '8RBMogL8dNZo5Ma2YQ6EonRiV722';
     }
     function claveMarco() {
       return get(/databases/$(database)/documents/privado/choferes).data.marco;

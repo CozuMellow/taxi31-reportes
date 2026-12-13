@@ -11,4 +11,4 @@ export const firebaseConfig = {
 };
 
 // ID de la cuenta de Google del dueño (la página lo muestra la primera vez que entras).
-export const OWNER_UID = '';
+export const OWNER_UID = '8RBMogL8dNZo5Ma2YQ6EonRiV722';
