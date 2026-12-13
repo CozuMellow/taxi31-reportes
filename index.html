@@ -13,7 +13,7 @@
    PICTURE: chofer = el taxímetro donde teclea el monto; dueño = la gráfica de entradas diarias.
    COLOUR and TYPE: blanco dominante, rojo Cozumel de franja, negro de apoyo, ámbar solo para alertas; Barlow Condensed + Barlow.
    LAYOUT: puerta blanca con franja roja arriba, una columna tranquila para el chofer, panel en rejilla para el dueño. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#101112);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62605a,#a6a39b);--line:light-dark(#e2e4e7,#2c2e31);--y:#d71920;--yd:light-dark(#d71920,#ff4a4f);--pes:light-dark(#1f7a4d,#3fbf7f);--led:#ff3b30;--red:light-dark(#b86e00,#ffb238);--grn:light-dark(#1c7c45,#5fd391);--blk:#141414;--lib:light-dark(#1d5fb8,#8db8f0)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#101112);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62605a,#a6a39b);--line:light-dark(#e2e4e7,#2c2e31);--y:#d71920;--yd:light-dark(#d71920,#ff4a4f);--pes:light-dark(#1f7a4d,#3fbf7f);--led:#ff3b30;--red:light-dark(#b86e00,#ffb238);--grn:light-dark(#1c7c45,#5fd391);--blk:#141414;--lib:light-dark(#1d5fb8,#8db8f0);--sun:light-dark(#e6eaf0,#262a30)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -30,6 +30,7 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .seg button[aria-pressed=true]{background:var(--y);color:#fff}
 .seg.full{display:flex;width:100%;margin-top:14px}.seg.full button{flex:1;min-height:50px;font-size:17px;font-weight:600}#dLibT button{font-size:15px;padding:4px 6px;line-height:1.15}
 .kgh{font:600 15px/1.2 Barlow,sans-serif;color:var(--mute);margin:16px 0 8px}.kgh:first-child{margin-top:0}
+.sun{font-weight:700}
 .tag.lib{background:light-dark(#e6effc,#13233a);color:var(--lib)}
 .preview{background:light-dark(#fff3f3,#2a1516);border:1.5px dashed var(--y);border-radius:12px;padding:12px 14px;font-size:15px}
 .preview label{margin:10px 0 4px}
@@ -234,7 +235,7 @@ pre,.scroll{overflow-x:auto}
       <div class="card">
         <h2>Entradas diarias, últimos 30 días</h2>
         <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
-        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35 (domingo sin mínimo)</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span></div>
+        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span><span><i style="background:var(--sun);border:1px solid var(--line)"></i>Domingo (sin mínimo)</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span></div>
         <p class="note">La parte verde son los pesos, medidos en dólares con el tipo de cambio de San Jorge del día del reporte. Toca una barra para ver las cantidades reales.</p>
       </div>
       <div class="card">
@@ -641,7 +642,7 @@ function renderDriverList() {
   const av = Object.entries(drivers[dUid]?.avisos || {}).sort((a, b) => String(b[1].creado).localeCompare(String(a[1].creado))).slice(0, 3);
   $('dAvisos').innerHTML = av.map(([, a]) => `<li><span>${esc(a.metodo || 'Transferencia')} · ${validDate(a.fecha) ? esc(nice(a.fecha)) : ''} <span class="note">${a.comprobante ? '· con captura ' : ''}${a.estado === 'confirmado' ? '' : a.estado === 'descartado' ? '· no confirmado' : '· esperando confirmación'}</span></span><span class="num">${a.estado === 'confirmado' ? '<span class="pill">Recibido ✓</span>' : ''}</span></li>`).join('');
   const days = Object.entries(drivers[dUid]?.days || {}).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 7);
-  $('dList').innerHTML = days.length ? days.map(([f, d]) => libreOf(d) ? `<li><span>${esc(nice(f))} · ${libTag(libreOf(d))}${d.comentario ? ' · <span class="note">' + esc(d.comentario) + '</span>' : ''}</span><span class="num"><button type="button" class="rowbtn" data-libdel="${esc(f)}">Quitar</button></span></li>` : `<li><span>${esc(nice(f))}${+d.gasolina ? ' · <span class="note">gasolina ' + esc(money(+d.gasolina)) + ' MXN</span>' : ''}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${isLow(d) ? 'low' : ''}">${esc(amt(+d.monto || 0, +d.pesos || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
+  $('dList').innerHTML = days.length ? days.map(([f, d]) => libreOf(d) ? `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span> · ${libTag(libreOf(d))}${d.comentario ? ' · <span class="note">' + esc(d.comentario) + '</span>' : ''}</span><span class="num"><button type="button" class="rowbtn" data-libdel="${esc(f)}">Quitar</button></span></li>` : `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span>${+d.gasolina ? ' · <span class="note">gasolina ' + esc(money(+d.gasolina)) + ' MXN</span>' : ''}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${isLow(d) ? 'low' : ''}">${esc(amt(+d.monto || 0, +d.pesos || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
 }
 
 /* ---------- DUEÑO ---------- */
@@ -869,7 +870,7 @@ function renderTable() {
   const all = rs.concat(ls).sort((a, b) => b.f.localeCompare(a.f));
   const tot = rs.reduce((s, r) => s + r.monto, 0), totP = rs.reduce((s, r) => s + r.pesos, 0), totG = rs.reduce((s, r) => s + r.gas, 0);
   $('tAll').innerHTML = `<thead><tr><th>Fecha</th>${multi ? '<th>Chofer</th>' : ''}<th class="num">Cantidad</th><th class="num">Gasolina</th><th>Entregado</th><th>Comentario</th><th></th></tr></thead><tbody>` +
-    (all.length ? all.map(r => r.libre ? `<tr><td>${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num">${libTag(r.libre)}</td><td class="num"></td><td></td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>` : `<tr><td>${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num ${isLow(r) ? 'low' : ''}">${esc(amt(r.monto, r.pesos))}${isLow(r) ? ' <span class="tag">bajo</span>' : ''}${r.cambios.length ? ` <span class="tag fix" title="${esc(r.cambios.map(c => fmtWhen(c.en) + ': ' + amt(+c.antes.monto || 0, +c.antes.pesos || 0) + ' → ' + amt(+c.despues.monto || 0, +c.despues.pesos || 0)).join('\n'))}">corregido</span>` : ''}</td><td class="num">${r.gas ? esc(money(r.gas)) + ' MXN' : ''}</td><td>${r.pagado ? `<span class="pill">${esc(r.metodo || 'Sí')}${r.pagadoEl ? ' · ' + esc(nice(r.pagadoEl)) : ''}</span>` : '<span class="pill no">Pendiente</span>'}</td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>`).join('') +
+    (all.length ? all.map(r => r.libre ? `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num">${libTag(r.libre)}</td><td class="num"></td><td></td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>` : `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num ${isLow(r) ? 'low' : ''}">${esc(amt(r.monto, r.pesos))}${isLow(r) ? ' <span class="tag">bajo</span>' : ''}${r.cambios.length ? ` <span class="tag fix" title="${esc(r.cambios.map(c => fmtWhen(c.en) + ': ' + amt(+c.antes.monto || 0, +c.antes.pesos || 0) + ' → ' + amt(+c.despues.monto || 0, +c.despues.pesos || 0)).join('\n'))}">corregido</span>` : ''}</td><td class="num">${r.gas ? esc(money(r.gas)) + ' MXN' : ''}</td><td>${r.pagado ? `<span class="pill">${esc(r.metodo || 'Sí')}${r.pagadoEl ? ' · ' + esc(nice(r.pagadoEl)) : ''}</span>` : '<span class="pill no">Pendiente</span>'}</td><td>${esc(r.comentario)}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>`).join('') +
       `<tr><td><strong>Total</strong></td>${multi ? '<td></td>' : ''}<td class="num"><strong>${esc(amt(tot, totP))}</strong></td><td class="num">${totG ? '<strong>' + esc(money(totG)) + ' MXN</strong>' : ''}</td><td></td><td class="note">${rs.length} reportes${ls.length ? ' · ' + esc(libCount(ls)) : ''}</td><td></td></tr>` : '<tr><td colspan="7" class="note">No hay reportes en este periodo.</td></tr>') + '</tbody>';
 }
 
@@ -1256,6 +1257,7 @@ function drawDaily() {
   const {top, step} = axis(Math.max(MIN * 1.6, ...daily.map(d => d.u + d.pe)));
   const y = v => T + ih - v / top * ih, bw = iw / daily.length;
   let g = '';
+  daily.forEach((d, i) => { if (isSun(d.f)) g += `<rect x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}" fill="var(--sun)"><title>${esc(nice(d.f))}: domingo, sin mínimo</title></rect>`; });
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
   daily.forEach((d, i) => {
     const x = L + i * bw, t = d.rep ? stackTip(nice(d.f), d.u, d.mx) : `<title>${esc(nice(d.f))}: sin reporte</title>`;
