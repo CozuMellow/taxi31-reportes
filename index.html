@@ -1445,7 +1445,7 @@ function openEdit(ref) {
     const r = drivers[ref.uid].days[ref.f];
     $('eTitle').textContent = 'Editar reporte';
     $('eDrv').value = ref.uid; $('eDate').value = ref.f; $('eTipo').value = libreOf(r) || 'rep'; $('eAmt').value = +r.monto || 0; $('ePes').value = +r.pesos || 0; $('eGas').value = +r.gasolina || 0; $('eCom').value = r.comentario || ''; $('ePaid').checked = !!r.pagado;
-    $('eDrv').disabled = $('eDate').disabled = true; $('eDel').classList.remove('hide');
+    $('eDrv').disabled = false; $('eDate').disabled = true; $('eDel').classList.remove('hide');
   } else {
     $('eTitle').textContent = 'Registrar un reporte';
     $('eDrv').value = sel !== 'all' ? sel : (Object.keys(drivers).find(id => id !== me) || me);
@@ -1462,19 +1462,26 @@ async function saveEdit(e) {
   if (!(monto >= 0)) { $('eMsg').textContent = 'Escribe una cantidad.'; return; }
   const tipo = $('eTipo').value, lib = LIBRE[tipo] ? tipo : '', rawG = parseFloat($('eGas').value), gasolina = rawG > 0 ? rawG : 0;
   if (!validDate(f) || f > (lib ? addDays(today(), LIB_MAX) : today())) { $('eMsg').textContent = 'Elige una fecha válida.'; return; }
-  const prev = drivers[uid]?.days?.[f];
+  const mover = !!editing && uid !== editing.uid, prev = mover ? drivers[editing.uid]?.days?.[editing.f] : drivers[uid]?.days?.[f];
   if (!editing && prev) { $('eMsg').textContent = 'Ya hay un reporte ese día; usa “Editar” en el récord.'; return; }
+  if (mover && drivers[uid]?.days?.[f]) { $('eMsg').textContent = nm(uid) + ' ya tiene un reporte ese día. Borra uno de los dos o edita el de ' + nm(uid) + '.'; return; }
   const now = new Date().toISOString();
+  const fotoIds = mover ? (Array.isArray(prev?.fotos) ? prev.fotos : []).concat(typeof prev?.gasFoto === 'string' ? [prev.gasFoto] : []).filter(x => typeof x === 'string' && x) : [];
   try {
+    if (mover) { // pasar el reporte a otro chofer: primero se copian sus fotos
+      $('eMsg').textContent = 'Pasando el reporte a ' + nm(uid) + '…';
+      for (const id of fotoIds) { const d = await db.doc('reportes/' + editing.uid + '/fotos/' + id).get(); if (d.exists) await db.doc('reportes/' + uid + '/fotos/' + id).set(d.data()); }
+    }
+    const quitarViejo = async () => { if (!mover) return; await db.doc('reportes/' + editing.uid + '/dias/' + editing.f).delete(); for (const id of fotoIds) { try { await db.doc('reportes/' + editing.uid + '/fotos/' + id).delete(); } catch {} } };
     if (lib) {
       await db.doc('reportes/' + uid + '/dias/' + f).set({libre: lib, monto: 0, pesos: 0, gasolina: 0, tc: null, comentario, fecha: f, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado: false, pagadoEl: null, metodo: null});
       if (!drivers[uid]) await db.doc('reportes/' + uid).set({ultimo: f, actualizado: now});
-      closeEdit(); return;
+      await quitarViejo(); closeEdit(); return;
     }
     const pagado = $('ePaid').checked;
     await db.doc('reportes/' + uid + '/dias/' + f).set({cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], gasFoto: !libreOf(prev) && typeof prev?.gasFoto === 'string' ? prev.gasFoto : null, monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null});
     if (!drivers[uid]) await db.doc('reportes/' + uid).set({ultimo: f, actualizado: now});
-    closeEdit();
+    await quitarViejo(); closeEdit();
   } catch { $('eMsg').textContent = 'No se pudo guardar. Intenta otra vez.'; }
 }
 async function delEdit() {
