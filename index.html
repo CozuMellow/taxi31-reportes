@@ -129,7 +129,7 @@ pre,.scroll{overflow-x:auto}
     <div class="card due" id="dDue"></div>
     <form class="card" id="fDriver" novalidate>
       <h2>Reporte del día</h2>
-      <label for="dAmt" style="margin-top:0">¿Cuánto entregas hoy?</label>
+      <label for="dAmt" style="margin-top:0">¿Cuánto reportas hoy?</label>
       <div class="meter"><span>$</span><input id="dAmt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="35.00" aria-label="Cantidad en pesos"><small>mínimo $35</small></div>
       <div class="chips" id="chips"></div>
       <div id="dWarn" class="warn hide">El mínimo diario es $35. Escribe abajo el motivo.</div>
@@ -140,22 +140,19 @@ pre,.scroll{overflow-x:auto}
       <label for="dFoto">Fotos <span class="note">(opcional, hasta 4)</span></label>
       <input id="dFoto" class="vh" type="file" accept="image/*" multiple>
       <label for="dFoto" class="fotobtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Tomar o elegir fotos</label>
-      <p class="note" style="margin:6px 0 0">Para enseñar un rayón, un golpe o cualquier cosa del coche.</p>
       <div class="thumbs" id="dThumbs"></div>
       <button class="pri" id="dSend" type="submit">Enviar reporte</button>
       <div id="dMsg"></div>
     </form>
     <div class="card" id="dPay">
       <h2>Datos para transferencia</h2>
-      <p class="note" style="margin-top:-6px">Si no puedes entregar en efectivo, deposita o transfiere a esta cuenta y avísale al dueño.</p>
       <dl class="pay" id="payList"></dl>
-      <button type="button" class="pri" id="dAviso">Ya te transferí · avisar al dueño</button>
-      <form id="fAviso" class="hide" novalidate>
+      <form id="fAviso" novalidate>
         <label for="aCap">Captura del comprobante</label>
         <input id="aCap" class="vh" type="file" accept="image/*">
         <label for="aCap" class="fotobtn" id="aCapBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg>Adjuntar captura de la transferencia</label>
         <div class="thumbs" id="aCapPrev"></div>
-        <div class="row"><button type="button" id="aCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="aOk">Enviar aviso</button></div>
+        <button type="submit" class="pri" id="aOk">Confirmar transferencia</button>
       </form>
       <div id="payMsg" style="margin-top:6px"></div>
       <ul class="list" id="dAvisos"></ul>
@@ -331,11 +328,6 @@ function initDriverUI() {
   $('dThumbs').onclick = e => { const b = e.target.closest('[data-rm]'); if (b) { pendFotos.splice(+b.dataset.rm, 1); renderPend(); } };
   $('fotoClose').onclick = () => $('ovFoto').classList.add('hide');
   $('ovFoto').onclick = e => { if (e.target.id === 'ovFoto') $('ovFoto').classList.add('hide'); };
-  $('dAviso').onclick = () => {
-    const tot = Object.values(drivers[dUid]?.days || {}).filter(r => !r.pagado).reduce((s, r) => s + (+r.monto || 0), 0);
-    $('payMsg').innerHTML = ''; capImg = null; renderCap();
-    $('fAviso').classList.remove('hide'); $('dAviso').classList.add('hide'); $('aCapBtn').scrollIntoView({block: 'nearest'}); };
-  $('aCancel').onclick = () => { $('fAviso').classList.add('hide'); $('dAviso').classList.remove('hide'); };
   $('fAviso').onsubmit = async e => {
     e.preventDefault();
     const monto = Object.values(drivers[dUid]?.days || {}).filter(r => !r.pagado).reduce((s, r) => s + (+r.monto || 0), 0);
@@ -348,7 +340,6 @@ function initDriverUI() {
       if (capImg) { comprobante = today() + '_cap_' + Math.random().toString(36).slice(2, 9); $('payMsg').innerHTML = '<div class="note">Subiendo captura…</div>'; await db.doc('reportes/' + uid + '/fotos/' + comprobante).set({img: capImg, fecha: today(), creado: now, tipo: 'comprobante'}); }
       await db.doc('reportes/' + uid).collection('avisos').add({monto, metodo: 'Transferencia', ref: '', comprobante, fecha: today(), creado: now, por: me, estado: null});
       capImg = null; renderCap();
-      $('fAviso').classList.add('hide'); $('dAviso').classList.remove('hide');
       $('payMsg').innerHTML = '<div class="ok">Aviso enviado con tu captura. El dueño lo confirmará cuando le llegue.</div>';
     } catch { $('payMsg').innerHTML = '<div class="warn">No se pudo enviar el aviso. Intenta otra vez.</div>'; }
     $('aOk').disabled = false;
@@ -400,7 +391,7 @@ async function sendDriver(e) {
   e.preventDefault();
   const monto = parseFloat($('dAmt').value), fecha = $('dDate').value, comentario = $('dCom').value.trim();
   const msg = $('dMsg');
-  if (!(monto >= 0)) { msg.innerHTML = '<div class="warn">Escribe la cantidad que entregas.</div>'; $('dAmt').focus(); return; }
+  if (!(monto >= 0)) { msg.innerHTML = '<div class="warn">Escribe la cantidad que reportas.</div>'; $('dAmt').focus(); return; }
   if (!validDate(fecha) || fecha > today()) { msg.innerHTML = '<div class="warn">Elige una fecha válida (hoy o antes).</div>'; return; }
   if (pendBusy) { msg.innerHTML = '<div class="note">Espera, se están preparando las fotos…</div>'; return; }
   if (monto < MIN && !comentario) { msg.innerHTML = '<div class="warn">Como es menos de $35, escribe el motivo en el comentario.</div>'; $('dCom').focus(); return; }
@@ -651,7 +642,7 @@ function renderDueDriver() {
   const tot = pend.reduce((s, [, r]) => s + (+r.monto || 0), 0);
   const n = nextDue(), isToday = n === today(), d = parse(n);
   $('dDue').innerHTML = `<div class="cal">${isToday ? 'HOY' : esc(DIA[d.getDay()])}<b>${d.getDate()}</b>${esc(MES[d.getMonth()].slice(0, 3))}</div>
-    <div><strong>${isToday ? 'Hoy es día de entrega' : 'Próxima entrega: ' + esc(nice(n))}</strong></div>
+    <div><strong>${isToday ? 'Hoy es día de entrega de reporte' : 'Próxima entrega de reporte: ' + esc(nice(n))}</strong></div>
     <div class="big">${esc(money(tot))} <span class="note" style="font:500 15px Barlow,sans-serif">por entregar${pend.length ? ' · ' + pend.length + (pend.length === 1 ? ' día' : ' días') : ''}</span></div>
     <div class="note">Las entregas son los <strong>lunes y jueves</strong>, en efectivo o por transferencia.</div>`;
 }
