@@ -175,7 +175,6 @@ pre,.scroll{overflow-x:auto}
         <div class="calcR"><label for="cUsd">USD</label><input id="cUsd" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span aria-hidden="true">⇄</span><label for="cMxn">MXN</label><input id="cMxn" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
       </div>
       <div id="dWarn" class="warn hide">Es menos del mínimo de $35 USD. Escribe abajo el motivo.</div>
-      <div id="dSun" class="note hide" style="margin-top:8px">Los domingos no hay mínimo: solo reporta lo que generaste.</div>
       <label for="dGas" class="q">Gasolina <span class="note" style="font-weight:500">(opcional)</span></label>
       <div class="meter"><label class="mrow" for="dGas"><span class="cc">MXN<small>gasolina</small></span><span class="sym">$</span><input id="dGas" class="amt" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
       </div>
@@ -535,7 +534,6 @@ function checkMin() {
   const v = parseFloat($('dAmt').value) || 0, p = parseFloat($('dPes').value) || 0;
   const sun = isSun($('dDate').value);
   $('dWarn').classList.toggle('hide', sun || !(v || p) || eqUsd(v, p) >= MIN);
-  $('dSun').classList.toggle('hide', !sun);
 }
 let lastFilled = '', dModo = 'rep', dLib = 'descanso';
 function setModo(m) {
