@@ -130,6 +130,7 @@ th.num,td.num{text-align:right}
 .rowbtn{min-height:36px;padding:0 10px;font-size:14px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
 .toolbar>*{flex:0 1 auto}.toolbar label{margin:0 0 4px;font-size:14px}
+@media(max-width:700px){#drvBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}#drvBar>button{width:100%;min-height:56px;line-height:1.2;text-align:center;padding:8px 10px}#drvBar>div,#drvBar>span{grid-column:1/-1}#drvBar>span:empty{display:none}}
 .cm{border-bottom:1px solid var(--line);padding:12px 0}
 .cm p{margin:4px 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}
 .cm.new{border-left:4px solid var(--y);padding-left:12px}
