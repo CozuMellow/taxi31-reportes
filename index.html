@@ -173,13 +173,13 @@ pre,.scroll{overflow-x:auto}
     </form>
     <div class="card" id="dCuo">
       <h2>Cuotas del sindicato</h2>
-      <p class="note" style="margin-top:0">Si pagaste una cuota, sube la foto de la nota y toca el botón de la cuota. Se descuenta de lo que entregas a Fernando.</p>
+      <p class="note" style="margin-top:0">Si pagaste una cuota, toca el botón de la cuota y sube la foto de la nota con el botón de abajo. Se descuenta de lo que entregas a Fernando.</p>
       <div class="cuoRow"><label for="cFecha">Fecha del pago</label><input id="cFecha" type="date"></div>
+      <div class="cuoBtns"><button type="button" class="pri" data-cuota="semanal">Pagué cuota semanal<small>$350 MXN</small></button><button type="button" class="pri alt" data-cuota="defuncion">Pagué cuota por defunción<small>$150 MXN</small></button></div>
       <label for="cFoto">Foto de la nota del sindicato</label>
       <input id="cFoto" class="vh" type="file" accept="image/*">
       <label for="cFoto" class="fotobtn" id="cFotoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span>Tomar o subir foto de la nota</span></label>
       <div class="thumbs" id="cFotoPrev"></div>
-      <div class="cuoBtns"><button type="button" class="pri" data-cuota="semanal">Pagué cuota semanal<small>$350 MXN</small></button><button type="button" class="pri alt" data-cuota="defuncion">Pagué cuota por defunción<small>$150 MXN</small></button></div>
       <div id="cMsg"></div>
       <ul class="list" id="cList"></ul>
     </div>
@@ -380,6 +380,7 @@ function initDriverUI() {
     try { cuoImg = await shrink(f, 1800); $('cMsg').innerHTML = cuoImg ? '' : '<div class="warn">La imagen es muy pesada. Prueba con otra foto.</div>'; }
     catch { cuoImg = null; $('cMsg').innerHTML = '<div class="warn">No se pudo abrir la imagen. Prueba con otra foto.</div>'; }
     cuoBusy = false; renderCuoImg();
+    if (cuoImg && cuoTipo) { const t = cuoTipo; cuoTipo = null; $('dCuo').querySelector(`[data-cuota="${t}"]`).click(); }
   };
   $('dCuo').onclick = async e => {
     const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
@@ -391,7 +392,8 @@ function initDriverUI() {
     const tipo = b.dataset.cuota, fecha = $('cFecha').value, uid = dUid || me;
     if (!validDate(fecha) || fecha > today()) { $('cMsg').innerHTML = '<div class="warn">Elige una fecha válida (hoy o antes).</div>'; return; }
     if (cuoBusy) { $('cMsg').innerHTML = '<div class="note">Espera, se está preparando la foto…</div>'; return; }
-    if (!cuoImg) { $('cMsg').innerHTML = '<div class="warn">Primero sube la foto de la nota del sindicato.</div>'; return; }
+    if (!cuoImg) { cuoTipo = tipo; $('cMsg').innerHTML = `<div class="warn">Ahora sube la foto de la nota con el botón de abajo y la ${esc(CUOTAS[tipo].n.toLowerCase())} se registra sola.</div>`; $('cFotoBtn').scrollIntoView({block: 'center', behavior: 'smooth'}); return; }
+    cuoTipo = null;
     if (tipo === 'semanal' && b.dataset.sure !== '1') {
       const wk = monday(fecha), ya = cuotasOf(uid).find(c => c.tipo === 'semanal' && c.fecha >= wk && c.fecha <= addDays(wk, 6));
       if (ya) { b.dataset.sure = '1'; $('cMsg').innerHTML = `<div class="warn">Ya registraste una cuota semanal el ${esc(nice(ya.fecha))}. Si de verdad pagaste otra, toca el botón otra vez.</div>`; setTimeout(() => b.dataset.sure = '', 6000); return; }
@@ -742,7 +744,7 @@ function renderTable() {
 /* ---------- fotos ---------- */
 let pendFotos = [], pendBusy = false;
 const okImg = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
-let capImg = null, capBusy = false, cuoImg = null, cuoBusy = false;
+let capImg = null, capBusy = false, cuoImg = null, cuoBusy = false, cuoTipo = null;
 function renderCuoImg() {
   $('cFotoPrev').innerHTML = cuoImg && okImg(cuoImg) ? `<div class="thw"><img class="th" alt="Foto de la nota" src="${cuoImg}"><button type="button" data-rmcuo="1" aria-label="Quitar foto">×</button></div>` : '';
   $('cFotoBtn').lastChild.textContent = cuoImg ? 'Cambiar foto de la nota' : 'Tomar o subir foto de la nota';
