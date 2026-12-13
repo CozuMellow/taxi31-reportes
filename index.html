@@ -110,6 +110,8 @@ button:disabled{opacity:.5;cursor:default}
 .grid2{align-items:start;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:36px;padding:0 12px;font-size:14px;background:var(--card)}.seg button[aria-pressed=true]{background:var(--y);color:#fff}
+.lgc{background:var(--y)}body.mxn .lgc{background:var(--pes)}body.mxn .usdOnly{display:none}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -216,9 +218,9 @@ pre,.scroll{overflow-x:auto}
     <div class="kpis" id="kpis"></div>
     <div class="grid2">
       <div class="card">
-        <h2>Entradas diarias, últimos 30 días</h2>
+        <div class="toolbar" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0">Entradas diarias, últimos 30 días</h2><div class="seg" role="group" aria-label="Moneda"><button type="button" data-cur="usd" aria-pressed="true">Dólares</button><button type="button" data-cur="mxn" aria-pressed="false">Pesos</button></div></div>
         <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
-        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="background:var(--ink);height:3px"></i>Promedio de 7 días</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span></div>
+        <div class="legend"><span><i class="lgc"></i><span class="lgt">Reporte en dólares</span></span><span class="usdOnly"><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="background:var(--ink);height:3px"></i>Promedio de 7 días</span><span class="usdOnly"><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span></div>
       </div>
       <div class="card">
         <h2>Comentarios de Marco</h2>
@@ -227,9 +229,9 @@ pre,.scroll{overflow-x:auto}
     </div>
     <div class="grid2">
       <div class="card">
-        <h2>Total por semana</h2>
+        <div class="toolbar" style="justify-content:space-between;margin:0 0 6px"><h2 style="margin:0">Total por semana</h2><div class="seg" role="group" aria-label="Moneda"><button type="button" data-cur="usd" aria-pressed="true">Dólares</button><button type="button" data-cur="mxn" aria-pressed="false">Pesos</button></div></div>
         <div class="fig" style="min-height:240px"><svg id="cWeek" role="img" aria-label="Gráfica de totales por semana"></svg></div>
-        <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--ink)"></i>Semana actual</span></div>
+        <div class="legend"><span><i class="lgc"></i><span class="lgt">Dólares por semana</span></span><span><i style="background:var(--ink)"></i>Semana actual</span><span class="usdOnly"><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo semanal $245</span></div>
         <p class="note">Semanas de lunes a domingo, últimas 12.</p>
       </div>
       <div class="card">
@@ -692,18 +694,17 @@ function renderOwner() {
     ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(x => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(x).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(s)}</span></div>`).join('');
   }
 
-  daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); daily.push({f, v: byDay[f] ?? null, p: byDayP[f] || 0, mx: byDayMx[f] || 0}); }
-  weeks = []; for (let i = 11; i >= 0; i--) { const w = addDays(wk, -7 * i); const wr = rs.filter(r => r.f >= w && r.f <= addDays(w, 6)); weeks.push({f: w, v: sumE(wr), p: sumE(wr) - sumU(wr), mx: sumP(wr)}); }
+  daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); const dr = rs.filter(r => r.f === f); daily.push({f, rep: dr.length > 0, u: sumU(dr), mx: sumP(dr), low: dr.length > 0 && dr.every(isLow)}); }
+  weeks = []; for (let i = 11; i >= 0; i--) { const w = addDays(wk, -7 * i); const wr = rs.filter(r => r.f >= w && r.f <= addDays(w, 6)); weeks.push({f: w, u: sumU(wr), mx: sumP(wr)}); }
   drawDaily(); drawWeek();
   allByDay = byDay; allByDayP = byDayP; allByDayMx = byDayMx;
   renderYear();
 
   const months = {};
-  Object.entries(byDay).forEach(([f, v]) => { const k = f.slice(0, 7); (months[k] = months[k] || []).push(v); });
-  const mPes = {}; rs.forEach(r => { if (r.pesos) { const k = r.f.slice(0, 7); mPes[k] = (mPes[k] || 0) + r.pesos; } });
+  rs.forEach(r => { const k = r.f.slice(0, 7), m = months[k] = months[k] || {u: 0, p: 0, d: new Set()}; m.u += r.monto; m.p += r.pesos; m.d.add(r.f); });
   const mk = Object.keys(months).sort().reverse();
-  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Total (USD)</th><th class="num">En pesos</th><th class="num">Prom.</th></tr></thead><tbody>' +
-    (mk.length ? mk.map(k => { const a = months[k], s = a.reduce((x, y) => x + y, 0); return `<tr><td>${esc(monthName(k))}</td><td class="num">${a.length}</td><td class="num"><strong>${esc(money(s))}</strong></td><td class="num">${mPes[k] ? esc(money(mPes[k])) + ' MXN' : '—'}</td><td class="num">${esc(money(s / a.length))}</td></tr>`; }).join('') : '<tr><td colspan="5" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th></tr></thead><tbody>' +
+    (mk.length ? mk.map(k => { const m = months[k], n = m.d.size; return `<tr><td>${esc(monthName(k))}</td><td class="num">${n}</td><td class="num"><strong>${esc(money(m.u))}</strong><br><span class="note">${esc(money(m.u / n))}/día</span></td><td class="num"><strong>${esc(money(m.p))}</strong><br><span class="note">${esc(money(m.p / n))}/día</span></td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 
   const mSel = $('oMonth'), cur = mSel.value;
   const mOpts = (mk.length ? mk : [mo]);
@@ -991,45 +992,53 @@ function drawYear() {
 /* ---------- gráficas ---------- */
 const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function axis(max) { const step = max <= 100 ? 20 : max <= 300 ? 50 : max <= 1000 ? 200 : Math.ceil(max / 5 / 100) * 100; return {top: Math.ceil(max / step) * step || step, step}; }
+let chartCur = 'usd';
+function setCur(c) {
+  chartCur = c; document.body.classList.toggle('mxn', c === 'mxn');
+  for (const b of document.querySelectorAll('.seg [data-cur]')) b.setAttribute('aria-pressed', String(b.dataset.cur === c));
+  for (const t of document.querySelectorAll('.lgt')) t.textContent = (t.closest('.card').querySelector('#cWeek') ? (c === 'usd' ? 'Dólares por semana' : 'Pesos por semana') : (c === 'usd' ? 'Reporte en dólares' : 'Reporte en pesos'));
+  drawDaily(); drawWeek();
+}
+document.addEventListener('click', e => { const b = e.target.closest('.seg [data-cur]'); if (b) setCur(b.dataset.cur); });
+const curLbl = n => money(n) + (chartCur === 'usd' ? ' USD' : ' MXN');
+const axLbl = v => '$' + (v >= 1000 ? (v / 1000) + 'k' : v);
 function drawDaily() {
   const s = $('cDaily'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
-  const L = 44, R = 8, T = 12, B = 26, iw = W - L - R, ih = H - T - B;
-  const max = Math.max(MIN * 1.6, ...daily.map(d => d.v || 0));
+  const usd = chartCur === 'usd', val = d => usd ? d.u : d.mx;
+  const L = 48, R = 8, T = 12, B = 26, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(usd ? MIN * 1.6 : 100, ...daily.map(d => d.rep ? val(d) : 0));
   const {top, step} = axis(max);
   const y = v => T + ih - v / top * ih, bw = iw / daily.length;
   let g = '';
-  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">$${v}</text>`;
+  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
   daily.forEach((d, i) => {
-    const x = L + i * bw;
-    if (d.v != null) { const tt = `<title>${esc(nice(d.f))}: ${esc(money(d.v))} USD${d.p ? ' (incluye pesos: ' + esc(money(d.mx)) + ' MXN)' : ''}</title>`, u = d.v - d.p;
-      g += `<rect x="${x + bw * .15}" y="${y(d.v)}" width="${bw * .7}" height="${Math.max(1, y(0) - y(d.v))}" rx="2" fill="${d.v < MIN ? 'var(--red)' : 'var(--y)'}">${tt}</rect>`;
-      if (d.p && d.v >= MIN) g += `<rect x="${x + bw * .15}" y="${y(d.v)}" width="${bw * .7}" height="${Math.max(1, y(u) - y(d.v))}" rx="2" fill="var(--pes)">${tt}</rect>`; }
-    else g += `<circle cx="${x + bw / 2}" cy="${y(0) - 3}" r="2" fill="var(--mute)"><title>${esc(nice(d.f))}: sin reporte</title></circle>`;
+    const x = L + i * bw, v = val(d);
+    if (d.rep && v > 0) g += `<rect x="${x + bw * .15}" y="${y(v)}" width="${bw * .7}" height="${Math.max(1, y(0) - y(v))}" rx="2" fill="${usd ? (d.low ? 'var(--red)' : 'var(--y)') : 'var(--pes)'}"><title>${esc(nice(d.f))}: ${esc(curLbl(v))}</title></rect>`;
+    else g += `<circle cx="${x + bw / 2}" cy="${y(0) - 3}" r="2" fill="var(--mute)"><title>${esc(nice(d.f))}: ${d.rep ? 'sin ' + (usd ? 'dólares' : 'pesos') : 'sin reporte'}</title></circle>`;
     const every = W < 520 ? 10 : 5;
     if ((daily.length - 1 - i) % every === 0) { const dt = parse(d.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
   });
-  g += `<line x1="${L}" x2="${W - R}" y1="${y(MIN)}" y2="${y(MIN)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  if (usd) g += `<line x1="${L}" x2="${W - R}" y1="${y(MIN)}" y2="${y(MIN)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
   const pts = [];
-  daily.forEach((d, i) => { const win = daily.slice(Math.max(0, i - 6), i + 1).filter(x => x.v != null); if (win.length) pts.push(`${L + i * bw + bw / 2},${y(win.reduce((s, x) => s + x.v, 0) / win.length)}`); });
+  daily.forEach((d, i) => { const win = daily.slice(Math.max(0, i - 6), i + 1).filter(x => x.rep); if (win.length) pts.push(`${L + i * bw + bw / 2},${y(win.reduce((s, x) => s + val(x), 0) / win.length)}`); });
   if (pts.length > 1) g += `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
   s.innerHTML = g;
 }
 function drawWeek() {
   const s = $('cWeek'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
-  const L = 50, R = 8, T = 18, B = 26, iw = W - L - R, ih = H - T - B;
-  const max = Math.max(MIN * 7, ...weeks.map(w => w.v));
+  const usd = chartCur === 'usd', val = w => usd ? w.u : w.mx;
+  const L = 52, R = 8, T = 18, B = 26, iw = W - L - R, ih = H - T - B;
+  const max = Math.max(usd ? MIN * 7 : 500, ...weeks.map(val));
   const {top, step} = axis(max);
   const y = v => T + ih - v / top * ih, bw = iw / weeks.length;
   let g = '';
-  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">$${v}</text>`;
+  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
   weeks.forEach((w, i) => {
-    const x = L + i * bw, last = i === weeks.length - 1;
-    const tt = `<title>Semana del ${esc(nice(w.f))}: ${esc(money(w.v))} USD${w.p ? ' (incluye pesos: ' + esc(money(w.mx)) + ' MXN)' : ''}</title>`;
-    g += `<rect x="${x + bw * .18}" y="${y(w.v)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(w.v))}" rx="3" fill="${last ? 'var(--ink)' : 'var(--y)'}">${tt}</rect>`;
-    if (w.p) g += `<rect x="${x + bw * .18}" y="${y(w.v)}" width="${bw * .64}" height="${Math.max(0, y(w.v - w.p) - y(w.v))}" rx="3" fill="var(--pes)">${tt}</rect>`;
+    const x = L + i * bw, last = i === weeks.length - 1, v = val(w);
+    g += `<rect x="${x + bw * .18}" y="${y(v)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(v))}" rx="3" fill="${last ? 'var(--ink)' : usd ? 'var(--y)' : 'var(--pes)'}"><title>Semana del ${esc(nice(w.f))}: ${esc(curLbl(v))}</title></rect>`;
     if (W >= 520 || i % 2 === 1) { const dt = parse(w.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
   });
-  g += `<line x1="${L}" x2="${W - R}" y1="${y(MIN * 7)}" y2="${y(MIN * 7)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/>${W < 520 ? '' : `<text x="${W - R}" y="${y(MIN * 7) - 5}" text-anchor="end" font-size="12" fill="var(--mute)">mínimo semanal ${money(MIN * 7)}</text>`}`;
+  if (usd) g += `<line x1="${L}" x2="${W - R}" y1="${y(MIN * 7)}" y2="${y(MIN * 7)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/>${W < 520 ? '' : `<text x="${W - R}" y="${y(MIN * 7) - 5}" text-anchor="end" font-size="12" fill="var(--mute)">mínimo semanal ${money(MIN * 7)}</text>`}`;
   s.innerHTML = g;
 }
 const roCharts = new ResizeObserver(() => { drawDaily(); drawWeek(); drawYear(); });
