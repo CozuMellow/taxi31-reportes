@@ -64,16 +64,21 @@ textarea{min-height:110px;resize:vertical}
 button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
 button.pri{background:var(--y);color:#fff;border-color:var(--y);font-size:18px;width:100%;margin-top:22px}
 button:disabled{opacity:.5;cursor:default}
-.meter{background:var(--blk);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:8px;box-shadow:inset 0 -4px 0 #000,0 6px 18px rgba(0,0,0,.18)}
-.meter span{font:800 clamp(44px,12vw,72px)/1 "Barlow Condensed",sans-serif;color:var(--led);text-shadow:0 0 12px rgba(255,59,48,.45)}
-.meter input{background:transparent;border:0;color:var(--led);text-shadow:0 0 12px rgba(255,59,48,.45);font:800 clamp(44px,12vw,72px)/1 "Barlow Condensed",sans-serif;padding:0;min-height:0;letter-spacing:.02em}
+.meter{background:var(--blk);border-radius:14px;padding:6px 18px;box-shadow:inset 0 -4px 0 #000,0 6px 18px rgba(0,0,0,.18)}
+.mrow{display:flex;align-items:center;gap:10px;padding:12px 0;margin:0;cursor:text}
+.mrow+.mrow{border-top:1px dashed #3a1714}
+.mrow .cc{flex:0 0 64px;font:800 20px/1 "Barlow Condensed",sans-serif;color:#fff;letter-spacing:.04em;display:flex;flex-direction:column;gap:3px}
+.mrow .cc small{font:600 12px/1 Barlow,sans-serif;color:#c9827d;letter-spacing:0}
+.mrow .sym{font:800 clamp(40px,11vw,60px)/1 "Barlow Condensed",sans-serif;color:var(--led);text-shadow:0 0 12px rgba(255,59,48,.45)}
+.mrow:focus-within .cc{color:var(--led)}
+.meter input{background:transparent;border:0;color:var(--led);text-shadow:0 0 12px rgba(255,59,48,.45);font:800 clamp(40px,11vw,60px)/1 "Barlow Condensed",sans-serif;padding:0;min-height:0;letter-spacing:.02em;width:100%;min-width:0}
+.meter input:focus-visible{outline:none}
+.mrow:focus-within{box-shadow:inset 0 -3px 0 var(--led)}
+.q{font-weight:700;font-size:17px;margin:18px 0 8px}
+.hint{margin:8px 0 0}
+.dateRow{display:flex;align-items:center;gap:12px}.dateRow label{margin:0;flex:0 0 auto}.dateRow input{flex:1}
 .meter input{-moz-appearance:textfield;appearance:textfield}.meter input::-webkit-inner-spin-button,.meter input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .meter input::placeholder{color:#5c1c18;text-shadow:none}
-.cur{font-weight:700;font-size:14px;color:var(--mute);margin:10px 0 6px}
-.meter.mx{margin-top:0;padding:12px 20px}.meter.mx span,.meter.mx input{font-size:clamp(32px,9vw,48px)}
-.meter small{color:#c9827d;font-size:13px;align-self:flex-end;white-space:nowrap}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.chips button{flex:1 1 48px;padding:0 6px}
 .warn{color:var(--red);font-weight:600;margin-top:8px}
 .ok{background:light-dark(#e8f6ee,#13281c);color:var(--grn);border-radius:10px;padding:12px 14px;font-weight:600;margin-top:16px}
 .driver{max-width:560px;margin:0 auto;display:grid;gap:20px}
@@ -133,14 +138,14 @@ pre,.scroll{overflow-x:auto}
     <div class="card due" id="dDue"></div>
     <form class="card" id="fDriver" novalidate>
       <h2>Reporte del día</h2>
-      <label for="dAmt" style="margin-top:0">¿Cuánto reportas hoy?</label>
-      <div class="cur">Dólares (USD)</div>
-      <div class="meter"><span>$</span><input id="dAmt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="35.00" aria-label="Cantidad en dólares"><small>mínimo $35</small></div>
-      <div class="cur">Pesos (MXN)</div>
-      <div class="meter mx"><span>$</span><input id="dPes" type="number" inputmode="decimal" min="0" step="1" placeholder="0" aria-label="Cantidad en pesos"><small>MXN</small></div>
-      <div id="dWarn" class="warn hide">El mínimo diario es $35. Escribe abajo el motivo.</div>
-      <label for="dDate">Fecha</label>
-      <input id="dDate" type="date">
+      <div class="dateRow"><label for="dDate">Fecha</label><input id="dDate" type="date"></div>
+      <p class="q">¿Cuánto reportas?</p>
+      <div class="meter">
+        <label class="mrow" for="dAmt"><span class="cc">USD<small>dólares</small></span><span class="sym">$</span><input id="dAmt" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0" aria-label="Cantidad en dólares"></label>
+        <label class="mrow" for="dPes"><span class="cc">MXN<small>pesos</small></span><span class="sym">$</span><input id="dPes" type="number" inputmode="decimal" min="0" step="1" placeholder="0" aria-label="Cantidad en pesos"></label>
+      </div>
+      <p class="note hint">Mínimo diario: <strong>$35 USD</strong>. Puedes llenar dólares, pesos o los dos.</p>
+      <div id="dWarn" class="warn hide">Es menos de $35 USD. Escribe abajo el motivo.</div>
       <label for="dCom">Comentario o sugerencia <span class="note">(opcional)</span></label>
       <textarea id="dCom" maxlength="1000" placeholder="Ej.: la llanta trasera está baja, el aire no enfría, servicio de aceite pronto…"></textarea>
       <label for="dFoto">Fotos <span class="note">(opcional, hasta 4)</span></label>
