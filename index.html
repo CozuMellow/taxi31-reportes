@@ -943,15 +943,21 @@ function renderYear() {
   const end = y === cy ? t : y + '-12-31';
   let elapsed = 0; if (start <= end) for (let f = start; f <= end; f = addDays(f, 1)) elapsed++;
   const exp = elapsed * MIN;
+  const allR = rows(), yR = allR.filter(r => r.f.startsWith(y)), pR = allR.filter(r => r.f.startsWith(py) && r.f.slice(5) <= (y === cy ? t.slice(5) : '12-31'));
+  const sU = a => a.reduce((x, r) => x + r.monto, 0), sP = a => a.reduce((x, r) => x + r.pesos, 0);
+  const two = (u, p) => [money(u) + ' USD', money(p) + ' MXN'];
+  const dl = (d, cur) => (d >= 0 ? '▲ ' : '▼ ') + money(Math.abs(d)) + ' ' + cur;
+  const nM = withData.length || 1, nD = inY.length || 1;
+  const bestR = best ? yR.filter(r => r.f.startsWith(y + '-' + pad(best.i + 1))) : [];
   $('yKpis').innerHTML = (inY.length ? [
-    ['main', 'Total ' + y, usdEq(tot), (yP ? 'incluye ' + money(yP) + ' MXN · ' : '') + (prevSame ? (tot >= prevSame ? '▲ ' : '▼ ') + money(Math.abs(tot - prevSame)) + ' vs. ' + py + (y === cy ? ' a la misma fecha' : '') : 'Sin datos de ' + py + ' para comparar')],
-    ['', 'Mínimo esperado del año', money(exp), tot >= exp ? 'Cumplido ✓' : 'Faltan ' + money(exp - tot)],
-    ['', 'Promedio mensual', money(withData.length ? tot / withData.length : 0), withData.length + (withData.length === 1 ? ' mes' : ' meses') + ' con reportes'],
-    ['', 'Promedio diario', money(tot / inY.length), inY.length + ' días con reporte'],
-    ['', 'Mejor mes', best ? MES[best.i][0].toUpperCase() + MES[best.i].slice(1) : '—', best ? money(best.v) : ''],
-    ['', 'Días abajo de $35', String(low), 'en ' + y],
-    ['', 'Cuotas del sindicato', money(sumC((sel === 'all' ? Object.keys(drivers) : [sel]).flatMap(cuotasOf).filter(c => c.fecha.startsWith(y)))) + ' MXN', 'pagadas por Marco y descontadas']
-  ] : [['main', 'Total ' + y, '$0', 'No hay reportes en ' + y]]).map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b><span class="s">${esc(s)}</span></div>`).join('');
+    ['main', 'Total ' + y, two(sU(yR), sP(yR)), pR.length ? dl(sU(yR) - sU(pR), 'USD') + ' · ' + dl(sP(yR) - sP(pR), 'MXN') + ' vs. ' + py + (y === cy ? ' a la misma fecha' : '') : 'Sin datos de ' + py + ' para comparar'],
+    ['', 'Mínimo esperado del año', [money(exp) + ' USD'], elapsed + ' días × $35'],
+    ['', 'Promedio mensual', two(sU(yR) / nM, sP(yR) / nM), withData.length + (withData.length === 1 ? ' mes' : ' meses') + ' con reportes'],
+    ['', 'Promedio diario', two(sU(yR) / nD, sP(yR) / nD), inY.length + ' días con reporte'],
+    ['', 'Mejor mes', [best ? MES[best.i][0].toUpperCase() + MES[best.i].slice(1) : '—'], best ? money(sU(bestR)) + ' USD · ' + money(sP(bestR)) + ' MXN' : ''],
+    ['', 'Días abajo de $35', [String(low)], 'en ' + y],
+    ['', 'Cuotas del sindicato', [money(sumC((sel === 'all' ? Object.keys(drivers) : [sel]).flatMap(cuotasOf).filter(c => c.fecha.startsWith(y)))) + ' MXN'], 'pagadas por Marco y descontadas']
+  ] : [['main', 'Total ' + y, ['$0'], 'No hay reportes en ' + y]]).map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(x => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(x).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(s)}</span></div>`).join('');
   yearData = months;
   drawYear();
   const byYear = {};
