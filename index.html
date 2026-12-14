@@ -256,7 +256,7 @@ pre,.scroll{overflow-x:auto}
       <span id="oCsvMsg" class="note"></span>
     </div>
     <form class="tcbar" id="fTc" novalidate><span id="oTcInfo">Tipo de cambio para sumar los pesos:</span><span id="oTcMan" class="tcman"><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button></span><button type="button" class="rowbtn" id="oTcProp">Usar mi propio tipo de cambio</button><button type="button" class="rowbtn hide" id="oTcSJ">Volver a San Jorge</button><span class="note" id="oTcMsg"></span></form>
-    <form class="tcbar" id="fMin" novalidate><span>Mínimo por día de reporte: <strong id="oMinV">$35 USD</strong> <span class="note"><span id="oMinH"></span> · domingos sin mínimo. Un cambio aplica desde hoy; los días anteriores conservan su mínimo.</span></span><span id="oMinEd" class="tcman hide"><label for="oMin">Nuevo mínimo $</label><input id="oMin" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><span>USD</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oMinX">Cancelar</button></span><button type="button" class="rowbtn" id="oMinB">Cambiar mínimo</button><span class="note" id="oMinMsg"></span></form>
+    <form class="tcbar" id="fMin" novalidate><span>Mínimo por día de reporte: <strong id="oMinV">$35 USD</strong> <span class="note"><span id="oMinH"></span> · domingos sin mínimo. Un cambio aplica desde hoy; los días anteriores conservan su mínimo.</span></span><span id="oMinEd" class="tcman hide"><label for="oMin">Nuevo mínimo $</label><input id="oMin" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><span>USD</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oMinX">Cancelar</button></span><button type="button" class="rowbtn" id="oMinB">Cambiar mínimo</button><button type="button" class="rowbtn" id="oMinHB" aria-expanded="false">Ver historial</button><span class="note" id="oMinMsg"></span><div id="oMinHist" class="hide" style="flex-basis:100%"></div></form>
     <div id="oFix" class="hide"></div>
     <div class="kpis" id="kpis"></div>
     <div class="sep">📌 Pendientes y avisos</div>
@@ -1157,7 +1157,10 @@ function applyMin() {
   for (const el of document.querySelectorAll('.minv')) el.textContent = money(MIN);
   for (const el of document.querySelectorAll('.minw')) el.textContent = money(MIN * 6);
   if ($('oMinV')) { const h = MIN_HIST.filter(x => x.desde <= today()), cur = h[h.length - 1], prev = h.length > 1 ? h[h.length - 2].usd : 35;
-    $('oMinV').textContent = money(MIN) + ' USD'; $('oMinH').textContent = cur ? '· desde el ' + nice(cur.desde) + ' (antes ' + money(prev) + ')' : ''; }
+    $('oMinV').textContent = money(MIN) + ' USD';
+    const rows = [{desde: '', usd: 35}].concat(MIN_HIST), hoy = today();
+    $('oMinHist').innerHTML = '<table class="stack" style="margin-top:8px"><thead><tr><th>Mínimo</th><th>Desde</th><th>Hasta</th></tr></thead><tbody>' + rows.map((r, i) => { const nx = rows[i + 1], act = r.desde <= hoy && (!nx || nx.desde > hoy);
+      return `<tr><td><strong>${esc(money(r.usd))} USD</strong>${act ? ' <span class="pill">actual</span>' : r.desde > hoy ? ' <span class="note">programado</span>' : ''}</td><td>${r.desde ? esc(nice(r.desde)) + ' ' + r.desde.slice(0, 4) : 'Inicio'}</td><td>${nx ? esc(nice(addDays(nx.desde, -1))) + ' ' + addDays(nx.desde, -1).slice(0, 4) : 'Hoy en adelante'}</td></tr>`; }).reverse().join('') + '</tbody></table>'; $('oMinH').textContent = cur ? '· desde el ' + nice(cur.desde) + ' (antes ' + money(prev) + ')' : ''; }
   checkMin(); renderDriverList(); if (amOwner) renderOwner();
 }
 function watchPay() {
@@ -1165,6 +1168,7 @@ function watchPay() {
     MIN_HIST = (Array.isArray(d.hist) ? d.hist : []).filter(h => h && validDate(h.desde) && ok(h.usd)).map(h => ({desde: h.desde, usd: +h.usd})).sort((a, b) => a.desde.localeCompare(b.desde));
     MIN = minDe(today()); applyMin(); }, () => {});
   const minEd = on => { $('oMinEd').classList.toggle('hide', !on); $('oMinB').classList.toggle('hide', on); if (on) { $('oMin').value = MIN; $('oMin').focus(); } };
+  $('oMinHB').onclick = () => { const h = $('oMinHist').classList.toggle('hide'); $('oMinHB').textContent = h ? 'Ver historial' : 'Ocultar historial'; $('oMinHB').setAttribute('aria-expanded', String(!h)); };
   $('oMinB').onclick = () => minEd(true); $('oMinX').onclick = () => minEd(false);
   $('fMin').onsubmit = async e => { e.preventDefault(); const v = Math.round(parseFloat($('oMin').value) * 100) / 100;
     if (!(v >= 1 && v < 10000)) { $('oMinMsg').textContent = 'Escribe una cantidad válida.'; return; }
