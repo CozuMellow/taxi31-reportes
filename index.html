@@ -118,7 +118,7 @@ button:disabled{opacity:.5;cursor:default}
 .cunew{background:light-dark(#fff6f6,#2a1414)}
 .tag.fix{background:light-dark(#fff1d6,#3a2a0a);color:light-dark(#8a5a00,#f5c26b)}
 .cuoRow{display:flex;align-items:center;gap:12px}.cuoRow label{margin:0;flex:0 0 auto}.cuoRow input{flex:1}
-.cuoBtns{display:grid;gap:10px;margin-top:14px}.cuoRow{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-radius:14px;background:light-dark(#fff6f5,#1e1415);border:1.5px solid light-dark(#f0c9c6,#3a2224)}.cuoTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.15}.cuoTx b{font-size:19px}.cuoTx small{font-size:15px;color:var(--mute);font-weight:600}.cuoRow button{flex:none;width:68px;min-height:64px;margin:0;padding:6px 2px;border:0;border-radius:12px;background:var(--y);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 13px/1 Barlow,sans-serif}.cuoRow button svg{width:24px;height:24px}.cuoRow button:disabled{opacity:.5}
+.cuoBtns{display:grid;gap:10px;margin-top:14px}.cuoRow{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line)}.cuoTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.15}.cuoTx b{font-size:19px}.cuoTx small{font-size:15px;color:var(--mute);font-weight:600}.cuoRow button{flex:none;width:78px;min-height:84px;margin:0;padding:8px 2px;border:2px dashed light-dark(#e6aaa6,#5c2c29);border-radius:14px;background:light-dark(#fff6f5,#1e1415);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 14px/1 Barlow,sans-serif}.cuoRow button svg{width:38px;height:38px;padding:9px;border-radius:50%;background:var(--y);color:#fff;box-shadow:0 4px 12px rgba(215,25,32,.3)}.cuoRow button:disabled{opacity:.5}
 
 .kpi.main{background:var(--y);color:#fff;border-color:var(--y)}
 .kpi.main b{color:#fff}.kpi.main .l,.kpi.main .s{color:#ffe1e2}
@@ -198,7 +198,7 @@ pre,.scroll{overflow-x:auto}
       <div id="dWarn" class="warn hide">Es menos del mínimo de $35 USD. Escribe abajo el motivo.</div>
       <div id="dSun" class="note hide" style="margin-top:8px">Los domingos no hay mínimo.</div>
       <div class="sep">⛽ Gasolina</div>
-      <div class="seg full" id="dGasSel" role="group" aria-label="¿Cargaste gasolina este día?" style="margin-top:10px"><button type="button" data-gs="si" aria-pressed="false">⛽ Sí cargué</button><button type="button" data-gs="no" aria-pressed="false">🚫 No cargué</button></div>
+      <div class="seg full" id="dGasSel" role="group" aria-label="¿Cargaste gasolina este día?" style="margin-top:10px"><button type="button" data-gs="si" aria-pressed="true">⛽ Sí cargué</button><button type="button" data-gs="no" aria-pressed="false">🚫 No cargué</button></div>
       <div id="dGasIn">
       <label for="dGas" class="q">Cuánto cargaste <span class="note" style="font-weight:500">(opcional)</span></label>
       <div class="meter"><label class="mrow" for="dGas"><span class="cc">MXN<small>gasolina</small></span><span class="sym">$</span><input id="dGas" class="amt" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
@@ -567,7 +567,7 @@ function initDriverUI() {
     const inp = $(id), lab = document.querySelector('label.fotobtn[for="' + id + '"]'); if (!inp || !lab) return;
     const cam = document.createElement('input'); cam.type = 'file'; cam.accept = 'image/*'; cam.setAttribute('capture', 'environment'); cam.className = 'vh'; cam.id = id + 'Cam';
     cam.onchange = () => { if (cam.files.length) { inp.files = cam.files; inp.dispatchEvent(new Event('change')); } cam.value = ''; };
-    const cl = document.createElement('label'); cl.htmlFor = cam.id; cl.className = 'fotobtn'; cl.innerHTML = CAM_I + 'Tomar foto';
+    const cl = document.createElement('label'); cl.htmlFor = cam.id; cl.className = 'fotobtn'; cl.innerHTML = CAM_I + 'Cámara';
     const pair = document.createElement('div'); pair.className = 'fotopair'; lab.replaceWith(pair);
     lab.innerHTML = GAL_I + 'Galería'; pair.append(cam, cl, lab);
   };
@@ -664,7 +664,7 @@ function fillExisting() {
   const f = $('dDate').value, ex = drivers[dUid]?.days?.[f], lib = libreOf(ex);
   const key = dUid + '|' + f + '|' + (ex ? lib + ex.monto + '/' + (ex.pesos || 0) + '/' + (ex.gasolina || 0) + ex.comentario : '');
   if (key === lastFilled) return;
-  lastFilled = key; pendGas = null; renderGas(); gasSel = ex && !lib && ex.sinGas ? 'no' : null; gasSelUI();
+  lastFilled = key; pendGas = null; renderGas(); gasSel = ex && !lib && ex.sinGas ? 'no' : 'si'; gasSelUI();
   $('dAmt').value = 0; $('dPes').value = 0; $('dGas').value = 0; $('dCom').value = '';
   $('dHasta').value = f;
   if (lib) { dLib = lib; setModo('libre'); }
@@ -1012,7 +1012,7 @@ function renderTable() {
 
 
 /* ---------- fotos ---------- */
-let pendFotos = [], pendBusy = false, pendGas = null, gasBusy = false, gasSel = null;
+let pendFotos = [], pendBusy = false, pendGas = null, gasBusy = false, gasSel = 'si';
 function gasSelUI() {
   for (const b of $('dGasSel').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.gs === gasSel));
   $('dGasIn').classList.toggle('hide', gasSel === 'no'); $('dGasNo').classList.toggle('hide', gasSel !== 'no');
