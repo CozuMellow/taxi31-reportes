@@ -299,7 +299,7 @@ pre,.scroll{overflow-x:auto}
     <div class="sep">💸 Gastos y ganancia</div>
     <div class="card" id="oEgr">
       <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Egresos y ganancia</h2><button type="button" class="rowbtn" id="oGasto2">− Registrar un gasto</button></div>
-      <p class="note" style="margin-top:4px">Egresos = cuotas del sindicato + los gastos que registras tú. La gasolina que anota Marco es solo de control y no se resta. Los dólares se pasan a pesos con el tipo de cambio de cada reporte para poder restar. Aquí se cuentan todos los choferes.</p>
+      <p class="note" style="margin-top:4px">Egresos = cuotas del sindicato + los gastos que registras tú. La gasolina que anota Marco es solo de control y no se resta. Los dólares y los pesos se muestran por separado, sin convertir: los egresos se restan de los pesos. Aquí se cuentan todos los choferes.</p>
       <div class="kpis" id="egKpis" style="margin-bottom:16px"></div>
       <div id="egBox" style="margin-bottom:20px;padding-top:18px;border-top:2px solid var(--line)">
         <h3 style="font-size:20px;margin:0 0 10px">Egresos</h3>
@@ -330,7 +330,7 @@ pre,.scroll{overflow-x:auto}
     <div class="card">
       <h2>Resumen por mes</h2>
       <div class="scroll"><table id="tMonth" class="stack"></table></div>
-      <p class="note" style="margin-bottom:0">Ganancia en pesos = dólares (al tipo de cambio de cada reporte) + pesos − cuotas − otros gastos. La gasolina es solo de control.</p>
+      <p class="note" style="margin-bottom:0">Ganancia = los dólares quedan en dólares y a los pesos se les restan las cuotas y otros gastos. Sin conversión. La gasolina es solo de control.</p>
     </div>
     <div class="card">
       <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0" id="yTitle">Resumen anual</h2>
@@ -978,7 +978,7 @@ function renderOwner() {
   const mk = Object.keys(months).sort().reverse();
   const dash = v => v ? esc(money(v)) : '—';
   $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th><th class="num">Cuotas</th><th class="num">Otros gastos</th><th class="num">Ganancia</th><th class="num">Gasolina</th></tr></thead><tbody>' +
-    (mk.length ? mk.map(k => { const m = months[k], n = m.d.size, r = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(monthName(k))}</td><td class="num">${n}</td><td class="num"><strong>${esc(money(m.u))}</strong><br><span class="note">${esc(money(m.u / n))}/día</span></td><td class="num"><strong>${esc(money(m.p))}</strong><br><span class="note">${esc(money(m.p / n))}/día</span></td><td class="num">${dash(r.cuo)}</td><td class="num">${dash(r.otr)}</td><td class="num"><strong class="${r.net < 0 ? 'low' : ''}">${esc((r.net < 0 ? '−' : '') + money(Math.abs(r.net)))} MXN</strong></td><td class="num"><span class="note">${m.g ? esc(money(m.g)) + ' MXN' : '—'}</span></td></tr>`; }).join('') : '<tr><td colspan="8" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+    (mk.length ? mk.map(k => { const m = months[k], n = m.d.size, r = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(monthName(k))}</td><td class="num">${n}</td><td class="num"><strong>${esc(money(m.u))}</strong><br><span class="note">${esc(money(m.u / n))}/día</span></td><td class="num"><strong>${esc(money(m.p))}</strong><br><span class="note">${esc(money(m.p / n))}/día</span></td><td class="num">${dash(r.cuo)}</td><td class="num">${dash(r.otr)}</td><td class="num"><strong>${esc(money(r.usd))} USD</strong><br><strong class="${r.netP < 0 ? 'low' : ''}">${esc((r.netP < 0 ? '−' : '') + money(Math.abs(r.netP)))} MXN</strong></td><td class="num"><span class="note">${m.g ? esc(money(m.g)) + ' MXN' : '—'}</span></td></tr>`; }).join('') : '<tr><td colspan="8" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 
   const mSel = $('oMonth'), cur = mSel.value;
   const mOpts = (mk.length ? mk : [mo]);
@@ -1272,11 +1272,11 @@ let gastos = {}, gEditing = null, gImg = null, gBusy = false;
 const gastosList = () => Object.entries(gastos).filter(([, g]) => g && validDate(g.fecha)).map(([id, g]) => ({id, fecha: g.fecha, cat: GCAT[g.cat] ? g.cat : 'otro', monto: +g.monto > 0 ? +g.monto : 0, desc: String(g.desc || ''), foto: typeof g.foto === 'string' && /^gf_[\w-]+$/.test(g.foto) ? g.foto : '', creado: String(g.creado || '')})).sort((a, b) => (b.fecha + b.creado).localeCompare(a.fecha + a.creado));
 // Ingresos (en pesos) y egresos de todos los choferes en las fechas que cumplen inK(fecha).
 function finanzas(inK) {
-  const r = {ing: 0, gas: 0, cuo: 0, otr: 0};
-  for (const d of Object.values(drivers)) for (const [f, x] of Object.entries(d.days || {})) if (!libreOf(x) && inK(f)) { r.ing += (+x.monto || 0) * (+x.tc >= 1 ? +x.tc : TC) + (+x.pesos || 0); r.gas += +x.gasolina > 0 ? +x.gasolina : 0; }
+  const r = {ing: 0, usd: 0, mxn: 0, gas: 0, cuo: 0, otr: 0};
+  for (const d of Object.values(drivers)) for (const [f, x] of Object.entries(d.days || {})) if (!libreOf(x) && inK(f)) { r.ing += (+x.monto || 0) * (+x.tc >= 1 ? +x.tc : TC) + (+x.pesos || 0); r.usd += +x.monto || 0; r.mxn += +x.pesos || 0; r.gas += +x.gasolina > 0 ? +x.gasolina : 0; }
   r.cuo = sumC(Object.keys(drivers).flatMap(cuotasOf).filter(c => c.fecha && inK(c.fecha)));
   r.otr = gastosList().filter(g => inK(g.fecha)).reduce((s, g) => s + g.monto, 0);
-  r.egr = r.cuo + r.otr; r.net = r.ing - r.egr; // la gasolina es solo de control: no se resta
+  r.egr = r.cuo + r.otr; r.net = r.ing - r.egr; r.netP = r.mxn - r.egr; // ganancia sin convertir: los dólares quedan en dólares y los egresos se restan de los pesos // la gasolina es solo de control: no se resta
   return r;
 }
 function gasWeeks() {
@@ -1381,13 +1381,13 @@ function renderEgresos() {
   const mesN = MES[+mo.slice(5) - 1];
   renderGasKpis(mo, m); drawEgr();
   $('egKpis').innerHTML = [
-    ['main', 'Ganancia neta · ' + mesN, sg(m.net), 'mes pasado: ' + sg(pm.net)],
-    ['', 'Ingresos · ' + mesN, money(m.ing) + ' MXN', 'dólares y pesos, en pesos'],
+    ['main', 'Ganancia neta · ' + mesN, [money(m.usd) + ' USD', sg(m.netP)], 'mes pasado: ' + money(pm.usd) + ' USD · ' + sg(pm.netP)],
+    ['', 'Ingresos · ' + mesN, [money(m.usd) + ' USD', money(m.mxn) + ' MXN'], 'dólares y pesos, sin convertir'],
     ['', 'Egresos · ' + mesN, money(m.egr) + ' MXN', 'mes pasado: ' + money(pm.egr) + ' MXN'],
     ['', 'Cuotas del sindicato', money(m.cuo) + ' MXN', 'semanales y defunción'],
     ['', 'Otros gastos', money(m.otr) + ' MXN', 'los que registras tú'],
     ['', 'Gasolina', money(m.gas) + ' MXN', 'solo control, no se resta']
-  ].map(([c, l, v, x]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span><b>${esc(v).replace(/ (MXN)/g, '<small class="cu"> $1</small>')}</b><span class="s">${esc(x)}</span></div>`).join('');
+  ].map(([c, l, v, x]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${[].concat(v).map(y => `<b class="${Array.isArray(v) ? 'kv' : ''}">${esc(y).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(x)}</span></div>`).join('');
   const gl = gastosList().slice(0, 15);
   $('oGastos').innerHTML = gl.length ? gl.map(g => `<li class="culi">${g.foto ? `<button type="button" class="thb" data-foto="_g|${esc(g.foto)}" aria-label="Ver foto del ticket"><img class="th" alt=""></button>` : ''}<span class="cut">${esc(GCAT[g.cat])}${g.desc ? ' · <span class="note">' + esc(g.desc) + '</span>' : ''}<br><span class="note">${esc(nice(g.fecha))}</span></span><span class="num">−${esc(money(g.monto))} MXN <button type="button" class="rowbtn" data-gedit="${esc(g.id)}">Editar</button></span></li>`).join('') : '<li class="note">Toca “Registrar un gasto” para anotar mantenimiento, llantas, seguro, etc.</li>';
   loadThumbs($('oGastos'));
@@ -1501,7 +1501,7 @@ function renderYear() {
     $('yKpis').innerHTML =
       grp('Totales del año', [
         ['main', 'Total ' + y, two(sU(yR), sP(yR)), pR.length ? dl(sU(yR) - sU(pR), 'USD') + ' · ' + dl(sP(yR) - sP(pR), 'MXN') + ' vs. ' + py + (y === cy ? ' a la misma fecha' : '') : 'Sin datos de ' + py + ' para comparar'],
-        ['', 'Ganancia neta', [sg(e.net)], 'ingresos ' + money(e.ing) + ' MXN menos egresos'],
+        ['', 'Ganancia neta', [money(e.usd) + ' USD', sg(e.netP)], 'los egresos se restan de los pesos'],
         ['', 'Egresos', [money(e.egr) + ' MXN'], 'cuotas ' + money(e.cuo) + ' · otros ' + money(e.otr)]
       ]) +
       grp('Promedios', [
@@ -1529,7 +1529,7 @@ function renderYear() {
   allR.forEach(r => { const k = r.f.slice(0, 4), o = byYear[k] = byYear[k] || {u: 0, p: 0, d: new Set(), m: new Set()}; o.u += r.monto; o.p += r.pesos; o.d.add(r.f); o.m.add(r.f.slice(0, 7)); });
   const yk = Object.keys(byYear).sort().reverse();
   $('tYear').innerHTML = '<thead><tr><th>Año</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th><th class="num">Egresos</th><th class="num">Ganancia</th></tr></thead><tbody>' +
-    (yk.length ? yk.map(k => { const o = byYear[k], nm = o.m.size, fy = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(k)}</td><td class="num">${o.d.size}</td><td class="num"><strong>${esc(money(o.u))}</strong><br><span class="note">${esc(money(o.u / nm))}/mes</span></td><td class="num"><strong>${esc(money(o.p))}</strong><br><span class="note">${esc(money(o.p / nm))}/mes</span></td><td class="num"><strong>${esc(money(fy.egr))} MXN</strong><br><span class="note">cuotas ${esc(money(fy.cuo))} · otros ${esc(money(fy.otr))}</span></td><td class="num"><strong class="${fy.net < 0 ? 'low' : ''}">${esc((fy.net < 0 ? '−' : '') + money(Math.abs(fy.net)))} MXN</strong></td></tr>`; }).join('') : '<tr><td colspan="6" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+    (yk.length ? yk.map(k => { const o = byYear[k], nm = o.m.size, fy = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(k)}</td><td class="num">${o.d.size}</td><td class="num"><strong>${esc(money(o.u))}</strong><br><span class="note">${esc(money(o.u / nm))}/mes</span></td><td class="num"><strong>${esc(money(o.p))}</strong><br><span class="note">${esc(money(o.p / nm))}/mes</span></td><td class="num"><strong>${esc(money(fy.egr))} MXN</strong><br><span class="note">cuotas ${esc(money(fy.cuo))} · otros ${esc(money(fy.otr))}</span></td><td class="num"><strong>${esc(money(fy.usd))} USD</strong><br><strong class="${fy.netP < 0 ? 'low' : ''}">${esc((fy.netP < 0 ? '−' : '') + money(Math.abs(fy.netP)))} MXN</strong></td></tr>`; }).join('') : '<tr><td colspan="6" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 }
 function drawYear() {
   const s = $('cYear'); if (!s || !yearData) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
