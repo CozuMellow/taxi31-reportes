@@ -328,7 +328,8 @@ pre,.scroll{overflow-x:auto}
     </div>
     <div class="sep">🗂️ Resúmenes</div>
     <div class="card">
-      <h2>Resumen por mes</h2>
+      <h2 id="resTit">Resumen por mes</h2>
+      <div class="seg full tabs" id="resModo" role="group" aria-label="Ver resumen por"><button type="button" data-rm="sem" aria-pressed="false">Semana</button><button type="button" data-rm="mes" aria-pressed="true">Mes</button></div>
       <div class="scroll"><table id="tMonth" class="stack"></table></div>
       <p class="note" style="margin-bottom:0">Ganancia = los dólares quedan en dólares y a los pesos se les restan las cuotas y otros gastos. Sin conversión. La gasolina es solo de control.</p>
     </div>
@@ -976,9 +977,7 @@ function renderOwner() {
   const months = {};
   rs.forEach(r => { const k = r.f.slice(0, 7), m = months[k] = months[k] || {u: 0, p: 0, g: 0, d: new Set()}; m.u += r.monto; m.p += r.pesos; m.g += r.gas; m.d.add(r.f); });
   const mk = Object.keys(months).sort().reverse();
-  const dash = v => v ? esc(money(v)) : '—';
-  $('tMonth').innerHTML = '<thead><tr><th>Mes</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th><th class="num">Cuotas</th><th class="num">Otros gastos</th><th class="num">Ganancia</th><th class="num">Gasolina</th></tr></thead><tbody>' +
-    (mk.length ? mk.map(k => { const m = months[k], n = m.d.size, r = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(monthName(k))}</td><td class="num">${n}</td><td class="num"><strong>${esc(money(m.u))}</strong><br><span class="note">${esc(money(m.u / n))}/día</span></td><td class="num"><strong>${esc(money(m.p))}</strong><br><span class="note">${esc(money(m.p / n))}/día</span></td><td class="num">${dash(r.cuo)}</td><td class="num">${dash(r.otr)}</td><td class="num"><strong>${esc(money(r.usd))} USD</strong><br><strong class="${r.netP < 0 ? 'low' : ''}">${esc((r.netP < 0 ? '−' : '') + money(Math.abs(r.netP)))} MXN</strong></td><td class="num"><span class="note">${m.g ? esc(money(m.g)) + ' MXN' : '—'}</span></td></tr>`; }).join('') : '<tr><td colspan="8" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+  resRows = rs; renderResumen();
 
   const mSel = $('oMonth'), cur = mSel.value;
   const mOpts = (mk.length ? mk : [mo]);
@@ -1270,6 +1269,17 @@ async function savePaid(e) {
 const GCAT = {mantenimiento: 'Mantenimiento', llantas: 'Llantas', refacciones: 'Refacciones', seguro: 'Seguro', tramites: 'Placas y trámites', lavado: 'Lavado', otro: 'Otro'};
 let gastos = {}, gEditing = null, gImg = null, gBusy = false;
 const gastosList = () => Object.entries(gastos).filter(([, g]) => g && validDate(g.fecha)).map(([id, g]) => ({id, fecha: g.fecha, cat: GCAT[g.cat] ? g.cat : 'otro', monto: +g.monto > 0 ? +g.monto : 0, desc: String(g.desc || ''), foto: typeof g.foto === 'string' && /^gf_[\w-]+$/.test(g.foto) ? g.foto : '', creado: String(g.creado || '')})).sort((a, b) => (b.fecha + b.creado).localeCompare(a.fecha + a.creado));
+let resModo = 'mes', resRows = [];
+function renderResumen() {
+  const sem = resModo === 'sem', g = {}, dash = v => v ? esc(money(v)) : '—';
+  resRows.forEach(r => { const k = sem ? monday(r.f) : r.f.slice(0, 7), m = g[k] = g[k] || {u: 0, p: 0, g: 0, d: new Set()}; m.u += r.monto; m.p += r.pesos; m.g += r.gas; m.d.add(r.f); });
+  const ks = Object.keys(g).sort().reverse().slice(0, sem ? 26 : 999);
+  $('resTit').textContent = sem ? 'Resumen por semana' : 'Resumen por mes';
+  for (const x of $('resModo').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.rm === resModo));
+  const lbl = k => sem ? 'Semana del ' + nice(k) : monthName(k), inK = k => sem ? (f => f >= k && f <= addDays(k, 6)) : (f => f.startsWith(k));
+  $('tMonth').innerHTML = `<thead><tr><th>${sem ? 'Semana' : 'Mes'}</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th><th class="num">Cuotas</th><th class="num">Otros gastos</th><th class="num">Ganancia</th><th class="num">Gasolina</th></tr></thead><tbody>` +
+    (ks.length ? ks.map(k => { const m = g[k], n = m.d.size, r = finanzas(inK(k)); return `<tr><td>${esc(lbl(k))}</td><td class="num">${n}</td><td class="num"><strong>${esc(money(m.u))}</strong><br><span class="note">${esc(money(m.u / n))}/día</span></td><td class="num"><strong>${esc(money(m.p))}</strong><br><span class="note">${esc(money(m.p / n))}/día</span></td><td class="num">${dash(r.cuo)}</td><td class="num">${dash(r.otr)}</td><td class="num"><strong>${esc(money(r.usd))} USD</strong><br><strong class="${r.netP < 0 ? 'low' : ''}">${esc((r.netP < 0 ? '−' : '') + money(Math.abs(r.netP)))} MXN</strong></td><td class="num"><span class="note">${m.g ? esc(money(m.g)) + ' MXN' : '—'}</span></td></tr>`; }).join('') : '<tr><td colspan="8" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+}
 // Ingresos (en pesos) y egresos de todos los choferes en las fechas que cumplen inK(fecha).
 function finanzas(inK) {
   const r = {ing: 0, usd: 0, mxn: 0, gas: 0, cuo: 0, otr: 0};
@@ -1351,6 +1361,7 @@ function drawEgr() {
   s.innerHTML = g;
 }
 function setupGasModo() {
+  $('resModo').onclick = e => { const b = e.target.closest('[data-rm]'); if (!b) return; resModo = b.dataset.rm; renderResumen(); };
   $('egModo').onclick = e => { const b = e.target.closest('[data-xm]'); if (!b) return; egModo = b.dataset.xm; for (const x of $('egModo').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); drawEgr(); };
   $('gasModo').onclick = e => { const b = e.target.closest('[data-gm]'); if (!b) return; gasModo = b.dataset.gm; for (const x of $('gasModo').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); drawGas(); };
 }
