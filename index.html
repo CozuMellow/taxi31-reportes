@@ -286,12 +286,12 @@ pre,.scroll{overflow-x:auto}
       </div>
       <div id="entMes" class="hide">
       <div class="fig"><svg id="cMes" role="img" aria-label="Gráfica de totales por mes, últimos 12 meses"></svg></div>
-      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--ink);height:0;border-radius:0"></i>Mínimo esperado ($35 por día trabajable, sin domingos ni descansos)</span></div>
       <p class="note">Últimos 12 meses. Toca una barra para ver las cantidades.</p>
       </div>
       <div id="entAno" class="hide">
       <div class="fig"><svg id="cAno" role="img" aria-label="Gráfica de totales por año"></svg></div>
-      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--ink);height:0;border-radius:0"></i>Mínimo esperado ($35 por día trabajable, sin domingos ni descansos)</span></div>
       <p class="note">Por año (hasta 6 años). Toca una barra para ver las cantidades.</p>
       </div>
     </div>
@@ -958,10 +958,12 @@ function renderOwner() {
 
   daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); const dr = rs.filter(r => r.f === f); daily.push({f, rep: dr.length > 0, lib: (ls.find(l => l.f === f) || {}).libre || '', u: sumU(dr), mx: sumP(dr), pe: sumE(dr) - sumU(dr), low: dr.length > 0 && dr.every(isLow)}); }
   weeks = []; for (let i = 11; i >= 0; i--) { const w = addDays(wk, -7 * i); const wr = rs.filter(r => r.f >= w && r.f <= addDays(w, 6)); weeks.push({f: w, u: sumU(wr), mx: sumP(wr), pe: sumE(wr) - sumU(wr)}); }
+  const iniMin = rs.length && rs[rs.length - 1].f > INICIO ? rs[rs.length - 1].f : INICIO;
+  const expMin = (a, b) => { let x = 0; for (let f = a < iniMin ? iniMin : a; f <= b && f <= t; f = addDays(f, 1)) if (byDay[f] || !libSet.has(f)) x += minFor(f); return x; };
   mons = []; for (let i = 11; i >= 0; i--) { const d = parse(t.slice(0, 8) + '01'); d.setMonth(d.getMonth() - i); const k = ymd(d).slice(0, 7), kp = (+k.slice(0, 4) - 1) + k.slice(4), mr = rs.filter(r => r.f.startsWith(k));
-    mons.push({k, i: d.getMonth(), u: sumU(mr), mx: sumP(mr), pe: sumE(mr) - sumU(mr), prev: sumE(rs.filter(r => r.f.startsWith(kp))), n: mr.length}); }
+    mons.push({k, i: d.getMonth(), exp: expMin(k + '-01', k + '-31'), u: sumU(mr), mx: sumP(mr), pe: sumE(mr) - sumU(mr), prev: sumE(rs.filter(r => r.f.startsWith(kp))), n: mr.length}); }
   const ysAll = [...new Set(rs.map(r => r.f.slice(0, 4)).concat(t.slice(0, 4)))].sort().slice(-6);
-  anos = ysAll.map(y => { const yr = rs.filter(r => r.f.startsWith(y)); return {y, u: sumU(yr), mx: sumP(yr), pe: sumE(yr) - sumU(yr), n: yr.length}; });
+  anos = ysAll.map(y => { const yr = rs.filter(r => r.f.startsWith(y)); return {y, exp: expMin(y + '-01-01', y + '-12-31'), u: sumU(yr), mx: sumP(yr), pe: sumE(yr) - sumU(yr), n: yr.length}; });
   drawDaily(); drawWeek(); drawMes(); drawAno();
   allByDay = byDay; allByDayP = byDayP; allByDayMx = byDayMx;
   renderYear();
@@ -1504,8 +1506,8 @@ function renderYear() {
   const byYear = {};
   allR.forEach(r => { const k = r.f.slice(0, 4), o = byYear[k] = byYear[k] || {u: 0, p: 0, d: new Set(), m: new Set()}; o.u += r.monto; o.p += r.pesos; o.d.add(r.f); o.m.add(r.f.slice(0, 7)); });
   const yk = Object.keys(byYear).sort().reverse();
-  $('tYear').innerHTML = '<thead><tr><th>Año</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th></tr></thead><tbody>' +
-    (yk.length ? yk.map(k => { const o = byYear[k], nm = o.m.size; return `<tr><td>${esc(k)}</td><td class="num">${o.d.size}</td><td class="num"><strong>${esc(money(o.u))}</strong><br><span class="note">${esc(money(o.u / nm))}/mes</span></td><td class="num"><strong>${esc(money(o.p))}</strong><br><span class="note">${esc(money(o.p / nm))}/mes</span></td></tr>`; }).join('') : '<tr><td colspan="4" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
+  $('tYear').innerHTML = '<thead><tr><th>Año</th><th class="num">Días</th><th class="num">Dólares</th><th class="num">Pesos</th><th class="num">Egresos</th><th class="num">Ganancia</th></tr></thead><tbody>' +
+    (yk.length ? yk.map(k => { const o = byYear[k], nm = o.m.size, fy = finanzas(f => f.startsWith(k)); return `<tr><td>${esc(k)}</td><td class="num">${o.d.size}</td><td class="num"><strong>${esc(money(o.u))}</strong><br><span class="note">${esc(money(o.u / nm))}/mes</span></td><td class="num"><strong>${esc(money(o.p))}</strong><br><span class="note">${esc(money(o.p / nm))}/mes</span></td><td class="num"><strong>${esc(money(fy.egr))} MXN</strong><br><span class="note">cuotas ${esc(money(fy.cuo))} · otros ${esc(money(fy.otr))}</span></td><td class="num"><strong class="${fy.net < 0 ? 'low' : ''}">${esc((fy.net < 0 ? '−' : '') + money(Math.abs(fy.net)))} MXN</strong></td></tr>`; }).join('') : '<tr><td colspan="6" class="note">Sin datos todavía.</td></tr>') + '</tbody>';
 }
 function drawYear() {
   const s = $('cYear'); if (!s || !yearData) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
@@ -1584,17 +1586,18 @@ function drawWeek() {
 function barsChart(svgId, items, opt) {
   const s = $(svgId); if (!s) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
   const hx = 'hx' + svgId, L = 54, R = 8, T = 14, B = 26, iw = W - L - R, ih = H - T - B;
-  const eg = items.map(opt.egr), {top, step} = axis(Math.max(50, ...items.map((m, i) => Math.max(m.u + m.pe, m.prev || 0, eg[i]))));
+  const eg = items.map(opt.egr), {top, step} = axis(Math.max(50, ...items.map((m, i) => Math.max(m.u + m.pe, m.prev || 0, eg[i], m.exp || 0))));
   const y = v => T + ih - v / top * ih, bw = iw / items.length;
   let g = HATCH(hx);
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
   items.forEach((m, i) => {
-    const x = L + i * bw, tot = m.u + m.pe, last = i === items.length - 1, t = stackTip(opt.tit(m) + (last ? ' (en curso)' : '') + (m.n ? ' · ' + m.n + (m.n === 1 ? ' día' : ' días') : ''), m.u, m.mx).replace('</title>', esc((m.prev ? '\nMismo mes del año anterior: ' + money(m.prev) + ' USD' : '') + egrTip(eg[i])) + '</title>');
+    const x = L + i * bw, tot = m.u + m.pe, last = i === items.length - 1, t = stackTip(opt.tit(m) + (last ? ' (en curso)' : '') + (m.n ? ' · ' + m.n + (m.n === 1 ? ' día' : ' días') : ''), m.u, m.mx).replace('</title>', esc((m.prev ? '\nMismo mes del año anterior: ' + money(m.prev) + ' USD' : '') + (m.exp ? '\nMínimo esperado: ' + money(m.exp) + ' USD' : '') + egrTip(eg[i])) + '</title>');
     g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${t}</rect>`;
     if (m.prev) g += `<rect x="${x + bw * .1}" y="${y(m.prev)}" width="${bw * .8}" height="${y(0) - y(m.prev)}" rx="3" fill="var(--line)">${t}</rect>`;
     if (tot > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(0) - y(tot))}" rx="3" fill="var(--y)" opacity="${last ? .5 : 1}">${t}</rect>`;
     if (m.pe > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(m.u) - y(tot))}" rx="3" fill="var(--pes)" opacity="${last ? .5 : 1}">${t}</rect>`;
     if (eg[i] > 0) g += `<rect x="${x + bw * .22}" y="${y(eg[i])}" width="${bw * .56}" height="${Math.max(0, y(0) - y(eg[i]))}" rx="3" fill="url(#${hx})"${eg[i] > tot ? ' stroke="var(--yd)" stroke-width="1.5"' : ''}>${t}</rect>`;
+    if (m.exp) g += `<line x1="${x + bw * .06}" x2="${x + bw * .94}" y1="${y(m.exp)}" y2="${y(m.exp)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"><title>${esc(opt.tit(m))}: mínimo esperado ${esc(money(m.exp))} USD</title></line>`;
     g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(opt.lbl(m, W))}</text>`;
   });
   s.innerHTML = g;
