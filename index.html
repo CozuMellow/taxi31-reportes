@@ -300,6 +300,13 @@ pre,.scroll{overflow-x:auto}
       <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Egresos y ganancia</h2><button type="button" class="rowbtn" id="oGasto2">− Registrar un gasto</button></div>
       <p class="note" style="margin-top:4px">Egresos = cuotas del sindicato + los gastos que registras tú. La gasolina que anota Marco es solo de control y no se resta. Los dólares se pasan a pesos con el tipo de cambio de cada reporte para poder restar. Aquí se cuentan todos los choferes.</p>
       <div class="kpis" id="egKpis" style="margin-bottom:16px"></div>
+      <div id="egBox" style="margin-bottom:20px;padding-top:18px;border-top:2px solid var(--line)">
+        <h3 style="font-size:20px;margin:0 0 10px">Egresos</h3>
+        <div class="seg full tabs" id="egModo" role="group" aria-label="Ver egresos por"><button type="button" data-xm="dia" aria-pressed="false">Día</button><button type="button" data-xm="sem" aria-pressed="false">Semana</button><button type="button" data-xm="mes" aria-pressed="true">Mes</button><button type="button" data-xm="ano" aria-pressed="false">Año</button></div>
+        <div class="fig" style="min-height:220px"><svg id="cEgr" role="img" aria-label="Gráfica de egresos"></svg></div>
+        <div class="legend"><span><i style="background:var(--lib)"></i>Cuotas del sindicato</span><span><i style="background:var(--red)"></i>Otros gastos</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i><span id="egAvgL">Promedio mensual</span></span></div>
+        <p class="note" style="margin:6px 0 0"><span id="egRango">Últimos 12 meses.</span> En pesos. Se actualiza solo cada vez que registras un gasto o Marco sube una cuota. Toca una barra para ver el detalle.</p>
+      </div>
       <div id="gasBox" style="margin-bottom:20px;padding-top:18px;border-top:2px solid var(--line)">
         <h3 style="font-size:20px;margin:0 0 10px">Gasolina</h3>
         <div class="seg full tabs" id="gasModo" role="group" aria-label="Ver gasolina por"><button type="button" data-gm="dia" aria-pressed="false">Día</button><button type="button" data-gm="sem" aria-pressed="true">Semana</button><button type="button" data-gm="mes" aria-pressed="false">Mes</button><button type="button" data-gm="ano" aria-pressed="false">Año</button></div>
@@ -1284,7 +1291,43 @@ function drawGas() {
   if (avg) g += `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${L + 4}" y="${y(avg) - 5}" text-anchor="start" font-size="12" fill="var(--mute)">promedio ${esc(money(Math.round(avg)))}</text>`;
   s.innerHTML = g;
 }
+let egModo = 'mes';
+function periodos(modo) {
+  const t = today();
+  if (modo === 'dia') return Array.from({length: 30}, (_, k) => { const f = addDays(t, k - 29), dt = parse(f); return {f, e: f, lbl: dt.getDate() + '/' + (dt.getMonth() + 1), tit: nice(f), last: k === 29}; });
+  if (modo === 'sem') { const wk = monday(t); return Array.from({length: 12}, (_, k) => { const w = addDays(wk, -7 * (11 - k)), dt = parse(w); return {f: w, e: addDays(w, 6), lbl: dt.getDate() + '/' + (dt.getMonth() + 1), tit: 'Semana del ' + nice(w), last: k === 11}; }); }
+  if (modo === 'mes') return Array.from({length: 12}, (_, k) => { const d = parse(t.slice(0, 8) + '01'); d.setMonth(d.getMonth() - (11 - k)); const m = ymd(d).slice(0, 7), n = MES[d.getMonth()]; return {f: m + '-01', e: m + '-31', lbl: n[0].toUpperCase(), tit: n[0].toUpperCase() + n.slice(1) + ' ' + m.slice(0, 4), last: k === 11}; });
+  const y0 = +t.slice(0, 4), fechas = gastosList().map(g => g.fecha).concat(Object.keys(drivers).flatMap(cuotasOf).map(c => c.fecha)).filter(Boolean);
+  const first = fechas.reduce((a, f) => Math.min(a, +f.slice(0, 4)), y0), out = [];
+  for (let y = Math.max(first, y0 - 5); y <= y0; y++) out.push({f: y + '-01-01', e: y + '-12-31', lbl: String(y), tit: 'Año ' + y, last: y === y0});
+  return out;
+}
+function drawEgr() {
+  const s = $('cEgr'); if (!s || !amOwner) return; const W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const cu = Object.keys(drivers).flatMap(cuotasOf).filter(c => c.fecha), gl = gastosList();
+  const ps = periodos(egModo).map(p => { const c = cu.filter(x => x.fecha >= p.f && x.fecha <= p.e), g = gl.filter(x => x.fecha >= p.f && x.fecha <= p.e), cats = {};
+    g.forEach(x => cats[x.cat] = (cats[x.cat] || 0) + x.monto); return {...p, cuo: sumC(c), otr: g.reduce((a, x) => a + x.monto, 0), nC: c.length, cats}; });
+  const conE = ps.filter(p => p.cuo + p.otr > 0), avg = conE.length ? conE.reduce((a, p) => a + p.cuo + p.otr, 0) / conE.length : 0;
+  const L = 54, R = 8, T = 20, B = 26, iw = W - L - R, ih = H - T - B, {top, step} = axis(Math.max(200, ...ps.map(p => (p.cuo + p.otr) * 1.12)));
+  const y = v => T + ih - v / top * ih, bw = iw / ps.length, every = egModo === 'dia' ? (W < 520 ? 10 : 5) : egModo === 'sem' && W < 520 ? 2 : 1;
+  let g = '';
+  for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
+  ps.forEach((p, i) => {
+    const x = L + i * bw, tot = p.cuo + p.otr, op = p.last ? .55 : 1;
+    const tt = `<title>${esc(p.tit + (p.last ? ' (en curso)' : '') + ': ' + money(tot) + ' MXN' + (p.cuo ? '\nCuotas del sindicato: ' + money(p.cuo) + ' MXN (' + p.nC + ')' : '') + Object.entries(p.cats).map(([k, v]) => '\n' + GCAT[k] + ': ' + money(v) + ' MXN').join(''))}</title>`;
+    g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${tt}</rect>`;
+    if (p.cuo > 0) g += `<rect x="${x + bw * .18}" y="${y(p.cuo)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(p.cuo))}" rx="3" fill="var(--lib)" opacity="${op}">${tt}</rect>`;
+    if (p.otr > 0) g += `<rect x="${x + bw * .18}" y="${y(tot)}" width="${bw * .64}" height="${Math.max(0, y(p.cuo) - y(tot))}" rx="3" fill="var(--red)" opacity="${op}">${tt}</rect>`;
+    if ((ps.length - 1 - i) % every === 0) g += `<text x="${every > 1 && p.last ? W - R : x + bw / 2}" y="${H - 8}" text-anchor="${every > 1 && p.last ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">${esc(p.lbl)}</text>`;
+  });
+  if (avg) g += `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${L + 4}" y="${y(avg) - 5}" text-anchor="start" font-size="12" fill="var(--mute)">promedio ${esc(money(Math.round(avg)))}</text>`;
+  if (!conE.length) g += `<text x="${L + iw / 2}" y="${T + ih / 2}" text-anchor="middle" font-size="14" fill="var(--mute)">Sin egresos en este periodo</text>`;
+  $('egAvgL').textContent = {dia: 'Promedio por día con egresos', sem: 'Promedio semanal', mes: 'Promedio mensual', ano: 'Promedio anual'}[egModo];
+  $('egRango').textContent = {dia: 'Últimos 30 días.', sem: 'Últimas 12 semanas, de lunes a domingo.', mes: 'Últimos 12 meses.', ano: 'Por año (hasta 6 años).'}[egModo];
+  s.innerHTML = g;
+}
 function setupGasModo() {
+  $('egModo').onclick = e => { const b = e.target.closest('[data-xm]'); if (!b) return; egModo = b.dataset.xm; for (const x of $('egModo').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); drawEgr(); };
   $('gasModo').onclick = e => { const b = e.target.closest('[data-gm]'); if (!b) return; gasModo = b.dataset.gm; for (const x of $('gasModo').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b)); drawGas(); };
 }
 function atrasadosDe(uid) {
@@ -1312,7 +1355,7 @@ function renderEgresos() {
   const t = today(), mo = t.slice(0, 7), sg = n => (n < 0 ? '−' : '') + money(Math.abs(n)) + ' MXN';
   const m = finanzas(f => f.startsWith(mo)), pm = finanzas(f => f.startsWith(addDays(mo + '-01', -1).slice(0, 7)));
   const mesN = MES[+mo.slice(5) - 1];
-  renderGasKpis(mo, m);
+  renderGasKpis(mo, m); drawEgr();
   $('egKpis').innerHTML = [
     ['main', 'Ganancia neta · ' + mesN, sg(m.net), 'mes pasado: ' + sg(pm.net)],
     ['', 'Ingresos · ' + mesN, money(m.ing) + ' MXN', 'dólares y pesos, en pesos'],
@@ -1558,8 +1601,8 @@ function barsChart(svgId, items, opt) {
 }
 function drawMes() { barsChart('cMes', mons, {egr: m => egrUsd(f => f.startsWith(m.k)), tit: m => MES[m.i][0].toUpperCase() + MES[m.i].slice(1) + ' ' + m.k.slice(0, 4), lbl: (m, W) => W < 520 ? MES[m.i][0].toUpperCase() : MES[m.i].slice(0, 3)}); }
 function drawAno() { barsChart('cAno', anos, {egr: m => egrUsd(f => f.startsWith(m.y)), tit: m => 'Año ' + m.y, lbl: m => m.y}); }
-const roCharts = new ResizeObserver(() => { drawDaily(); drawWeek(); drawMes(); drawAno(); drawGas(); });
-setupGasModo(); roCharts.observe($('cGas'));
+const roCharts = new ResizeObserver(() => { drawDaily(); drawWeek(); drawMes(); drawAno(); drawGas(); drawEgr(); });
+setupGasModo(); roCharts.observe($('cGas')); roCharts.observe($('cEgr'));
 $('entModo').onclick = e => { const b = e.target.closest('[data-em]'); if (!b) return; const m = b.dataset.em;
   for (const x of $('entModo').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));
   for (const [k, id] of [['dia', 'entDia'], ['sem', 'entSem'], ['mes', 'entMes'], ['ano', 'entAno']]) $(id).classList.toggle('hide', k !== m);
