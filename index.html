@@ -260,6 +260,7 @@ pre,.scroll{overflow-x:auto}
     <form class="tcbar" id="fTc" novalidate><span id="oTcInfo">Tipo de cambio para sumar los pesos:</span><span id="oTcMan" class="tcman"><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button></span><button type="button" class="rowbtn" id="oTcProp">Usar mi propio tipo de cambio</button><button type="button" class="rowbtn hide" id="oTcSJ">Volver a San Jorge</button><span class="note" id="oTcMsg"></span></form>
     <form class="tcbar" id="fMin" novalidate><span>Mínimo por día de reporte: <strong id="oMinV">$35 USD</strong> <span class="note"><span id="oMinH"></span> · domingos sin mínimo. Un cambio aplica desde hoy; los días anteriores conservan su mínimo.</span></span><span id="oMinEd" class="tcman hide"><label for="oMin">Nuevo mínimo $</label><input id="oMin" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><span>USD</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oMinX">Cancelar</button></span><button type="button" class="rowbtn" id="oMinB">Cambiar mínimo</button><button type="button" class="rowbtn" id="oMinHB" aria-expanded="false">Ver historial</button><span class="note" id="oMinMsg"></span><div id="oMinHist" class="hide" style="flex-basis:100%"></div></form>
     <div id="oFix" class="hide"></div>
+    <div class="card hide" id="oFer" style="border-left:8px solid var(--y)"></div>
     <div class="kpis" id="kpis"></div>
     <div class="sep">📌 Pendientes y avisos</div>
     <div class="card hide" id="oAtr" style="border-left:8px solid var(--y)"></div>
@@ -804,7 +805,8 @@ function setView(v) {
   if (isOwnerView) renderDriverPreview(); else { drawDaily(); drawWeek(); drawMes(); drawAno(); }
 }
 function renderDriverPreview() {
-  const ids = Object.keys(drivers).filter(id => id !== me).concat(me); // primero el chofer, al final Fernando
+  const ids = chIds();
+  $('dFor').classList.toggle('hide', ids.length < 2); $('dForL').classList.toggle('hide', ids.length < 2);
   if (!dChosen || !ids.includes(dUid)) dUid = ids[0];
   $('dFor').innerHTML = ids.map(id => `<button type="button" data-uid="${esc(id)}" aria-pressed="${id === dUid}">${esc(nm(id))}</button>`).join('');
   renderDriverList(); fillExisting();
@@ -885,6 +887,7 @@ async function resolveNames() {
   if (!ids.length) return;
   try { const ps = await user.profiles(ids); ids.forEach(id => names[id] = id === me ? 'Fernando' : (ps[id]?.name || 'Marco')); } catch { ids.forEach(id => names[id] = names[id] || 'Marco'); }
 }
+const chIds = () => { const o = Object.keys(drivers).filter(id => id !== me); return o.length ? o : [me]; }; // solo choferes: Fernando no es chofer
 const nm = id => names[id] || (id === me ? 'Fernando' : 'Marco');
 
 function rows() {
@@ -906,9 +909,34 @@ function libres() {
 const libCount = ls => { const c = {}; ls.forEach(l => c[l.libre] = (c[l.libre] || 0) + 1); return Object.keys(LIBRE).filter(k => c[k]).map(k => c[k] + ' ' + LIBRE[k].toLowerCase()).join(' · '); };
 const sumBy = (rs, keyFn) => rs.reduce((m, r) => { const k = keyFn(r); m[k] = (m[k] || 0) + r.eq; return m; }, {});
 
+function renderFerFix() {
+  const box = $('oFer'), dias = Object.keys(drivers[me]?.days || {}), otros = Object.keys(drivers).filter(id => id !== me);
+  box.classList.toggle('hide', !dias.length || !otros.length);
+  if (!dias.length || !otros.length) return;
+  box.innerHTML = `<h2 style="margin-bottom:4px">Registros a nombre de Fernando</h2><p class="note" style="margin-top:0">Hay ${dias.length} ${dias.length === 1 ? 'registro guardado' : 'registros guardados'} a tu nombre como si fueras chofer. Pásalos a ${esc(nm(otros[0]))} para que cuenten como suyos.</p><ul class="list">${dias.sort().reverse().map(f => { const x = drivers[me].days[f], ch = drivers[otros[0]]?.days?.[f]; return `<li><span class="rl"><span class="dt">${esc(nice(f))}</span>${ch ? `<span class="chips"><span class="ch c-bajo">${esc(nm(otros[0]))} ya tiene reporte este día</span></span>` : ''}</span><span class="num">${libreOf(x) ? libTag(libreOf(x)) : amtI(+x.monto || 0, +x.pesos || 0)}<br><button type="button" class="rowbtn" data-feredit="${esc(f)}" style="margin-top:4px">Abrir</button></span></li>`; }).join('')}</ul><p class="note">Los que chocan con un reporte de ${esc(nm(otros[0]))} no se pasan: ábrelos para borrarlos o corregirlos.</p><button type="button" class="pri" id="oFerB" style="max-width:320px">Pasarlos a ${esc(nm(otros[0]))}</button><p class="note" id="oFerM"></p>`;
+  box.onclick = e => { const x = e.target.closest('[data-feredit]'); if (x) openEdit({uid: me, f: x.dataset.feredit}); };
+  $('oFerB').onclick = async () => {
+    const to = otros[0], b = $('oFerB'); b.disabled = true; let n = 0, ch = [];
+    try {
+      for (const f of Object.keys(drivers[me]?.days || {})) {
+        const x = drivers[me].days[f];
+        if (drivers[to]?.days?.[f]) { ch.push(nice(f)); continue; }
+        const fotos = (Array.isArray(x.fotos) ? x.fotos : []).concat(typeof x.gasFoto === 'string' && x.gasFoto ? [x.gasFoto] : []).filter(y => typeof y === 'string' && y);
+        for (const id of fotos) { const d = await db.doc('reportes/' + me + '/fotos/' + id).get(); if (d.exists) await db.doc('reportes/' + to + '/fotos/' + id).set(d.data()); }
+        await db.doc('reportes/' + to + '/dias/' + f).set(x);
+        await db.doc('reportes/' + me + '/dias/' + f).delete();
+        for (const id of fotos) { try { await db.doc('reportes/' + me + '/fotos/' + id).delete(); } catch {} }
+        n++;
+      }
+      $('oFerM').textContent = n + ' pasados a ' + nm(to) + '.' + (ch.length ? ' No se pasaron porque ' + nm(to) + ' ya tiene reporte esos días: ' + ch.join(', ') + '. Ábrelos en el récord para borrarlos o editarlos.' : '');
+    } catch { $('oFerM').textContent = 'No se pudo terminar. Intenta otra vez.'; }
+    b.disabled = false;
+  };
+}
 function renderOwner() {
   if (isOwnerView) renderDriverPreview();
-  const ids = Object.keys(drivers);
+  const ids = chIds();
+  renderFerFix();
   const opts = ['<option value="all">Todos</option>'].concat(ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`));
   $('oDrv').innerHTML = opts.join('');
   if (sel !== 'all' && !ids.includes(sel)) sel = 'all';
@@ -1660,7 +1688,8 @@ function eTipoUI() {
 function openEdit(ref, preset) {
   $('eTipo').onchange = eTipoUI;
   editing = ref;
-  const ids = Object.keys(drivers).filter(id => id !== me).concat(me);
+  const ids = chIds(); if (ref && !ids.includes(ref.uid)) ids.push(ref.uid);
+  $('eDrvL').classList.toggle('hide', ids.length < 2); $('eDrvB').classList.toggle('hide', ids.length < 2);
   $('eDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
   $('eMsg').textContent = '';
   const drvB = () => { $('eDrvB').innerHTML = ids.map(id => `<button type="button" data-uid="${esc(id)}" aria-pressed="${id === $('eDrv').value}">${esc(nm(id))}</button>`).join(''); };
