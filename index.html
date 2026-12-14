@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Taxi 31 Reportes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d71920">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taxi 31">
 <script>try{const t=localStorage.getItem("taxi31_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;const z=+localStorage.getItem("taxi31_letra");if(z>1&&z<2)document.documentElement.style.zoom=z}catch{}</script>
 <script>window.__t31=new Promise(r=>window.__t31r=r);window.claude={use:n=>window.__t31.then(x=>x?.[n]??null)};</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -164,6 +170,7 @@ pre,.scroll{overflow-x:auto}
 </header>
 
 <main class="band wrap">
+  <div class="card hide" id="instalar" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-left:8px solid var(--y)"><img src="icon-192.png" alt="" width="52" height="52" style="border-radius:12px;flex:none"><div style="flex:1 1 12em;min-width:0"><strong style="font-size:18px">Instala la app Taxi 31</strong><div class="note">Queda en tu pantalla de inicio y se abre como una app, sin el navegador.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" id="instalarB" style="margin:0;width:auto;padding-inline:22px">Instalar</button><button type="button" class="rowbtn" id="instalarX">Ahora no</button></div></div>
   <div id="status" class="card note">Conectando con los datos…</div>
 
   <!-- VISTA CHOFER -->
@@ -1758,6 +1765,14 @@ async function copyCsv() {
   setTimeout(() => $('oCsvMsg').textContent = '', 4000);
 }
 }
+</script>
+<script>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+(() => { let ev = null; const box = document.getElementById('instalar');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; let no = 0; try { no = +localStorage.getItem('taxi31_noinst') || 0; } catch {} if (Date.now() - no > 7 * 864e5) box.classList.remove('hide'); });
+  document.getElementById('instalarB').onclick = async () => { if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch {} ev = null; box.classList.add('hide'); };
+  document.getElementById('instalarX').onclick = () => { box.classList.add('hide'); try { localStorage.setItem('taxi31_noinst', Date.now()); } catch {} };
+  addEventListener('appinstalled', () => box.classList.add('hide')); })();
 </script>
 <script type="module" src="app-firebase.js?v=7194f565"></script>
 </body>
