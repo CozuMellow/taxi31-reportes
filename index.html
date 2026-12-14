@@ -270,22 +270,22 @@ pre,.scroll{overflow-x:auto}
       <div class="seg full tabs" id="entModo" role="group" aria-label="Ver entradas por"><button type="button" data-em="dia" aria-pressed="true">Día</button><button type="button" data-em="sem" aria-pressed="false">Semana</button><button type="button" data-em="mes" aria-pressed="false">Mes</button><button type="button" data-em="ano" aria-pressed="false">Año</button></div>
       <div id="entDia">
       <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
-      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--red)"></i>Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span><span><i style="background:var(--sun);border:1px solid var(--line)"></i>Domingo (sin mínimo)</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><b style="color:var(--red);font-size:13px">▼</b>&nbsp;Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo $35</span><span><i style="background:var(--sun);border:1px solid var(--line)"></i>Domingo (sin mínimo)</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span></div>
       <p class="note">Últimos 30 días. La parte verde son los pesos, medidos en dólares con el tipo de cambio de San Jorge del día del reporte. Toca una barra para ver las cantidades reales.</p>
       </div>
       <div id="entSem" class="hide">
       <div class="fig"><svg id="cWeek" role="img" aria-label="Gráfica de totales por semana"></svg></div>
-      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--ink)"></i>Semana actual</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo semanal $210 (domingo sin mínimo)</span></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo semanal $210 (domingo sin mínimo)</span></div>
       <p class="note">Semanas de lunes a domingo, últimas 12.</p>
       </div>
       <div id="entMes" class="hide">
       <div class="fig"><svg id="cMes" role="img" aria-label="Gráfica de totales por mes, últimos 12 meses"></svg></div>
-      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span></div>
       <p class="note">Últimos 12 meses. Toca una barra para ver las cantidades.</p>
       </div>
       <div id="entAno" class="hide">
       <div class="fig"><svg id="cAno" role="img" aria-label="Gráfica de totales por año"></svg></div>
-      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--ink)"></i>Año en curso</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span></div>
       <p class="note">Por año (hasta 6 años). Toca una barra para ver las cantidades.</p>
       </div>
     </div>
@@ -296,7 +296,7 @@ pre,.scroll{overflow-x:auto}
       <div class="kpis" id="egKpis" style="margin-bottom:16px"></div>
       <div id="gasBox" style="margin-bottom:20px;padding-top:18px;border-top:2px solid var(--line)">
         <h3 style="font-size:20px;margin:0 0 10px">Gasolina</h3>
-        <div class="seg full tabs" id="gasModo" role="group" aria-label="Ver gasolina por"><button type="button" data-gm="sem" aria-pressed="true">Semana</button><button type="button" data-gm="mes" aria-pressed="false">Mes</button><button type="button" data-gm="ano" aria-pressed="false">Año</button></div>
+        <div class="seg full tabs" id="gasModo" role="group" aria-label="Ver gasolina por"><button type="button" data-gm="dia" aria-pressed="false">Día</button><button type="button" data-gm="sem" aria-pressed="true">Semana</button><button type="button" data-gm="mes" aria-pressed="false">Mes</button><button type="button" data-gm="ano" aria-pressed="false">Año</button></div>
         <div class="kpis" id="gasKpis" style="margin-bottom:10px"></div>
         <div class="fig" style="min-height:220px"><svg id="cGas" role="img" aria-label="Gráfica de gasolina por semana, últimas 12 semanas"></svg></div>
         <div class="legend"><span><i style="background:var(--gas)"></i>Gasolina (MXN)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i><span id="gasAvgL">Promedio semanal</span></span><span><b style="color:var(--yd)">?</b>&nbsp;Días trabajados sin gasolina anotada</span></div>
@@ -1235,6 +1235,7 @@ function gasPeriods() {
   const rs = rows(), t = today(), mk = (f, e, lbl, tit, last) => { const wr = rs.filter(r => r.f >= f && r.f <= e), con = wr.filter(r => r.gas > 0).length; return {f, lbl, tit, last, g: wr.reduce((a, r) => a + r.gas, 0), dias: wr.length, con, sin: wr.length - con}; };
   if (gasModo === 'mes') return Array.from({length: 12}, (_, k) => { const d = parse(t.slice(0, 8) + '01'); d.setMonth(d.getMonth() - (11 - k)); const m = ymd(d).slice(0, 7), n = MES[d.getMonth()];
     return mk(m + '-01', m + '-31', n[0].toUpperCase(), n[0].toUpperCase() + n.slice(1) + ' ' + m.slice(0, 4), k === 11); });
+  if (gasModo === 'dia') return Array.from({length: 30}, (_, k) => { const f = addDays(t, k - 29), dt = parse(f); return mk(f, f, dt.getDate() + '/' + (dt.getMonth() + 1), nice(f), k === 29); });
   if (gasModo === 'ano') { const y0 = +t.slice(0, 4), first = rs.reduce((a, r) => Math.min(a, +r.f.slice(0, 4)), y0), ys = []; for (let y = Math.max(first, y0 - 5); y <= y0; y++) ys.push(y);
     return ys.map(y => mk(y + '-01-01', y + '-12-31', String(y), 'Año ' + y, y === y0)); }
   return gasWeeks().map((w, k) => { const dt = parse(w.f); return {...w, lbl: dt.getDate() + '/' + (dt.getMonth() + 1), tit: 'Semana del ' + nice(w.f), last: k === 11}; });
@@ -1252,10 +1253,11 @@ function drawGas() {
     g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${tt}</rect>`;
     if (w.g > 0) g += `<rect x="${x + bw * .18}" y="${y(w.g)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(w.g))}" rx="3" fill="var(--gas)" opacity="${last ? .55 : 1}">${tt}</rect>`;
     if (w.sin && w.dias) g += `<text x="${x + bw / 2}" y="${y(w.g) - 5}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--yd)">?${tt}</text>`;
-    if (gasModo !== 'sem' || W >= 520 || i % 2 === 1) g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(w.lbl)}</text>`;
+    const every = gasModo === 'dia' ? (W < 520 ? 10 : 5) : gasModo === 'sem' && W < 520 ? 2 : 1;
+    if ((ws.length - 1 - i) % every === 0) g += `<text x="${every > 1 && i === ws.length - 1 ? W - R : x + bw / 2}" y="${H - 8}" text-anchor="${every > 1 && i === ws.length - 1 ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">${esc(w.lbl)}</text>`;
   });
-  $('gasAvgL').textContent = {sem: 'Promedio semanal', mes: 'Promedio mensual', ano: 'Promedio anual'}[gasModo];
-  $('gasRango').textContent = {sem: 'Últimas 12 semanas, de lunes a domingo.', mes: 'Últimos 12 meses.', ano: 'Por año (hasta 6 años).'}[gasModo];
+  $('gasAvgL').textContent = {dia: 'Promedio por día con carga', sem: 'Promedio semanal', mes: 'Promedio mensual', ano: 'Promedio anual'}[gasModo];
+  $('gasRango').textContent = {dia: 'Últimos 30 días.', sem: 'Últimas 12 semanas, de lunes a domingo.', mes: 'Últimos 12 meses.', ano: 'Por año (hasta 6 años).'}[gasModo];
   if (avg) g += `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${L + 4}" y="${y(avg) - 5}" text-anchor="start" font-size="12" fill="var(--mute)">promedio ${esc(money(Math.round(avg)))}</text>`;
   s.innerHTML = g;
 }
@@ -1474,7 +1476,8 @@ function drawDaily() {
     else if (!d.rep) g += `<circle cx="${x + bw / 2}" cy="${y(0) - 3}" r="2" fill="var(--mute)">${t}</circle>`;
     else {
       const tot = d.u + d.pe;
-      g += `<rect x="${x + bw * .15}" y="${y(tot)}" width="${bw * .7}" height="${Math.max(1, y(0) - y(tot))}" rx="2" fill="${d.low ? 'var(--red)' : 'var(--y)'}">${t}</rect>`;
+      g += `<rect x="${x + bw * .15}" y="${y(tot)}" width="${bw * .7}" height="${Math.max(1, y(0) - y(tot))}" rx="2" fill="var(--y)">${t}</rect>`;
+      if (d.low) g += `<text x="${x + bw / 2}" y="${y(tot) - 3}" text-anchor="middle" font-size="11" fill="var(--red)">▼${t}</text>`;
       if (d.pe > 0) g += `<rect x="${x + bw * .15}" y="${y(tot)}" width="${bw * .7}" height="${Math.max(1, y(d.u) - y(tot))}" rx="2" fill="var(--pes)">${t}</rect>`;
     }
     const every = W < 520 ? 10 : 5;
@@ -1493,8 +1496,8 @@ function drawWeek() {
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
   weeks.forEach((wk, i) => {
     const x = L + i * bw, last = i === weeks.length - 1, tot = wk.u + wk.pe, t = stackTip('Semana del ' + nice(wk.f) + (last ? ' (actual)' : ''), wk.u, wk.mx).replace('</title>', esc(egrTip(eg[i])) + '</title>');
-    if (tot > 0) g += `<rect x="${x + bw * .18}" y="${y(tot)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(tot))}" rx="3" fill="${last ? 'var(--ink)' : 'var(--y)'}">${t}</rect>`;
-    if (wk.pe > 0) g += `<rect x="${x + bw * .18}" y="${y(tot)}" width="${bw * .64}" height="${Math.max(0, y(wk.u) - y(tot))}" rx="3" fill="var(--pes)">${t}</rect>`;
+    if (tot > 0) g += `<rect x="${x + bw * .18}" y="${y(tot)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(tot))}" rx="3" fill="var(--y)" opacity="${last ? .5 : 1}">${t}</rect>`;
+    if (wk.pe > 0) g += `<rect x="${x + bw * .18}" y="${y(tot)}" width="${bw * .64}" height="${Math.max(0, y(wk.u) - y(tot))}" rx="3" fill="var(--pes)" opacity="${last ? .5 : 1}">${t}</rect>`;
     if (eg[i] > 0) g += `<rect x="${x + bw * .18}" y="${y(eg[i])}" width="${bw * .64}" height="${Math.max(0, y(0) - y(eg[i]))}" rx="3" fill="url(#hxW)"${eg[i] > tot ? ' stroke="var(--yd)" stroke-width="1.5"' : ''}>${t}</rect>`;
     if (W >= 520 || i % 2 === 1) { const dt = parse(wk.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
   });
@@ -1512,15 +1515,15 @@ function barsChart(svgId, items, opt) {
     const x = L + i * bw, tot = m.u + m.pe, last = i === items.length - 1, t = stackTip(opt.tit(m) + (last ? ' (en curso)' : '') + (m.n ? ' · ' + m.n + (m.n === 1 ? ' día' : ' días') : ''), m.u, m.mx).replace('</title>', esc((m.prev ? '\nMismo mes del año anterior: ' + money(m.prev) + ' USD' : '') + egrTip(eg[i])) + '</title>');
     g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${t}</rect>`;
     if (m.prev) g += `<rect x="${x + bw * .1}" y="${y(m.prev)}" width="${bw * .8}" height="${y(0) - y(m.prev)}" rx="3" fill="var(--line)">${t}</rect>`;
-    if (tot > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(0) - y(tot))}" rx="3" fill="${last && opt.curInk ? 'var(--ink)' : 'var(--y)'}">${t}</rect>`;
-    if (m.pe > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(m.u) - y(tot))}" rx="3" fill="var(--pes)">${t}</rect>`;
+    if (tot > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(0) - y(tot))}" rx="3" fill="var(--y)" opacity="${last ? .5 : 1}">${t}</rect>`;
+    if (m.pe > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(m.u) - y(tot))}" rx="3" fill="var(--pes)" opacity="${last ? .5 : 1}">${t}</rect>`;
     if (eg[i] > 0) g += `<rect x="${x + bw * .22}" y="${y(eg[i])}" width="${bw * .56}" height="${Math.max(0, y(0) - y(eg[i]))}" rx="3" fill="url(#${hx})"${eg[i] > tot ? ' stroke="var(--yd)" stroke-width="1.5"' : ''}>${t}</rect>`;
     g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(opt.lbl(m, W))}</text>`;
   });
   s.innerHTML = g;
 }
 function drawMes() { barsChart('cMes', mons, {egr: m => egrUsd(f => f.startsWith(m.k)), tit: m => MES[m.i][0].toUpperCase() + MES[m.i].slice(1) + ' ' + m.k.slice(0, 4), lbl: (m, W) => W < 520 ? MES[m.i][0].toUpperCase() : MES[m.i].slice(0, 3)}); }
-function drawAno() { barsChart('cAno', anos, {egr: m => egrUsd(f => f.startsWith(m.y)), tit: m => 'Año ' + m.y, lbl: m => m.y, curInk: true}); }
+function drawAno() { barsChart('cAno', anos, {egr: m => egrUsd(f => f.startsWith(m.y)), tit: m => 'Año ' + m.y, lbl: m => m.y}); }
 const roCharts = new ResizeObserver(() => { drawDaily(); drawWeek(); drawMes(); drawAno(); drawGas(); });
 setupGasModo(); roCharts.observe($('cGas'));
 $('entModo').onclick = e => { const b = e.target.closest('[data-em]'); if (!b) return; const m = b.dataset.em;
