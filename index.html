@@ -46,6 +46,7 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .pay dt{font-size:13px;color:var(--mute)}.pay dd{margin:0;font-weight:600;font-size:18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .rl{display:flex;flex-direction:column;gap:6px;min-width:0}.rl .dt{font-weight:800;font-size:16px}.chips{display:flex;flex-wrap:wrap;gap:5px}.ch{display:inline-block;max-width:100%;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.5}.ch.c-pend{background:transparent;color:var(--gas);border:1px dashed var(--gas)}.ch.c-gas{background:light-dark(#fff1dc,#3a2a10);color:var(--gas)}.ch.c-nog{background:var(--bg);color:var(--mute);border:1px solid var(--line)}.ch.c-cm{background:light-dark(#e6effc,#13233a);color:var(--lib)}.ch.c-ok{background:light-dark(#e8f6ee,#13281c);color:var(--grn)}.ch.c-bajo{background:light-dark(#fdecea,#2a1517);color:var(--yd)}.amt2{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;font-variant-numeric:tabular-nums}.amt2 .u,li.rep .u{font-weight:800;font-size:17px;color:var(--pes)}.amt2 .p,li.rep .p{font-weight:800;font-size:17px;color:var(--ink)}.list li.rep{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;row-gap:6px}li.rep .u,li.rep .p{text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}li.rep small{font-size:.72em;font-weight:700;opacity:.8;margin-inline-start:2px}.amt2 small{font-size:.72em;font-weight:700;opacity:.8;margin-inline-start:2px}
 .amtI{white-space:normal}.amtI b{font-weight:800}.amtI b.usd,.cPes{color:var(--pes)}.cGas{color:var(--gas);font-weight:700}.cCm{color:var(--lib)}#tAll td:first-child{font-weight:800}
+#dMsg>*{margin:0 0 14px}.card:has(>.seg.full.tabs),#egBox,#gasBox,.card:has(.seg.full.tabs){container-type:inline-size}@container (max-width:17em){.seg.full.tabs{display:grid;grid-template-columns:1fr 1fr}}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:light-dark(#e8f6ee,#13281c);color:var(--grn);white-space:nowrap}
 .pill.no{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
@@ -94,7 +95,7 @@ button:disabled{opacity:.5;cursor:default}
 .q{font-weight:700;font-size:17px;margin:18px 0 8px;display:block}
 .tcd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.tcdH{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}.tcdV{display:flex;gap:24px;margin:6px 0 4px}.tcdV div{display:flex;flex-direction:column}.tcdV b{font:800 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .calc{margin-top:12px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px}.calcH{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px;font-size:15px}
-.calcR{display:grid;grid-template-columns:auto 1fr auto auto 1fr;gap:8px;align-items:center}.calcR label{margin:0;font-weight:700;font-size:14px}.calcR input{min-height:40px;padding:6px 10px}.calcR span{color:var(--mute)}
+.calcR{display:grid;grid-template-columns:auto 1fr auto auto 1fr;gap:8px;align-items:center}.calcR label{margin:0;font-weight:700;font-size:14px}.calcR input{min-height:40px;padding:6px 10px}.calcR span{color:var(--mute)}.calc{container-type:inline-size}@container (max-width:16em){.calcR{grid-template-columns:auto minmax(0,1fr)}.calcR span{display:none}}
 .dateRow{display:flex;align-items:center;gap:12px}.dateRow label{margin:0;flex:0 0 auto}.dateRow input{flex:1}
 .meter input{-moz-appearance:textfield;appearance:textfield}.meter input::-webkit-inner-spin-button,.meter input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .meter input::placeholder{color:#5c1c18;text-shadow:none}
@@ -104,13 +105,13 @@ button:disabled{opacity:.5;cursor:default}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.list li>span:first-child{min-width:0;overflow-wrap:anywhere}.list li>.num{white-space:normal;max-width:62%;text-align:right;flex:0 0 auto}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));gap:12px}
 #kpis{grid-template-columns:repeat(2,1fr)}@media(min-width:760px){#kpis{grid-template-columns:repeat(4,1fr)}#kpis .kpi:nth-child(n+5){padding:12px 16px}}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .kpi b{display:block;font:800 clamp(30px,4vw,40px)/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .kpi .l{font-size:14px;color:var(--mute);font-weight:600}
 .kpi .s{font-size:13px;color:var(--mute)}
-.kpi b.kv{font-size:clamp(24px,3vw,32px)}.kpi b.kv+b.kv{margin-top:2px}
+.kpi b.kv{font-size:clamp(24px,3vw,32px)}.kpi b.kv+b.kv{margin-top:2px}.kpi{container-type:inline-size}@container (max-width:150px){.kpi b{font-size:26px}.kpi b.kv{font-size:21px}}
 .kpi b .cu{font-size:.45em;letter-spacing:.03em}
 .kpi b.sm{font-size:clamp(22px,3vw,28px)}
 .tcbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}.tcman{display:inline-flex;align-items:center;gap:8px}.tcbar label{margin:0;font-weight:700}.tcbar input{width:90px;min-height:38px;padding:6px 8px}
@@ -228,8 +229,8 @@ pre,.scroll{overflow-x:auto}
       <ul class="list" id="cList"></ul>
     </div>
     <div class="card" id="dEnviar">
-      <button class="pri" id="dSend" type="submit" form="fDriver" style="margin-top:0">Enviar reporte</button>
       <div id="dMsg"></div>
+      <button class="pri" id="dSend" type="submit" form="fDriver" style="margin-top:0">Enviar reporte</button>
     </div>
     <a class="wa hide" id="dWa" href="#" target="_blank" rel="noopener"><span class="waic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg></span><span class="watx"><b>Escribir a Fernando</b><small id="dWaSub">por WhatsApp</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
     <div class="card" id="dPay">
@@ -1351,7 +1352,7 @@ function drawGas() {
     g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${tt}</rect>`;
     if (w.g > 0) g += `<path d="${barP(x + bw * .18, bw * .64, y(w.g), y(0), 3)}" fill="var(--gas)" opacity="${last ? .55 : 1}">${tt}</path>`;
     if (w.sin && w.dias) g += `<text x="${x + bw / 2}" y="${y(w.g) - 5}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--yd)">?${tt}</text>`;
-    const every = gasModo === 'dia' ? (W < 520 ? 10 : 5) : gasModo === 'sem' && W < 520 ? 2 : 1;
+    const every = Math.max(gasModo === 'dia' ? 5 : 1, Math.ceil((gasModo === 'ano' ? 34 : 40) / bw));
     if ((ws.length - 1 - i) % every === 0) g += `<text x="${every > 1 && i === ws.length - 1 ? W - R : x + bw / 2}" y="${H - 8}" text-anchor="${every > 1 && i === ws.length - 1 ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">${esc(w.lbl)}</text>`;
   });
   $('gasAvgL').textContent = {dia: 'Promedio por día con carga', sem: 'Promedio semanal', mes: 'Promedio mensual', ano: 'Promedio anual'}[gasModo];
@@ -1377,7 +1378,7 @@ function drawEgr() {
     g.forEach(x => cats[x.cat] = (cats[x.cat] || 0) + x.monto); return {...p, cuo: sumC(c), otr: g.reduce((a, x) => a + x.monto, 0), nC: c.length, cats}; });
   const conE = ps.filter(p => p.cuo + p.otr > 0), avg = conE.length ? conE.reduce((a, p) => a + p.cuo + p.otr, 0) / conE.length : 0;
   const L = 54, R = 8, T = 20, B = 26, iw = W - L - R, ih = H - T - B, {top, step} = axis(Math.max(200, ...ps.map(p => (p.cuo + p.otr) * 1.12)));
-  const y = v => T + ih - v / top * ih, bw = iw / ps.length, every = egModo === 'dia' ? (W < 520 ? 10 : 5) : egModo === 'sem' && W < 520 ? 2 : 1;
+  const y = v => T + ih - v / top * ih, bw = iw / ps.length, every = Math.max(egModo === 'dia' ? 5 : 1, Math.ceil((egModo === 'mes' ? 14 : 40) / bw));
   let g = '';
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
   if (avg) g += `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" opacity=".8"/>`;
@@ -1391,7 +1392,7 @@ function drawEgr() {
     if ((ps.length - 1 - i) % every === 0) g += `<text x="${every > 1 && p.last ? W - R : x + bw / 2}" y="${H - 8}" text-anchor="${every > 1 && p.last ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">${esc(p.lbl)}</text>`;
   });
   if (avg) g += refLbl(L + 4, y(avg) - 5, 'promedio ' + esc(money(Math.round(avg))));
-  if (!conE.length) g += `<text x="${L + iw / 2}" y="${T + ih / 2}" text-anchor="middle" font-size="14" fill="var(--mute)">Sin egresos en este periodo</text>`;
+  if (!conE.length) g += `<text x="${L + iw / 2}" y="${T + ih / 2}" text-anchor="middle" font-size="14" fill="var(--mute)" stroke="var(--card)" stroke-width="6" stroke-linejoin="round" paint-order="stroke">Sin egresos</text>`;
   $('egAvgL').textContent = {dia: 'Promedio por día con egresos', sem: 'Promedio semanal', mes: 'Promedio mensual', ano: 'Promedio anual'}[egModo];
   $('egRango').textContent = {dia: 'Últimos 30 días.', sem: 'Últimas 12 semanas, de lunes a domingo.', mes: 'Últimos 12 meses.', ano: 'Por año (hasta 6 años).'}[egModo];
   s.innerHTML = g;
@@ -1632,7 +1633,7 @@ function drawDaily() {
       g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${t}</rect>` + colStack(x + bw * .15, bw * .7, d.u, d.pe, y, 1, t, 2);
       if (d.low) g += `<text x="${x + bw / 2}" y="${y(tot) - 4}" text-anchor="middle" font-size="11" fill="var(--red)" stroke="var(--card)" stroke-width="3" paint-order="stroke">▼${t}</text>`;
     }
-    const every = W < 520 ? 10 : 5;
+    const every = Math.max(5, Math.ceil(40 / bw));
     if ((daily.length - 1 - i) % every === 0) { const dt = parse(d.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
   });
   s.innerHTML = g;
@@ -1651,7 +1652,7 @@ function drawWeek() {
     const x = L + i * bw, last = i === weeks.length - 1, tot = wk.u + wk.pe, t = stackTip('Semana del ' + nice(wk.f) + (last ? ' (actual)' : ''), wk.u, wk.mx).replace('</title>', esc(egrTip(eg[i])) + '</title>');
     g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${t}</rect>` + colStack(x + bw * .18, bw * .64, wk.u, wk.pe, y, last ? .5 : 1, t);
     if (eg[i] > 0) g += `<rect x="${x + bw * .18}" y="${y(eg[i])}" width="${bw * .64}" height="${Math.max(0, y(0) - y(eg[i]))}" rx="3" fill="url(#hxW)"${eg[i] > tot ? ' stroke="var(--yd)" stroke-width="1.5"' : ''}>${t}</rect>`;
-    if (W >= 520 || i % 2 === 1) { const dt = parse(wk.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
+    if ((weeks.length - 1 - i) % Math.max(1, Math.ceil(40 / bw)) === 0) { const dt = parse(wk.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
   });
   s.innerHTML = g;
 }
