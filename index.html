@@ -1344,18 +1344,19 @@ function drawGas() {
   const y = v => T + ih - v / top * ih, bw = iw / ws.length;
   let g = '';
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
+  if (avg) g += `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" opacity=".8"/>`;
   ws.forEach((w, i) => {
     const x = L + i * bw, last = w.last;
     const tt = `<title>${esc(w.tit + (last ? ' (en curso)' : '') + ': ' + money(w.g) + ' MXN\n' + w.con + (w.con === 1 ? ' día con carga' : ' días con carga') + ' de ' + w.dias + ' trabajados' + (w.dias ? '\n' + money(Math.round(w.g / w.dias)) + ' MXN por día trabajado' : '') + (w.noC ? '\n' + w.noC + (w.noC === 1 ? ' día' : ' días') + ' sin cargar' : '') + (w.sin ? '\n' + w.sin + (w.sin === 1 ? ' día' : ' días') + ' sin gasolina anotada' : ''))}</title>`;
     g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${tt}</rect>`;
-    if (w.g > 0) g += `<rect x="${x + bw * .18}" y="${y(w.g)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(w.g))}" rx="3" fill="var(--gas)" opacity="${last ? .55 : 1}">${tt}</rect>`;
+    if (w.g > 0) g += `<path d="${barP(x + bw * .18, bw * .64, y(w.g), y(0), 3)}" fill="var(--gas)" opacity="${last ? .55 : 1}">${tt}</path>`;
     if (w.sin && w.dias) g += `<text x="${x + bw / 2}" y="${y(w.g) - 5}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--yd)">?${tt}</text>`;
     const every = gasModo === 'dia' ? (W < 520 ? 10 : 5) : gasModo === 'sem' && W < 520 ? 2 : 1;
     if ((ws.length - 1 - i) % every === 0) g += `<text x="${every > 1 && i === ws.length - 1 ? W - R : x + bw / 2}" y="${H - 8}" text-anchor="${every > 1 && i === ws.length - 1 ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">${esc(w.lbl)}</text>`;
   });
   $('gasAvgL').textContent = {dia: 'Promedio por día con carga', sem: 'Promedio semanal', mes: 'Promedio mensual', ano: 'Promedio anual'}[gasModo];
   $('gasRango').textContent = {dia: 'Últimos 30 días.', sem: 'Últimas 12 semanas, de lunes a domingo.', mes: 'Últimos 12 meses.', ano: 'Por año (hasta 6 años).'}[gasModo];
-  if (avg) g += `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${L + 4}" y="${y(avg) - 5}" text-anchor="start" font-size="12" fill="var(--mute)">promedio ${esc(money(Math.round(avg)))}</text>`;
+  if (avg) g += refLbl(L + 4, y(avg) - 5, 'promedio ' + esc(money(Math.round(avg))));
   s.innerHTML = g;
 }
 let egModo = 'mes';
@@ -1379,15 +1380,17 @@ function drawEgr() {
   const y = v => T + ih - v / top * ih, bw = iw / ps.length, every = egModo === 'dia' ? (W < 520 ? 10 : 5) : egModo === 'sem' && W < 520 ? 2 : 1;
   let g = '';
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
+  if (avg) g += `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" opacity=".8"/>`;
   ps.forEach((p, i) => {
     const x = L + i * bw, tot = p.cuo + p.otr, op = p.last ? .55 : 1;
     const tt = `<title>${esc(p.tit + (p.last ? ' (en curso)' : '') + ': ' + money(tot) + ' MXN' + (p.cuo ? '\nCuotas del sindicato: ' + money(p.cuo) + ' MXN (' + p.nC + ')' : '') + Object.entries(p.cats).map(([k, v]) => '\n' + GCAT[k] + ': ' + money(v) + ' MXN').join(''))}</title>`;
     g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${tt}</rect>`;
-    if (p.cuo > 0) g += `<rect x="${x + bw * .18}" y="${y(p.cuo)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(p.cuo))}" rx="3" fill="var(--lib)" opacity="${op}">${tt}</rect>`;
-    if (p.otr > 0) g += `<rect x="${x + bw * .18}" y="${y(tot)}" width="${bw * .64}" height="${Math.max(0, y(p.cuo) - y(tot))}" rx="3" fill="var(--red)" opacity="${op}">${tt}</rect>`;
+    const bx = x + bw * .18, bwd = bw * .64;
+    if (p.cuo > 0) g += `<path d="${p.otr > 0 ? `M${bx},${y(0)}V${y(p.cuo)}H${bx + bwd}V${y(0)}Z` : barP(bx, bwd, y(p.cuo), y(0), 3)}" fill="var(--lib)" opacity="${op}">${tt}</path>`;
+    if (p.otr > 0) g += `<path d="${barP(bx, bwd, y(tot), y(p.cuo), 3)}" fill="var(--red)" opacity="${op}">${tt}</path>`;
     if ((ps.length - 1 - i) % every === 0) g += `<text x="${every > 1 && p.last ? W - R : x + bw / 2}" y="${H - 8}" text-anchor="${every > 1 && p.last ? 'end' : 'middle'}" font-size="12" fill="var(--mute)">${esc(p.lbl)}</text>`;
   });
-  if (avg) g += `<line x1="${L}" x2="${W - R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${L + 4}" y="${y(avg) - 5}" text-anchor="start" font-size="12" fill="var(--mute)">promedio ${esc(money(Math.round(avg)))}</text>`;
+  if (avg) g += refLbl(L + 4, y(avg) - 5, 'promedio ' + esc(money(Math.round(avg))));
   if (!conE.length) g += `<text x="${L + iw / 2}" y="${T + ih / 2}" text-anchor="middle" font-size="14" fill="var(--mute)">Sin egresos en este periodo</text>`;
   $('egAvgL').textContent = {dia: 'Promedio por día con egresos', sem: 'Promedio semanal', mes: 'Promedio mensual', ano: 'Promedio anual'}[egModo];
   $('egRango').textContent = {dia: 'Últimos 30 días.', sem: 'Últimas 12 semanas, de lunes a domingo.', mes: 'Últimos 12 meses.', ano: 'Por año (hasta 6 años).'}[egModo];
@@ -1602,6 +1605,10 @@ function drawYear() {
 /* ---------- gráficas ---------- */
 const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function axis(max) { const step = max <= 100 ? 20 : max <= 300 ? 50 : max <= 1000 ? 200 : Math.ceil(max / 5 / 100) * 100; return {top: Math.ceil(max / step) * step || step, step}; }
+// Barra apilada (dólares abajo, pesos arriba) con solo las esquinas de arriba redondeadas.
+const barP = (x, w, yt, yb, r) => { const h = yb - yt; if (h <= 0.3) return ''; r = Math.min(r, w / 2, h); return `M${x},${yb}V${yt + r}Q${x},${yt} ${x + r},${yt}H${x + w - r}Q${x + w},${yt} ${x + w},${yt + r}V${yb}Z`; };
+const colStack = (x, w, u, pe, y, op, t, r = 3) => { const tot = u + pe; let o = op < 1 && tot > 0 ? `<path d="${barP(x, w, y(tot), y(0), r)}" fill="var(--card)"/>` : ''; if (u > 0) o += `<path d="${pe > 0 ? `M${x},${y(0)}V${y(u)}H${x + w}V${y(0)}Z` : barP(x, w, y(u), y(0), r)}" fill="var(--y)" opacity="${op}">${t}</path>`; if (pe > 0) o += `<path d="${u > 0 ? barP(x, w, y(tot), y(u), r) : barP(x, w, y(tot), y(0), r)}" fill="var(--pes)" opacity="${op}">${t}</path>`; return o; };
+const refLbl = (x, yy, txt) => `<text x="${x}" y="${yy}" text-anchor="start" font-size="12" font-weight="600" fill="var(--mute)" stroke="var(--card)" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${txt}</text>`;
 const HATCH = id => `<defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(0,0,0,.45)"/><line x1="0" y1="0" x2="0" y2="7" stroke="#fff" stroke-width="3" stroke-opacity=".8"/></pattern></defs>`;
 const egrUsd = inK => { const r = finanzas(inK); return r.egr > 0 ? r.egr / TC : 0; };
 const egrTip = e => e > 0 ? `\nEgresos (cuotas y gastos): ${money(Math.round(e * TC))} MXN ≈ ${money(e)} USD` : '';
@@ -1613,22 +1620,21 @@ function drawDaily() {
   const {top, step} = axis(Math.max(...daily.map(d => minDe(d.f) * 1.6), ...daily.map(d => d.u + d.pe)));
   const y = v => T + ih - v / top * ih, bw = iw / daily.length;
   let g = '';
-  daily.forEach((d, i) => { if (isSun(d.f)) g += `<rect x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}" fill="var(--sun)"><title>${esc(nice(d.f))}: domingo, sin mínimo</title></rect>`; });
+  daily.forEach((d, i) => { if (isSun(d.f)) g += `<rect x="${L + i * bw + 1}" y="${T}" width="${bw - 2}" height="${ih}" rx="3" fill="var(--sun)" opacity=".7"><title>${esc(nice(d.f))}: domingo, sin mínimo</title></rect>`; });
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
+  daily.forEach((d, i) => { const mn = minDe(d.f); if (!isSun(d.f)) g += `<line x1="${L + i * bw}" x2="${L + (i + 1) * bw}" y1="${y(mn)}" y2="${y(mn)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" opacity=".8"><title>Mínimo del ${esc(nice(d.f))}: ${esc(money(mn))} USD</title></line>`; });
   daily.forEach((d, i) => {
     const x = L + i * bw, t = d.rep ? stackTip(nice(d.f), d.u, d.mx) : `<title>${esc(nice(d.f))}: sin reporte</title>`;
     if (!d.rep && d.lib) g += `<text x="${x + bw / 2}" y="${y(0) - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--lib)"><title>${esc(nice(d.f))}: ${esc(LIBRE[d.lib].toLowerCase())}</title>${LIBRE_C[d.lib]}</text>`;
-    else if (!d.rep) g += `<circle cx="${x + bw / 2}" cy="${y(0) - 3}" r="2" fill="var(--mute)">${t}</circle>`;
+    else if (!d.rep) g += `<circle cx="${x + bw / 2}" cy="${y(0) - 4}" r="1.6" fill="var(--mute)" opacity=".55">${t}</circle>`;
     else {
       const tot = d.u + d.pe;
-      g += `<rect x="${x + bw * .15}" y="${y(tot)}" width="${bw * .7}" height="${Math.max(1, y(0) - y(tot))}" rx="2" fill="var(--y)">${t}</rect>`;
-      if (d.low) g += `<text x="${x + bw / 2}" y="${y(tot) - 3}" text-anchor="middle" font-size="11" fill="var(--red)">▼${t}</text>`;
-      if (d.pe > 0) g += `<rect x="${x + bw * .15}" y="${y(tot)}" width="${bw * .7}" height="${Math.max(1, y(d.u) - y(tot))}" rx="2" fill="var(--pes)">${t}</rect>`;
+      g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${t}</rect>` + colStack(x + bw * .15, bw * .7, d.u, d.pe, y, 1, t, 2);
+      if (d.low) g += `<text x="${x + bw / 2}" y="${y(tot) - 4}" text-anchor="middle" font-size="11" fill="var(--red)" stroke="var(--card)" stroke-width="3" paint-order="stroke">▼${t}</text>`;
     }
     const every = W < 520 ? 10 : 5;
     if ((daily.length - 1 - i) % every === 0) { const dt = parse(d.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
   });
-  daily.forEach((d, i) => { const mn = minDe(d.f); if (!isSun(d.f)) g += `<line x1="${L + i * bw}" x2="${L + (i + 1) * bw}" y1="${y(mn)}" y2="${y(mn)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"><title>Mínimo del ${esc(nice(d.f))}: ${esc(money(mn))} USD</title></line>`; });
   s.innerHTML = g;
 }
 const minSem = w => { let x = 0; for (let k = 0; k < 7; k++) x += minFor(addDays(w, k)); return x; };
@@ -1640,14 +1646,13 @@ function drawWeek() {
   const y = v => T + ih - v / top * ih, bw = iw / weeks.length;
   let g = HATCH('hxW');
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
+  weeks.forEach((wk, i) => { const mn = minSem(wk.f); g += `<line x1="${L + i * bw}" x2="${L + (i + 1) * bw}" y1="${y(mn)}" y2="${y(mn)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" opacity=".8"><title>Mínimo de la semana del ${esc(nice(wk.f))}: ${esc(money(mn))} USD</title></line>`; });
   weeks.forEach((wk, i) => {
     const x = L + i * bw, last = i === weeks.length - 1, tot = wk.u + wk.pe, t = stackTip('Semana del ' + nice(wk.f) + (last ? ' (actual)' : ''), wk.u, wk.mx).replace('</title>', esc(egrTip(eg[i])) + '</title>');
-    if (tot > 0) g += `<rect x="${x + bw * .18}" y="${y(tot)}" width="${bw * .64}" height="${Math.max(0, y(0) - y(tot))}" rx="3" fill="var(--y)" opacity="${last ? .5 : 1}">${t}</rect>`;
-    if (wk.pe > 0) g += `<rect x="${x + bw * .18}" y="${y(tot)}" width="${bw * .64}" height="${Math.max(0, y(wk.u) - y(tot))}" rx="3" fill="var(--pes)" opacity="${last ? .5 : 1}">${t}</rect>`;
+    g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${t}</rect>` + colStack(x + bw * .18, bw * .64, wk.u, wk.pe, y, last ? .5 : 1, t);
     if (eg[i] > 0) g += `<rect x="${x + bw * .18}" y="${y(eg[i])}" width="${bw * .64}" height="${Math.max(0, y(0) - y(eg[i]))}" rx="3" fill="url(#hxW)"${eg[i] > tot ? ' stroke="var(--yd)" stroke-width="1.5"' : ''}>${t}</rect>`;
     if (W >= 520 || i % 2 === 1) { const dt = parse(wk.f); g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${dt.getDate()}/${dt.getMonth() + 1}</text>`; }
   });
-  weeks.forEach((wk, i) => { const mn = minSem(wk.f); g += `<line x1="${L + i * bw}" x2="${L + (i + 1) * bw}" y1="${y(mn)}" y2="${y(mn)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"><title>Mínimo de la semana del ${esc(nice(wk.f))}: ${esc(money(mn))} USD</title></line>`; });
   s.innerHTML = g;
 }
 function barsChart(svgId, items, opt) {
@@ -1657,14 +1662,13 @@ function barsChart(svgId, items, opt) {
   const y = v => T + ih - v / top * ih, bw = iw / items.length;
   let g = HATCH(hx);
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
+  items.forEach((m, i) => { if (m.exp) g += `<line x1="${L + i * bw + bw * .08}" x2="${L + i * bw + bw * .92}" y1="${y(m.exp)}" y2="${y(m.exp)}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="4 3"><title>${esc(opt.tit(m))}: mínimo esperado ${esc(money(m.exp))} USD</title></line>`; });
   items.forEach((m, i) => {
     const x = L + i * bw, tot = m.u + m.pe, last = i === items.length - 1, t = stackTip(opt.tit(m) + (last ? ' (en curso)' : '') + (m.n ? ' · ' + m.n + (m.n === 1 ? ' día' : ' días') : ''), m.u, m.mx).replace('</title>', esc((m.prev ? '\nMismo mes del año anterior: ' + money(m.prev) + ' USD' : '') + (m.exp ? '\nMínimo esperado: ' + money(m.exp) + ' USD' : '') + egrTip(eg[i])) + '</title>');
     g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${t}</rect>`;
     if (m.prev) g += `<rect x="${x + bw * .1}" y="${y(m.prev)}" width="${bw * .8}" height="${y(0) - y(m.prev)}" rx="3" fill="var(--line)">${t}</rect>`;
-    if (tot > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(0) - y(tot))}" rx="3" fill="var(--y)" opacity="${last ? .5 : 1}">${t}</rect>`;
-    if (m.pe > 0) g += `<rect x="${x + bw * .22}" y="${y(tot)}" width="${bw * .56}" height="${Math.max(0, y(m.u) - y(tot))}" rx="3" fill="var(--pes)" opacity="${last ? .5 : 1}">${t}</rect>`;
+    g += colStack(x + bw * .22, bw * .56, m.u, m.pe, y, last ? .5 : 1, t);
     if (eg[i] > 0) g += `<rect x="${x + bw * .22}" y="${y(eg[i])}" width="${bw * .56}" height="${Math.max(0, y(0) - y(eg[i]))}" rx="3" fill="url(#${hx})"${eg[i] > tot ? ' stroke="var(--yd)" stroke-width="1.5"' : ''}>${t}</rect>`;
-    if (m.exp) g += `<line x1="${x + bw * .06}" x2="${x + bw * .94}" y1="${y(m.exp)}" y2="${y(m.exp)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"><title>${esc(opt.tit(m))}: mínimo esperado ${esc(money(m.exp))} USD</title></line>`;
     g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(opt.lbl(m, W))}</text>`;
   });
   s.innerHTML = g;
