@@ -48,7 +48,7 @@ header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-conte
 .pill.no{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .fotobtn{display:flex;align-items:center;gap:14px;min-height:66px;padding:10px 16px 10px 10px;border:2px dashed light-dark(#e6aaa6,#5c2c29);border-radius:16px;font-weight:700;font-size:17px;line-height:1.2;cursor:pointer;margin:0;background:light-dark(#fff6f5,#1e1415);color:var(--ink);transition:transform .15s,border-color .15s}
-.sep{display:flex;align-items:center;gap:10px;margin:30px 0 2px;font:800 14px/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--yd)}.sep::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}.sep+label.q,.sep+label{margin-top:10px}.seg.full.tabs{margin:0 0 12px}.seg.full.tabs button{min-height:44px;font-size:16px;padding:0 4px}.fotobtn:hover{border-color:var(--y)}.fotopair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fotopair .fotobtn{flex-direction:column;justify-content:center;gap:8px;padding:12px 8px;text-align:center;width:100%;font:inherit;font-weight:700;font-size:17px}.fotobtn:active{transform:scale(.98)}
+.sep{display:flex;align-items:center;gap:10px;margin:30px 0 2px;font:800 14px/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--yd)}.sep::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}.sep+label.q,.sep+label{margin-top:10px}.seg.full.tabs{margin:0 0 12px}.seg.full.tabs button{min-height:44px;font-size:16px;padding:0 4px}.list li.atr{background:light-dark(#fdecea,#2a1517);margin:0 -10px;padding-inline:10px;border-radius:10px}.atrT{color:var(--yd);font-weight:800}.rowbtn.atrB{background:var(--y);color:#fff;border-color:var(--y)}.fotobtn:hover{border-color:var(--y)}.fotopair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fotopair .fotobtn{flex-direction:column;justify-content:center;gap:8px;padding:12px 8px;text-align:center;width:100%;font:inherit;font-weight:700;font-size:17px}.fotobtn:active{transform:scale(.98)}
 .fotobtn svg{flex:none;width:46px;height:46px;padding:11px;border-radius:50%;background:var(--y);color:#fff;box-shadow:0 4px 12px rgba(215,25,32,.3)}
 input:focus-visible+.fotobtn{outline:3px solid var(--yd);outline-offset:2px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -171,6 +171,7 @@ pre,.scroll{overflow-x:auto}
     <div class="card due" id="dDue"></div>
     <div class="card" id="dUlt">
       <h2>Reportes de los últimos 7 días</h2>
+      <div id="dAtr"></div>
       <ul class="list" id="dList"></ul>
     </div>
     <div class="tcd" id="dTc" aria-live="polite"></div>
@@ -731,6 +732,7 @@ async function sendDriver(e) {
   }
   $('dSend').disabled = false;
 }
+const INICIO = '2026-12-13'; // Marco empezó a entregar reportes este día
 const REC_DESDE = 18, REC_LIMITE = 22; // aviso desde las 6 pm; el reporte va antes de las 10 pm
 function renderRec() {
   const el = $('dRec'), now = new Date(), h = now.getHours() + now.getMinutes() / 60, hoy = drivers[dUid]?.days?.[today()];
@@ -751,8 +753,11 @@ function renderDriverList() {
   $('dAvisos').innerHTML = av.map(([, a]) => `<li><span>${esc(a.metodo || 'Transferencia')} · ${validDate(a.fecha) ? esc(nice(a.fecha)) : ''} <span class="note">${a.comprobante ? '· con captura ' : ''}${a.estado === 'confirmado' ? '' : a.estado === 'descartado' ? '· no confirmado' : '· esperando confirmación'}</span></span><span class="num">${a.estado === 'confirmado' ? '<span class="pill">Recibido ✓</span>' : ''}</span></li>`).join('');
   const all = drivers[dUid]?.days || {}, t = today();
   // descansos ya marcados a futuro, y luego hoy y los 6 días anteriores (null = sin reporte)
-  const days = Object.entries(all).filter(([f]) => f > t).sort((a, b) => b[0].localeCompare(a[0])).concat(Array.from({length: 7}, (_, i) => { const f = addDays(t, -i); return [f, all[f] || null]; }));
-  $('dList').innerHTML = days.length ? days.map(([f, d]) => !d ? `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span> · <span class="note">Sin reporte</span></span><span class="num"><button type="button" class="rowbtn" data-ir="${esc(f)}">Reportar</button></span></li>` : libreOf(d) ? `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span> · ${libTag(libreOf(d))}${d.comentario ? ' · <span class="note">' + esc(d.comentario) + '</span>' : ''}</span><span class="num"><button type="button" class="rowbtn" data-libdel="${esc(f)}">Quitar</button></span></li>` : `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span>${+d.gasolina ? ' · <span class="note">gasolina ' + esc(money(+d.gasolina)) + ' MXN</span>' : ''}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${isLow(d) ? 'low' : ''}">${esc(amt(+d.monto || 0, +d.pesos || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
+  // los días antes de que Marco empezara (INICIO) sin reporte no se muestran
+  const days = Object.entries(all).filter(([f]) => f > t).sort((a, b) => b[0].localeCompare(a[0])).concat(Array.from({length: 7}, (_, i) => { const f = addDays(t, -i); return [f, all[f] || null]; }).filter(([f, d]) => d || f >= INICIO));
+  const tarde = f => f < t || new Date().getHours() >= REC_LIMITE, nAtr = days.filter(([f, d]) => !d && tarde(f)).length;
+  $('dAtr').innerHTML = nAtr ? `<div class="warn" style="margin:0 0 10px">⚠ Tienes ${nAtr === 1 ? 'un reporte atrasado' : nAtr + ' reportes atrasados'}. Toca “Reportar” para enviarlo${nAtr === 1 ? '' : 's'}.</div>` : '';
+  $('dList').innerHTML = days.length ? days.map(([f, d]) => !d ? `<li class="${tarde(f) ? 'atr' : ''}"><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span> · ${tarde(f) ? '<span class="atrT">⚠ Atrasado</span>' : '<span class="note">Pendiente · antes de las 10 pm</span>'}</span><span class="num"><button type="button" class="rowbtn${tarde(f) ? ' atrB' : ''}" data-ir="${esc(f)}">Reportar</button></span></li>` : libreOf(d) ? `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span> · ${libTag(libreOf(d))}${d.comentario ? ' · <span class="note">' + esc(d.comentario) + '</span>' : ''}</span><span class="num"><button type="button" class="rowbtn" data-libdel="${esc(f)}">Quitar</button></span></li>` : `<li><span><span class="${isSun(f) ? 'sun' : ''}">${esc(nice(f))}</span>${+d.gasolina ? ' · <span class="note">gasolina ' + esc(money(+d.gasolina)) + ' MXN</span>' : ''}${d.comentario ? ' · <span class="note">con comentario</span>' : ''}${Array.isArray(d.fotos) && d.fotos.length ? ' · <span class="note">' + d.fotos.length + (d.fotos.length === 1 ? ' foto' : ' fotos') + '</span>' : ''}</span><span class="num ${isLow(d) ? 'low' : ''}">${esc(amt(+d.monto || 0, +d.pesos || 0))}</span></li>`).join('') : '<li class="note">Aún no has enviado reportes.</li>';
 }
 
 /* ---------- DUEÑO ---------- */
