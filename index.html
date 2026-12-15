@@ -292,7 +292,7 @@ pre,.scroll{overflow-x:auto}
       <div class="seg full tabs" id="entModo" role="group" aria-label="Ver entradas por"><button type="button" data-em="dia" aria-pressed="true">Día</button><button type="button" data-em="sem" aria-pressed="false">Semana</button><button type="button" data-em="mes" aria-pressed="false">Mes</button><button type="button" data-em="ano" aria-pressed="false">Año</button></div>
       <div id="entDia">
       <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
-      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><b style="color:var(--red);font-size:13px">▼</b>&nbsp;Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo <span class="minv">$35</span></span><span><i style="background:var(--sun);border:1px solid var(--line)"></i>Domingo (sin mínimo)</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><b style="color:var(--red);font-size:13px">▼</b>&nbsp;Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo <span class="minv">$35</span></span><span><i style="background:var(--sun);border:1px solid var(--line)"></i>Domingo (sin mínimo)</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span><span><b style="color:var(--lib);font-size:13px">T</b>&nbsp;De turno (sin mínimo)</span></div>
       <p class="note">Últimos 30 días. La parte verde son los pesos, medidos en dólares con el tipo de cambio de San Jorge del día del reporte. Toca una barra para ver las cantidades reales.</p>
       </div>
       <div id="entSem" class="hide">
@@ -1020,7 +1020,7 @@ function renderOwner() {
     ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(x => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(x).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(s)}</span></div>`).join('');
   }
 
-  daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); const dr = rs.filter(r => r.f === f); daily.push({f, rep: dr.length > 0, lib: (ls.find(l => l.f === f) || {}).libre || '', u: sumU(dr), mx: sumP(dr), pe: sumE(dr) - sumU(dr), low: dr.length > 0 && dr.every(isLow)}); }
+  daily = []; for (let i = 29; i >= 0; i--) { const f = addDays(t, -i); const dr = rs.filter(r => r.f === f); daily.push({f, rep: dr.length > 0, lib: (ls.find(l => l.f === f) || {}).libre || '', u: sumU(dr), mx: sumP(dr), pe: sumE(dr) - sumU(dr), low: dr.length > 0 && dr.every(isLow), tur: dr.some(r => r.turno)}); }
   weeks = []; for (let i = 11; i >= 0; i--) { const w = addDays(wk, -7 * i); const wr = rs.filter(r => r.f >= w && r.f <= addDays(w, 6)); weeks.push({f: w, u: sumU(wr), mx: sumP(wr), pe: sumE(wr) - sumU(wr)}); }
   const iniMin = rs.length && rs[rs.length - 1].f > INICIO ? rs[rs.length - 1].f : INICIO;
   const expMin = (a, b) => { let x = 0; for (let f = a < iniMin ? iniMin : a; f <= b && f <= t; f = addDays(f, 1)) if (byDay[f] || !libSet.has(f)) x += minFor(f); return x; };
@@ -1658,6 +1658,7 @@ function drawDaily() {
     else if (!d.rep) g += `<circle cx="${x + bw / 2}" cy="${y(0) - 4}" r="1.6" fill="var(--mute)" opacity=".55">${t}</circle>`;
     else {
       const tot = d.u + d.pe;
+      if (d.tur) g += `<text x="${x + bw / 2}" y="${y(tot) - 4}" text-anchor="middle" font-size="12" font-weight="800" stroke="var(--card)" stroke-width="3" paint-order="stroke" fill="var(--lib)"><title>${esc(nice(d.f))}: de turno, sin mínimo</title>T</text>`;
       g += `<rect x="${x}" y="${T}" width="${bw}" height="${ih}" fill="transparent">${t}</rect>` + colStack(x + bw * .15, bw * .7, d.u, d.pe, y, 1, t, 2);
       if (d.low) g += `<text x="${x + bw / 2}" y="${y(tot) - 4}" text-anchor="middle" font-size="11" fill="var(--red)" stroke="var(--card)" stroke-width="3" paint-order="stroke">▼${t}</text>`;
     }
