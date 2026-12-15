@@ -28,8 +28,8 @@ App web (GitHub Pages: https://cozumellow.github.io/taxi31-reportes/) para que M
 
 ## Datos (Firestore)
 - `reportes/{uid}/dias/{AAAA-MM-DD}`: monto (USD), pesos, tc, gasolina, sinGas, gasFoto, fotos[], comentario, turno (sí/no), libre (descanso/incapacidad/no trabajó), pagado, pagadoEl, metodo, cambios[].
-- `reportes/{uid}/fotos/{id}`, `/cuotas` (semanal $350, defunción $150 MXN), `/avisos` (transferencias).
-- `ajustes/cambio`, `ajustes/pago`, `ajustes/minimo`; `privado/gastos`, `privado/gf_*`, `privado/choferes`.
+- `reportes/{uid}/fotos/{id}`, `/cuotas` (semanal y defunción; montos en `ajustes/cuotas`), `/avisos` (transferencias).
+- `ajustes/cambio`, `ajustes/pago`, `ajustes/minimo`, `ajustes/cuotas` {semanal, defuncion}: montos editables por el dueño (por defecto 350 y 150); cada cuota guarda su monto al registrarse y no se recalcula; `privado/gastos`, `privado/gf_*`, `privado/choferes`.
 
 ## Pruebas
 No hay suite. Se prueba con Playwright contra una copia de `index.html` y un `app-firebase.js` falso (datos en memoria, `?r=owner|marco`), servida con `python3 -m http.server`. Bloquear sanjorge|allorigins|corsproxy (tipo de cambio).
