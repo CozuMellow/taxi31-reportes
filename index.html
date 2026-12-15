@@ -1005,6 +1005,7 @@ function renderOwner() {
     const todayRows = rs.filter(r => r.f === t), prevRows = rs.filter(r => r.f >= prevWk && r.f <= prevWkSame), nMo = moDays.length || 1;
     const two = (u, p) => [money(u) + ' USD', (p < 0 ? '−' + money(-p) : money(p)) + ' MXN'];
     const dl = (d, cur) => (d >= 0 ? '▲ ' : '▼ ') + money(Math.abs(d)) + ' ' + cur;
+    const tur = moRows.filter(r => r.turno).sort((a, b) => a.f.localeCompare(b.f));
     $('kpis').innerHTML = [
       ['main', 'Por cobrar', two(pendTot, pendP - cuoP), (cuoP ? 'pesos ya con −' + money(cuoP) + ' MXN de cuotas · ' : '') + (pendN ? pendN + (pendN === 1 ? ' día' : ' días') + ' sin entregar · próxima entrega ' + nextDueText() : 'Todo entregado ✓')],
       ['', 'Hoy', todayRows.length ? two(sumU(todayRows), sumP(todayRows)) : [libHoy ? LIBRE[libHoy.libre] : '—'], todayRows.length ? (todayRows.some(isLow) ? 'Abajo del mínimo' : 'Reporte recibido') : libHoy ? 'Marco avisó que hoy no trabaja' : 'Aún no llega el reporte'],
@@ -1014,6 +1015,7 @@ function renderOwner() {
       ['', 'Días abajo del mínimo', [String(low)], 'en ' + MES[+mo.slice(5) - 1] + ' · mínimo actual ' + money(MIN)],
       ['', 'Días sin reporte', [String(missing)], 'en ' + MES[+mo.slice(5) - 1] + ', hasta hoy, sin avisar'],
       ['', 'Descanso e incapacidad', [String(libMo.length)], libMo.length ? libCount(libMo) + ' en ' + MES[+mo.slice(5) - 1] : 'ninguno en ' + MES[+mo.slice(5) - 1]],
+      ['', 'Días de turno', tur.length ? two(sumU(tur), sumP(tur)) : ['0'], tur.length ? tur.length + (tur.length === 1 ? ' día' : ' días') + ' en ' + MES[+mo.slice(5) - 1] + ': ' + tur.map(r => nice(r.f)).join(', ') : 'ninguno en ' + MES[+mo.slice(5) - 1]],
       ['', 'Gasolina del mes', [money(gasMo) + ' MXN'], (gasN ? gasN + (gasN === 1 ? ' día con carga' : ' días con carga') + ' · ' : '') + money(gasWk) + ' MXN esta semana']
     ].map(([c, l, v, s]) => `<div class="kpi ${c}"><span class="l">${esc(l)}</span>${v.map(x => `<b class="${v.length > 1 ? 'kv' : ''}">${esc(x).replace(/ (USD|MXN)/g, '<small class="cu"> $1</small>')}</b>`).join('')}<span class="s">${esc(s)}</span></div>`).join('');
   }
@@ -1588,7 +1590,8 @@ function renderYear() {
         ['', 'Días con reporte', [String(inY.length)], 'de ' + span + ' días' + (libYr.length ? ' · ' + libYr.length + ' de descanso o incapacidad' : '')],
         ['', 'Días abajo del mínimo', [String(low)], 'en ' + y],
         ['', 'Descanso e incapacidad', [String(libYr.length)], libCount(libYr) || 'ninguno en ' + y],
-        ['', 'Mínimo esperado', [money(exp) + ' USD'], nExp + ' días con mínimo · domingos sin mínimo']
+        ['', 'Mínimo esperado', [money(exp) + ' USD'], nExp + ' días con mínimo · domingos y turnos sin mínimo'],
+        ['', 'Días de turno', [String(yR.filter(r => r.turno).length)], yR.some(r => r.turno) ? money(sU(yR.filter(r => r.turno))) + ' USD · ' + money(sP(yR.filter(r => r.turno))) + ' MXN' : 'ninguno en ' + y]
       ]) +
       grp('Gastos', [
         ['', 'Cuotas del sindicato', [money(cuoY) + ' MXN'], 'pagadas por Marco y descontadas'],
