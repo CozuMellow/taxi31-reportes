@@ -189,6 +189,10 @@ pre,.scroll{overflow-x:auto}
       <h2>Reporte del día</h2>
       <div class="dateRow"><label for="dDate">Fecha</label><input id="dDate" type="date"></div>
       <div class="seg full" id="dModo" role="group" aria-label="¿Trabajaste ese día?"><button type="button" data-modo="rep" aria-pressed="true">Trabajé</button><button type="button" data-modo="libre" aria-pressed="false">No trabajé</button></div>
+      <div id="dTur" style="margin-top:14px">
+        <label class="q" id="dTurL" style="margin-top:0">¿Estuviste de turno?</label>
+        <div class="seg full" id="dTurT" role="group" aria-labelledby="dTurL" style="margin-top:6px"><button type="button" data-tur="no" aria-pressed="true">No</button><button type="button" data-tur="si" aria-pressed="false">🚕 Sí, de turno</button></div>
+      </div>
       <div id="dLib" class="hide">
         <label class="q" id="dLibL">¿Por qué no trabajaste?</label>
         <div class="seg full" id="dLibT" role="group" aria-labelledby="dLibL" style="margin-top:0"><button type="button" data-lib="descanso" aria-pressed="true">Descanso</button><button type="button" data-lib="incapacidad" aria-pressed="false">Incapacidad</button><button type="button" data-lib="otro" aria-pressed="false">Otro motivo</button></div>
@@ -266,7 +270,7 @@ pre,.scroll{overflow-x:auto}
       <span id="oCsvMsg" class="note"></span>
     </div>
     <form class="tcbar" id="fTc" novalidate><span id="oTcInfo">Tipo de cambio para sumar los pesos:</span><span id="oTcMan" class="tcman"><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button></span><button type="button" class="rowbtn" id="oTcProp">Usar mi propio tipo de cambio</button><button type="button" class="rowbtn hide" id="oTcSJ">Volver a San Jorge</button><span class="note" id="oTcMsg"></span></form>
-    <form class="tcbar" id="fMin" novalidate><span>Mínimo por día de reporte: <strong id="oMinV">$35 USD</strong> <span class="note"><span id="oMinH"></span> · domingos sin mínimo. Un cambio aplica desde hoy; los días anteriores conservan su mínimo.</span></span><span id="oMinEd" class="tcman hide"><label for="oMin">Nuevo mínimo $</label><input id="oMin" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><span>USD</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oMinX">Cancelar</button></span><button type="button" class="rowbtn" id="oMinB">Cambiar mínimo</button><button type="button" class="rowbtn" id="oMinHB" aria-expanded="false">Ver historial</button><span class="note" id="oMinMsg"></span><div id="oMinHist" class="hide" style="flex-basis:100%"></div></form>
+    <form class="tcbar" id="fMin" novalidate><span>Mínimo por día de reporte: <strong id="oMinV">$35 USD</strong> <span class="note"><span id="oMinH"></span> · domingos y días de turno sin mínimo. Un cambio aplica desde hoy; los días anteriores conservan su mínimo.</span></span><span id="oMinEd" class="tcman hide"><label for="oMin">Nuevo mínimo $</label><input id="oMin" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><span>USD</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oMinX">Cancelar</button></span><button type="button" class="rowbtn" id="oMinB">Cambiar mínimo</button><button type="button" class="rowbtn" id="oMinHB" aria-expanded="false">Ver historial</button><span class="note" id="oMinMsg"></span><div id="oMinHist" class="hide" style="flex-basis:100%"></div></form>
     <div id="oFix" class="hide"></div>
     <div class="card hide" id="oFer" style="border-left:8px solid var(--y)"></div>
     <div class="kpis" id="kpis"></div>
@@ -371,6 +375,7 @@ pre,.scroll{overflow-x:auto}
     <label for="eDate">Fecha</label><input id="eDate" type="date">
     <label for="eTipo">Tipo de día</label><select id="eTipo"><option value="rep">Trabajó (reporte)</option><option value="descanso">Descanso</option><option value="incapacidad">Incapacidad</option><option value="otro">No trabajó (otro motivo)</option></select>
     <div id="eMoney">
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-top:10px"><input type="checkbox" id="eTur" style="width:22px;min-height:22px;height:22px"> 🚕 De turno (sin mínimo)</label>
     <label for="eAmt">Dólares (USD)</label><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.5">
     <label for="ePes">Pesos (MXN)</label><input id="ePes" type="number" inputmode="decimal" min="0" step="1">
     <label for="eGas">Gasolina (MXN) <span class="note">(solo registro, no se descuenta)</span></label><input id="eGas" type="number" inputmode="decimal" min="0" step="1">
@@ -454,7 +459,9 @@ const mxn = p => p ? ' · + ' + money(p) + ' MXN' : '';
 let TC = 18;
 const eqUsd = (u, p, tc) => (+u || 0) + (+p || 0) / (+tc >= 1 ? +tc : TC);
 const isSun = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') && parse(f).getDay() === 0; // los domingos no hay mínimo
-const minFor = f => isSun(f) ? 0 : minDe(f);
+// Día de turno (lo marca Marco en su reporte): no hay mínimo.
+const esTurno = f => Object.values(drivers).some(d => d.days?.[f]?.turno && !libreOf(d.days[f]));
+const minFor = f => isSun(f) || esTurno(f) ? 0 : minDe(f);
 const isLow = r => eqUsd(r.monto, r.pesos, r.tc) < minFor(r.f || r.fecha);
 const usdEq = n => money(n) + ' USD';
 const pad = n => String(n).padStart(2, '0');
@@ -474,7 +481,8 @@ const libreOf = r => r && LIBRE[r.libre] ? r.libre : '';
 const LIB_MAX = 60; // días hacia adelante que se pueden marcar
 const amtH = (u, p) => `<span class="amt2">${u || !p ? `<span class="u">${esc(money(u || 0))}<small>USD</small></span>` : ''}${p ? `<span class="p">${p < 0 ? '−' : ''}${esc(money(Math.abs(p)))}<small>MXN</small></span>` : ''}</span>`;
 const amtI = (u, p) => `<span class="amtI">${u || !p ? `<b class="usd">${esc(money(u || 0))}</b> USD` : ''}${p ? `${u ? ' + ' : ''}<b class="pes">${p < 0 ? '−' : ''}${esc(money(Math.abs(p)))}</b> MXN` : ''}</span>`;
-const repChips = d => [+d.gasolina ? `<span class="ch c-gas">⛽ ${esc(money(+d.gasolina))}</span>` : d.sinGas ? '<span class="ch c-nog">🚫 Sin gasolina</span>' : '', d.comentario ? '<span class="ch c-cm">💬 Comentario</span>' : '', Array.isArray(d.fotos) && d.fotos.length ? `<span class="ch c-cm">📷 ${d.fotos.length} ${d.fotos.length === 1 ? 'foto' : 'fotos'}</span>` : '', isLow(d) ? '<span class="ch c-bajo">▼ Abajo del mínimo</span>' : ''].join('');
+const turTag = '<span class="ch c-cm">🚕 De turno</span>';
+const repChips = d => [d.turno ? turTag : '', +d.gasolina ? `<span class="ch c-gas">⛽ ${esc(money(+d.gasolina))}</span>` : d.sinGas ? '<span class="ch c-nog">🚫 Sin gasolina</span>' : '', d.comentario ? '<span class="ch c-cm">💬 Comentario</span>' : '', Array.isArray(d.fotos) && d.fotos.length ? `<span class="ch c-cm">📷 ${d.fotos.length} ${d.fotos.length === 1 ? 'foto' : 'fotos'}</span>` : '', isLow(d) ? '<span class="ch c-bajo">▼ Abajo del mínimo</span>' : ''].join('');
 const libTag = t => `<span class="tag lib">${esc(LIBRE[t])}</span>`;
 
 let db = null, user = null, me = null;
@@ -561,6 +569,7 @@ function initDriverUI() {
   $('dRec').onclick = e => { if (e.target.closest('[data-rec]')) { $('dDate').value = today(); fillExisting(); setModo('rep'); $('fDriver').scrollIntoView({behavior: 'smooth', block: 'start'}); } };
   setInterval(() => { if (dUid) renderRec(); }, 60000);
   $('dModo').onclick = e => { const b = e.target.closest('[data-modo]'); if (b) { setModo(b.dataset.modo); $('dMsg').innerHTML = ''; } };
+  $('dTurT').onclick = e => { const b = e.target.closest('[data-tur]'); if (b) setTurno(b.dataset.tur === 'si'); };
   $('dLibT').onclick = e => { const b = e.target.closest('[data-lib]'); if (b) setLib(b.dataset.lib); };
   $('dList').onclick = async e => {
     const ir = e.target.closest('[data-ir]');
@@ -663,14 +672,20 @@ function checkMin() {
   const v = parseFloat($('dAmt').value) || 0, p = parseFloat($('dPes').value) || 0;
   const sun = isSun($('dDate').value), mn = minDe($('dDate').value);
   for (const el of $('dWarn').querySelectorAll('.minv')) el.textContent = money(mn);
-  $('dWarn').classList.toggle('hide', sun || !(v || p) || eqUsd(v, p) >= mn);
+  $('dWarn').classList.toggle('hide', sun || dTurno || !(v || p) || eqUsd(v, p) >= mn);
   $('dSun').classList.toggle('hide', !sun);
 }
-let lastFilled = '', dModo = 'rep', dLib = 'descanso';
+let lastFilled = '', dModo = 'rep', dLib = 'descanso', dTurno = false;
+function setTurno(v) {
+  dTurno = !!v;
+  for (const b of $('dTurT').querySelectorAll('[data-tur]')) b.setAttribute('aria-pressed', String((b.dataset.tur === 'si') === dTurno));
+  checkMin();
+}
 function setModo(m) {
   dModo = m === 'libre' ? 'libre' : 'rep';
   for (const b of $('dModo').querySelectorAll('[data-modo]')) b.setAttribute('aria-pressed', String(b.dataset.modo === dModo));
   $('dLib').classList.toggle('hide', dModo !== 'libre'); $('dRep').classList.toggle('hide', dModo === 'libre');
+  $('dTur').classList.toggle('hide', dModo === 'libre');
   const lim = addDays(today(), LIB_MAX);
   $('dDate').max = dModo === 'libre' ? lim : today();
   if (dModo === 'rep' && $('dDate').value > today()) { $('dDate').value = today(); fillExisting(); }
@@ -687,11 +702,12 @@ function setLib(t) {
 }
 function fillExisting() {
   const f = $('dDate').value, ex = drivers[dUid]?.days?.[f], lib = libreOf(ex);
-  const key = dUid + '|' + f + '|' + (ex ? lib + ex.monto + '/' + (ex.pesos || 0) + '/' + (ex.gasolina || 0) + ex.comentario : '');
+  const key = dUid + '|' + f + '|' + (ex ? lib + ex.monto + '/' + (ex.pesos || 0) + '/' + (ex.gasolina || 0) + ex.comentario + !!ex.turno : '');
   if (key === lastFilled) return;
   lastFilled = key; pendGas = null; renderGas(); gasSel = ex && !lib && ex.sinGas ? 'no' : 'si'; gasSelUI();
   $('dAmt').value = 0; $('dPes').value = 0; $('dGas').value = 0; $('dCom').value = '';
   $('dHasta').value = f;
+  setTurno(!lib && ex?.turno);
   if (lib) { dLib = lib; setModo('libre'); }
   else if (ex || f > today()) setModo(f > today() ? 'libre' : 'rep');
   else setModo(dModo);
@@ -742,7 +758,8 @@ async function sendDriver(e) {
   if (!(monto >= 0)) { msg.innerHTML = '<div class="warn">Escribe la cantidad que reportas.</div>'; $('dAmt').focus(); return; }
   if (!validDate(fecha) || fecha > today()) { msg.innerHTML = '<div class="warn">Elige una fecha válida (hoy o antes).</div>'; return; }
   if (pendBusy || gasBusy) { msg.innerHTML = '<div class="note">Espera, se están preparando las fotos…</div>'; return; }
-  if (eqUsd(monto, pesos, drivers[dUid || me]?.days?.[fecha]?.pesos === pesos ? drivers[dUid || me]?.days?.[fecha]?.tc : 0) < minFor(fecha) && !comentario) { msg.innerHTML = '<div class="warn">Como es menos del mínimo de ' + money(minDe(fecha)) + ' USD, escribe el motivo en el comentario.</div>'; $('dCom').focus(); return; }
+  if (eqUsd(monto, pesos, drivers[dUid || me]?.days?.[fecha]?.pesos === pesos ? drivers[dUid || me]?.days?.[fecha]?.tc : 0) < (dTurno || isSun(fecha) ? 0 : minDe(fecha)) && !comentario) { msg.innerHTML = '<div class="warn">Como es menos del mínimo de ' + money(minDe(fecha)) + ' USD, escribe el motivo en el comentario.</div>'; $('dCom').focus(); return; }
+  const turno = dTurno;
   $('dSend').disabled = true;
   try {
     const uid = dUid || me, prev = drivers[uid]?.days?.[fecha];
@@ -754,10 +771,10 @@ async function sendDriver(e) {
     if (sinGas) gasFoto = null;
     if (pendGas && !sinGas) { const id = fecha + '_gas_' + Math.random().toString(36).slice(2, 9); msg.innerHTML = '<div class="note">Subiendo recibo de gasolina…</div>'; await db.doc('reportes/' + uid + '/fotos/' + id).set({img: pendGas, fecha, creado: now, tipo: 'gasolina'}); gasFoto = id; }
     const prevCambios = Array.isArray(prev?.cambios) ? prev.cambios : [];
-    const cambio = prev && !isOwnerView && (libreOf(prev) || (+prev.monto || 0) !== monto || (+prev.pesos || 0) !== pesos || (+prev.gasolina || 0) !== gasolina || String(prev.comentario || '') !== comentario || nuevas.length)
-      ? {en: now, antes: {libre: libreOf(prev) || null, monto: +prev.monto || 0, pesos: +prev.pesos || 0, gasolina: +prev.gasolina || 0, comentario: String(prev.comentario || '')}, despues: {monto, pesos, gasolina, comentario}, fotos: nuevas.length, pagado: !!prev.pagado} : null;
+    const cambio = prev && !isOwnerView && (libreOf(prev) || (+prev.monto || 0) !== monto || (+prev.pesos || 0) !== pesos || (+prev.gasolina || 0) !== gasolina || String(prev.comentario || '') !== comentario || !!prev.turno !== turno || nuevas.length)
+      ? {en: now, antes: {turno: !!prev.turno, libre: libreOf(prev) || null, monto: +prev.monto || 0, pesos: +prev.pesos || 0, gasolina: +prev.gasolina || 0, comentario: String(prev.comentario || '')}, despues: {turno, monto, pesos, gasolina, comentario}, fotos: nuevas.length, pagado: !!prev.pagado} : null;
     const cambios = cambio ? prevCambios.concat(cambio).slice(-10) : prevCambios, revisado = cambio ? false : (prev?.revisado ?? true);
-    await db.doc('reportes/' + uid + '/dias/' + fecha).set({cambios, revisado, fotos, gasFoto, monto, pesos, gasolina, sinGas, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (prev && !libreOf(prev) && prev.comentario === comentario ? !!prev.leido : false), pagado: !!prev?.pagado, pagadoEl: prev?.pagadoEl || null, metodo: prev?.metodo || null});
+    await db.doc('reportes/' + uid + '/dias/' + fecha).set({turno, cambios, revisado, fotos, gasFoto, monto, pesos, gasolina, sinGas, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (prev && !libreOf(prev) && prev.comentario === comentario ? !!prev.leido : false), pagado: !!prev?.pagado, pagadoEl: prev?.pagadoEl || null, metodo: prev?.metodo || null});
     await db.doc('reportes/' + uid).set({ultimo: fecha, actualizado: now});
     lastFilled = '';
     pendFotos = []; renderPend(); pendGas = null;
@@ -902,7 +919,7 @@ function rows() {
   const out = [];
   for (const [uid, d] of Object.entries(drivers)) {
     if (sel !== 'all' && sel !== uid) continue;
-    for (const [f, r] of Object.entries(d.days)) if (!libreOf(r)) out.push({uid, f, monto: +r.monto || 0, pesos: +r.pesos || 0, gas: +r.gasolina > 0 ? +r.gasolina : 0, gasFoto: typeof r.gasFoto === 'string' ? r.gasFoto : '', sinGas: !!r.sinGas && !(+r.gasolina > 0), cambios: Array.isArray(r.cambios) ? r.cambios.filter(c => c && typeof c === 'object' && c.antes && c.despues) : [], revisado: r.revisado !== false, tc: +r.tc || 0, eq: eqUsd(r.monto, r.pesos, r.tc), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || ''), detalle: r.detalle && r.detalle.efectivo && r.detalle.otro ? r.detalle : null});
+    for (const [f, r] of Object.entries(d.days)) if (!libreOf(r)) out.push({uid, f, turno: !!r.turno, monto: +r.monto || 0, pesos: +r.pesos || 0, gas: +r.gasolina > 0 ? +r.gasolina : 0, gasFoto: typeof r.gasFoto === 'string' ? r.gasFoto : '', sinGas: !!r.sinGas && !(+r.gasolina > 0), cambios: Array.isArray(r.cambios) ? r.cambios.filter(c => c && typeof c === 'object' && c.antes && c.despues) : [], revisado: r.revisado !== false, tc: +r.tc || 0, eq: eqUsd(r.monto, r.pesos, r.tc), comentario: String(r.comentario || ''), leido: !!r.leido, fotos: Array.isArray(r.fotos) ? r.fotos.filter(x => typeof x === 'string' && /^[\w.~:@+-]+$/.test(x)).slice(0, 12) : [], pagado: !!r.pagado, pagadoEl: validDate(r.pagadoEl) ? r.pagadoEl : '', metodo: String(r.metodo || ''), detalle: r.detalle && r.detalle.efectivo && r.detalle.otro ? r.detalle : null});
   }
   return out.sort((a, b) => b.f.localeCompare(a.f));
 }
@@ -1037,6 +1054,7 @@ function diffTxt(c) {
   if ((+a.monto || 0) !== (+d.monto || 0) || (+a.pesos || 0) !== (+d.pesos || 0)) out.push(`<div>Cantidad: <s>${esc(amt(+a.monto || 0, +a.pesos || 0))}</s> → <strong>${esc(amt(+d.monto || 0, +d.pesos || 0))}</strong></div>`);
   if ((+a.gasolina || 0) !== (+d.gasolina || 0)) out.push(`<div>Gasolina: <s>${esc(money(+a.gasolina || 0))}</s> → <strong>${esc(money(+d.gasolina || 0))} MXN</strong></div>`);
   if (String(a.comentario || '') !== String(d.comentario || '')) out.push(`<div>Comentario: ${a.comentario ? '<s>' + esc(a.comentario) + '</s> → ' : ''}<strong>${d.comentario ? esc(d.comentario) : '(lo borró)'}</strong></div>`);
+  if (!!a.turno !== !!d.turno) out.push(`<div>De turno: <strong>${d.turno ? 'Sí' : 'No'}</strong></div>`);
   if (+c.fotos > 0) out.push(`<div>Agregó ${+c.fotos} ${+c.fotos === 1 ? 'foto' : 'fotos'}</div>`);
   return out.join('');
 }
@@ -1055,7 +1073,7 @@ function renderTable() {
   const all = rs.concat(ls).sort((a, b) => b.f.localeCompare(a.f));
   const tot = rs.reduce((s, r) => s + r.monto, 0), totP = rs.reduce((s, r) => s + r.pesos, 0), totG = rs.reduce((s, r) => s + r.gas, 0);
   $('tAll').innerHTML = `<thead><tr><th>Fecha</th>${multi ? '<th>Chofer</th>' : ''}<th class="num">Cantidad</th><th class="num">Gasolina</th><th>Entregado</th><th>Comentario</th><th></th></tr></thead><tbody>` +
-    (all.length ? all.map(r => r.libre ? `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num">${libTag(r.libre)}</td><td class="num"></td><td></td><td class="cCm">${r.comentario ? "💬 " + esc(r.comentario) : ""}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>` : `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num ${isLow(r) ? 'low' : ''}">${amtI(r.monto, r.pesos)}${isLow(r) ? ' <span class="tag">bajo</span>' : ''}${r.cambios.length ? ` <span class="tag fix" title="${esc(r.cambios.map(c => fmtWhen(c.en) + ': ' + amt(+c.antes.monto || 0, +c.antes.pesos || 0) + ' → ' + amt(+c.despues.monto || 0, +c.despues.pesos || 0)).join('\n'))}">corregido</span>` : ''}</td><td class="num">${r.gas ? '<span class="cGas">⛽ ' + esc(money(r.gas)) + ' MXN</span>' : r.sinGas ? '<span class="note">No cargó</span>' : ''}${r.gasFoto ? ` <button type="button" class="thb gth" data-foto="${esc(r.uid)}|${esc(r.gasFoto)}" aria-label="Ver recibo de gasolina"><img class="th" alt=""></button>` : ''}</td><td>${r.pagado ? `<span class="ch c-ok">💵 Entregado · ${esc(r.metodo || 'Sí')}${r.pagadoEl ? ' · ' + esc(nice(r.pagadoEl)) : ''}</span>` : '<span class="ch c-pend">⏳ Por entregar</span>'}</td><td class="cCm">${r.comentario ? "💬 " + esc(r.comentario) : ""}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>`).join('') +
+    (all.length ? all.map(r => r.libre ? `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num">${libTag(r.libre)}</td><td class="num"></td><td></td><td class="cCm">${r.comentario ? "💬 " + esc(r.comentario) : ""}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>` : `<tr><td class="${isSun(r.f) ? 'sun' : ''}">${esc(nice(r.f))}</td>${multi ? `<td>${esc(nm(r.uid))}</td>` : ''}<td class="num ${isLow(r) ? 'low' : ''}">${amtI(r.monto, r.pesos)}${isLow(r) ? ' <span class="tag">bajo</span>' : ''}${r.turno ? ' ' + turTag : ''}${r.cambios.length ? ` <span class="tag fix" title="${esc(r.cambios.map(c => fmtWhen(c.en) + ': ' + amt(+c.antes.monto || 0, +c.antes.pesos || 0) + ' → ' + amt(+c.despues.monto || 0, +c.despues.pesos || 0)).join('\n'))}">corregido</span>` : ''}</td><td class="num">${r.gas ? '<span class="cGas">⛽ ' + esc(money(r.gas)) + ' MXN</span>' : r.sinGas ? '<span class="note">No cargó</span>' : ''}${r.gasFoto ? ` <button type="button" class="thb gth" data-foto="${esc(r.uid)}|${esc(r.gasFoto)}" aria-label="Ver recibo de gasolina"><img class="th" alt=""></button>` : ''}</td><td>${r.pagado ? `<span class="ch c-ok">💵 Entregado · ${esc(r.metodo || 'Sí')}${r.pagadoEl ? ' · ' + esc(nice(r.pagadoEl)) : ''}</span>` : '<span class="ch c-pend">⏳ Por entregar</span>'}</td><td class="cCm">${r.comentario ? "💬 " + esc(r.comentario) : ""}</td><td class="num"><button class="rowbtn" data-edit="${esc(r.uid)}|${esc(r.f)}">Editar</button></td></tr>`).join('') +
       `<tr><td><strong>Total</strong></td>${multi ? '<td></td>' : ''}<td class="num"><strong>${esc(amt(tot, totP))}</strong></td><td class="num">${totG ? '<strong>' + esc(money(totG)) + ' MXN</strong>' : ''}</td><td></td><td class="note">${rs.length} reportes${ls.length ? ' · ' + esc(libCount(ls)) : ''}</td><td></td></tr>` : '<tr><td colspan="7" class="note">No hay reportes en este periodo.</td></tr>') + '</tbody>';
   loadThumbs($('tAll'));
 }
@@ -1630,7 +1648,7 @@ function drawDaily() {
   let g = '';
   daily.forEach((d, i) => { if (isSun(d.f)) g += `<rect x="${L + i * bw + 1}" y="${T}" width="${bw - 2}" height="${ih}" rx="3" fill="var(--sun)" opacity=".7"><title>${esc(nice(d.f))}: domingo, sin mínimo</title></rect>`; });
   for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${axLbl(v)}</text>`;
-  daily.forEach((d, i) => { const mn = minDe(d.f); if (!isSun(d.f)) g += `<line x1="${L + i * bw}" x2="${L + (i + 1) * bw}" y1="${y(mn)}" y2="${y(mn)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" opacity=".8"><title>Mínimo del ${esc(nice(d.f))}: ${esc(money(mn))} USD</title></line>`; });
+  daily.forEach((d, i) => { const mn = minDe(d.f); if (!isSun(d.f) && !esTurno(d.f)) g += `<line x1="${L + i * bw}" x2="${L + (i + 1) * bw}" y1="${y(mn)}" y2="${y(mn)}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5" opacity=".8"><title>Mínimo del ${esc(nice(d.f))}: ${esc(money(mn))} USD</title></line>`; });
   daily.forEach((d, i) => {
     const x = L + i * bw, t = d.rep ? stackTip(nice(d.f), d.u, d.mx) : `<title>${esc(nice(d.f))}: sin reporte</title>`;
     if (!d.rep && d.lib) g += `<text x="${x + bw / 2}" y="${y(0) - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--lib)"><title>${esc(nice(d.f))}: ${esc(LIBRE[d.lib].toLowerCase())}</title>${LIBRE_C[d.lib]}</text>`;
@@ -1709,12 +1727,12 @@ function openEdit(ref, preset) {
   if (ref) {
     const r = drivers[ref.uid].days[ref.f];
     $('eTitle').textContent = 'Editar reporte';
-    $('eDrv').value = ref.uid; $('eDate').value = ref.f; $('eTipo').value = libreOf(r) || 'rep'; $('eAmt').value = +r.monto || 0; $('ePes').value = +r.pesos || 0; $('eGas').value = +r.gasolina || 0; $('eNoGas').checked = !libreOf(r) && !!r.sinGas && !(+r.gasolina > 0); $('eCom').value = r.comentario || ''; $('ePaid').checked = !!r.pagado;
+    $('eDrv').value = ref.uid; $('eDate').value = ref.f; $('eTipo').value = libreOf(r) || 'rep'; $('eAmt').value = +r.monto || 0; $('ePes').value = +r.pesos || 0; $('eGas').value = +r.gasolina || 0; $('eNoGas').checked = !libreOf(r) && !!r.sinGas && !(+r.gasolina > 0); $('eCom').value = r.comentario || ''; $('eTur').checked = !!r.turno; $('ePaid').checked = !!r.pagado;
     $('eDrv').disabled = false; $('eDate').disabled = true; $('eDel').classList.remove('hide');
   } else {
     $('eTitle').textContent = 'Registrar un reporte';
     $('eDrv').value = preset?.uid || (sel !== 'all' ? sel : (Object.keys(drivers).find(id => id !== me) || me));
-    $('eDate').value = preset?.f || today(); $('eTipo').value = 'rep'; $('eAmt').value = 0; $('ePes').value = 0; $('eGas').value = 0; $('eNoGas').checked = false; $('eCom').value = ''; $('ePaid').checked = false;
+    $('eDate').value = preset?.f || today(); $('eTipo').value = 'rep'; $('eAmt').value = 0; $('ePes').value = 0; $('eGas').value = 0; $('eNoGas').checked = false; $('eCom').value = ''; $('ePaid').checked = false; $('eTur').checked = false;
     $('eDrv').disabled = $('eDate').disabled = false; $('eDel').classList.add('hide');
   }
   drvB(); eTipoUI();
@@ -1744,7 +1762,7 @@ async function saveEdit(e) {
       await quitarViejo(); closeEdit(); return;
     }
     const pagado = $('ePaid').checked;
-    await db.doc('reportes/' + uid + '/dias/' + f).set({cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], gasFoto: !libreOf(prev) && typeof prev?.gasFoto === 'string' ? prev.gasFoto : null, sinGas: gasolina > 0 ? false : $('eNoGas').checked, monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null});
+    await db.doc('reportes/' + uid + '/dias/' + f).set({turno: $('eTur').checked, cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], gasFoto: !libreOf(prev) && typeof prev?.gasFoto === 'string' ? prev.gasFoto : null, sinGas: gasolina > 0 ? false : $('eNoGas').checked, monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null});
     if (!drivers[uid]) await db.doc('reportes/' + uid).set({ultimo: f, actualizado: now});
     await quitarViejo(); closeEdit();
   } catch { $('eMsg').textContent = 'No se pudo guardar. Intenta otra vez.'; }
