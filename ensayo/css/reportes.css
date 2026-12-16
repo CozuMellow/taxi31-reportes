@@ -1,0 +1,37 @@
+.sun{font-weight:700}
+.tag.lib{background:light-dark(#e6effc,#13233a);color:var(--lib)}
+.preview{background:light-dark(#fff3f3,#2a1516);border:1.5px dashed var(--y);border-radius:12px;padding:12px 14px;font-size:15px}
+.preview label{margin:10px 0 4px}
+.card.rec{border-left:8px solid var(--red);display:grid;gap:4px}.card.rec.late{border-left-color:var(--y);background:light-dark(#fff3f3,#2a1516)}
+.rec b{font:800 26px/1.1 "Barlow Condensed",sans-serif}.rec .pri{margin-top:8px}
+.due{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}.due>:not(.cal){grid-column:2}
+.due .cal{grid-row:span 3;background:var(--y);color:#fff;border-radius:12px;padding:8px 14px;text-align:center;font:800 15px/1.1 "Barlow Condensed",sans-serif;text-transform:none}
+.due .cal b{display:block;font-size:38px;line-height:1}
+.due .big{font:800 30px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.pay{margin:0;display:grid;gap:2px}
+.pay div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.pay dt{font-size:13px;color:var(--mute)}.pay dd{margin:0;font-weight:600;font-size:18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.rl{display:flex;flex-direction:column;gap:6px;min-width:0}.rl .dt{font-weight:800;font-size:16px}.chips{display:flex;flex-wrap:wrap;gap:5px}.ch{display:inline-block;max-width:100%;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.5}.ch.c-pend{background:transparent;color:var(--gas);border:1px dashed var(--gas)}.ch.c-gas{background:light-dark(#fff1dc,#3a2a10);color:var(--gas)}.ch.c-nog{background:var(--bg);color:var(--mute);border:1px solid var(--line)}.ch.c-cm{background:light-dark(#e6effc,#13233a);color:var(--lib)}.ch.c-ok{background:light-dark(#e8f6ee,#13281c);color:var(--grn)}.ch.c-bajo{background:light-dark(#fdecea,#2a1517);color:var(--yd)}.amt2{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;font-variant-numeric:tabular-nums}.amt2 .u,li.rep .u{font-weight:800;font-size:17px;color:var(--pes)}.amt2 .p,li.rep .p{font-weight:800;font-size:17px;color:var(--ink)}.list li.rep{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px;row-gap:6px}li.rep .u,li.rep .p{text-align:right;line-height:1.3;font-variant-numeric:tabular-nums}li.rep small{font-size:.72em;font-weight:700;opacity:.8;margin-inline-start:2px}.amt2 small{font-size:.72em;font-weight:700;opacity:.8;margin-inline-start:2px}
+.amtI{white-space:normal}.amtI b{font-weight:800}.amtI b.usd,.cPes{color:var(--pes)}.cGas{color:var(--gas);font-weight:700}.cCm{color:var(--lib)}#tAll td:first-child{font-weight:800}
+#dMsg>*{margin:0 0 14px}.card:has(>.seg.full.tabs),#egBox,#gasBox,.card:has(.seg.full.tabs){container-type:inline-size}@container (max-width:17em){.seg.full.tabs{display:grid;grid-template-columns:1fr 1fr}}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:light-dark(#e8f6ee,#13281c);color:var(--grn);white-space:nowrap}
+.pill.no{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.fotobtn{display:flex;align-items:center;gap:14px;min-height:66px;padding:10px 16px 10px 10px;border:2px dashed light-dark(#e6aaa6,#5c2c29);border-radius:16px;font-weight:700;font-size:17px;line-height:1.2;cursor:pointer;margin:0;background:light-dark(#fff6f5,#1e1415);color:var(--ink);transition:transform .15s,border-color .15s}
+.sep{display:flex;align-items:center;gap:10px;margin:30px 0 2px;font:800 14px/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--yd)}.sep::after{content:"";flex:1;height:2px;border-radius:2px;background:var(--line)}.sep+label.q,.sep+label{margin-top:10px}.seg.full.tabs{margin:0 0 12px}.seg.full.tabs button{min-height:44px;font-size:16px;padding:0 4px}.list li.atr{background:light-dark(#fdecea,#2a1517);margin:0 -10px;padding-inline:10px;border-radius:10px}.atrT{color:var(--yd);font-weight:800}.rowbtn.atrB{background:var(--y);color:#fff;border-color:var(--y)}.fotobtn:hover{border-color:var(--y)}.fotopair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fotopair .fotobtn{flex-direction:column;justify-content:center;gap:8px;padding:12px 8px;text-align:center;width:100%;font:inherit;font-weight:700;font-size:17px}.fotobtn:active{transform:scale(.98)}
+.fotobtn svg{flex:none;width:46px;height:46px;padding:11px;border-radius:50%;background:var(--y);color:#fff;box-shadow:0 4px 12px rgba(215,25,32,.3)}
+input:focus-visible+.fotobtn{outline:3px solid var(--yd);outline-offset:2px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs:empty{display:none}
+.th{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:block}
+.thw{position:relative}.thw button{position:absolute;top:-8px;right:-8px;min-height:28px;width:28px;padding:0;border-radius:50%;background:var(--blk);color:#fff;border:2px solid var(--card);font-size:15px;line-height:1}
+button.thb{padding:0;border:0;min-height:0;background:none;border-radius:10px}button.gth{display:inline-block;vertical-align:middle;margin-left:6px}.gth .th{width:40px;height:40px}#dGasPrev{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#ovFoto img{max-width:100%;max-height:80vh;border-radius:12px;display:block;margin:0 auto}
+.wa{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px 10px 10px;border-radius:16px;background:linear-gradient(135deg,#25d366,#128c4a);color:#fff;text-decoration:none;box-shadow:0 6px 18px rgba(18,140,74,.3);transition:transform .15s}
+.wa:active{transform:scale(.98)}
+.wa .waic{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;color:#128c4a;display:grid;place-items:center}
+.wa .waic svg{width:28px;height:28px}
+.wa .watx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.15}
+.wa .watx b{font-size:18px;font-weight:700}
+.wa .watx small{font-size:14px;opacity:.9}
+.wa>svg{flex:none;width:22px;height:22px;opacity:.85}

@@ -1,0 +1,22 @@
+/* VOICE: práctico y directo, como la libreta del dueño del taxi.
+   IDEA: la puerta de un taxi de Cozumel: carrocería blanca, franja roja lateral, número 31 en la puerta, taxímetro de LED rojo.
+   PICTURE: chofer = el taxímetro donde teclea el monto; dueño = la gráfica de entradas diarias.
+   COLOUR and TYPE: blanco dominante, rojo Cozumel de franja, negro de apoyo, ámbar solo para alertas; Barlow Condensed + Barlow.
+   LAYOUT: puerta blanca con franja roja arriba, una columna tranquila para el chofer, panel en rejilla para el dueño. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#101112);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f1f1ee);--mute:light-dark(#62605a,#a6a39b);--line:light-dark(#e2e4e7,#2c2e31);--y:#d71920;--yd:light-dark(#d71920,#ff4a4f);--pes:light-dark(#1f7a4d,#3fbf7f);--led:#ff3b30;--red:light-dark(#b86e00,#ffb238);--grn:light-dark(#1c7c45,#5fd391);--blk:#141414;--lib:light-dark(#1d5fb8,#8db8f0);--sun:light-dark(#e6eaf0,#262a30);--gas:light-dark(#d97706,#f5a524)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+h2{font-size:28px;font-weight:800;margin-bottom:12px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:light-dark(#fff,#1a1b1d);color:var(--ink);border-bottom:1px solid var(--line)}
+header .band{padding-bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.who{font-weight:600;font-size:15px;background:var(--y);color:#fff;padding:6px 12px;border-radius:999px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;background:var(--bg);gap:3px}
+.seg button{border:0;min-height:40px;background:transparent;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--y);color:#fff}
+.seg.full{display:flex;width:100%;margin-top:14px}.seg.full button{flex:1;min-height:50px;font-size:17px;font-weight:600}#pMetB button,#dLibT button{font-size:15px;padding:4px 6px;line-height:1.15}
+.kgh{font:600 15px/1.2 Barlow,sans-serif;color:var(--mute);margin:16px 0 8px}.kgh:first-child{margin-top:0}

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taxi 31 · Ensayo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d71920">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Taxi 31 Beta">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'none'; object-src 'none'; base-uri 'none'">
+<script src="js/interfaz.js"></script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/reportes.css">
+<link rel="stylesheet" href="css/controles.css">
+<link rel="stylesheet" href="css/panel.css">
+<link rel="stylesheet" href="css/ensayo.css">
+</head>
+<body>
+<aside id="beta"><b>ENSAYO · Taxi 31</b><span>Solo datos ficticios en esta pestaña</span>
+<button type="button" id="rol"></button><button type="button" id="limpiar">Reiniciar prueba</button></aside>
+<header>
+  <div class="hdbtns"><button type="button" class="tema" id="letra" aria-label="Agrandar letra"><span aria-hidden="true" style="font:800 18px/1 Barlow,sans-serif">A<span style="font-size:24px">A</span></span></button><button type="button" class="tema" id="tema" aria-label="Cambiar modo día o noche"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sunic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
+  <div class="band wrap">
+    <div class="hd"><span class="door" aria-hidden="true">31</span><div><h1>Taxi 31 · Reportes</h1><div id="sub" style="font-weight:600;color:var(--mute)">Reporte diario del chofer · Cozumel</div></div></div>
+    <div class="hd"><div class="seg hide" id="views" role="group" aria-label="Cambiar vista"><button type="button" data-view="dueno" aria-pressed="true">Vista de Fernando</button><button type="button" data-view="chofer" aria-pressed="false">Vista de Marco</button></div><span class="who" id="who">Cargando…</span></div>
+  </div>
+  <div class="checker"></div>
+</header>
+
+<main class="band wrap">
+  <div class="card hide" id="instalar" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-left:8px solid var(--y)"><img src="icon-192.png" alt="" width="52" height="52" style="border-radius:12px;flex:none"><div style="flex:1 1 12em;min-width:0"><strong style="font-size:18px">Instala la app Taxi 31</strong><div class="note">Queda en tu pantalla de inicio y se abre como una app, sin el navegador.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="pri" id="instalarB" style="margin:0;width:auto;padding-inline:22px">Instalar</button><button type="button" class="rowbtn" id="instalarX">Ahora no</button></div></div>
+  <div id="status" class="card note">Conectando con los datos…</div>
+
+  <!-- VISTA CHOFER -->
+  <section id="vDriver" class="driver hide">
+    <div class="preview hide" id="dPrev"><strong>Así ve la app Marco.</strong> Todo se guarda solo en esta prueba.
+      <div class="q" id="dForL" style="margin-top:10px;font-weight:600">Registrar a nombre de</div><div class="seg full" id="dFor" role="group" aria-labelledby="dForL" style="margin-top:6px"></div></div>
+    <div class="card rec hide" id="dRec" role="status"></div>
+    <div class="card due" id="dDue"></div>
+    <div class="card" id="dUlt">
+      <h2>Reportes de los últimos 7 días</h2>
+      <div id="dAtr"></div>
+      <ul class="list" id="dList"></ul>
+    </div>
+    <div class="tcd" id="dTc" aria-live="polite"></div>
+    <form class="card" id="fDriver" novalidate>
+      <h2>Reporte del día</h2>
+      <div class="dateRow"><label for="dDate">Fecha</label><input id="dDate" type="date"></div>
+      <div class="seg full" id="dModo" role="group" aria-label="¿Trabajaste ese día?"><button type="button" data-modo="rep" aria-pressed="true">Trabajé</button><button type="button" data-modo="libre" aria-pressed="false">No trabajé</button></div>
+      <div id="dTur" style="margin-top:14px">
+        <label class="q" id="dTurL" style="margin-top:0">¿Estuviste de turno?</label>
+        <div class="seg full" id="dTurT" role="group" aria-labelledby="dTurL" style="margin-top:6px"><button type="button" data-tur="no" aria-pressed="true">No</button><button type="button" data-tur="si" aria-pressed="false">🚕 Sí, de turno</button></div>
+      </div>
+      <div id="dLib" class="hide">
+        <label class="q" id="dLibL">¿Por qué no trabajaste?</label>
+        <div class="seg full" id="dLibT" role="group" aria-labelledby="dLibL" style="margin-top:0"><button type="button" data-lib="descanso" aria-pressed="true">Descanso</button><button type="button" data-lib="incapacidad" aria-pressed="false">Incapacidad</button><button type="button" data-lib="otro" aria-pressed="false">Otro motivo</button></div>
+        <div class="dateRow" style="margin-top:14px"><label for="dHasta">Hasta</label><input id="dHasta" type="date"></div>
+        <p class="note" style="margin:4px 0 0">Si fueron varios días (por ejemplo una incapacidad), elige hasta qué día. Si fue solo uno, déjalo igual. Puedes marcar días que vienen.</p>
+      </div>
+      <div id="dRep">
+      <div class="sep">💵 Dinero del día</div>
+      <label for="dAmt" class="q">Reporte en dólares</label>
+      <div class="meter"><label class="mrow" for="dAmt"><span class="cc">USD<small>dólares</small></span><span class="sym">$</span><input id="dAmt" class="amt" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label></div>
+      <label for="dPes" class="q">Reporte en pesos</label>
+      <div class="meter"><label class="mrow" for="dPes"><span class="cc">MXN<small>pesos</small></span><span class="sym">$</span><input id="dPes" class="amt" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      <div class="calc" aria-labelledby="cTit">
+        <div class="calcH"><strong id="cTit">Calculadora</strong><span class="note" id="cTc"></span></div>
+        <div class="calcR"><label for="cUsd">USD</label><input id="cUsd" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span aria-hidden="true">⇄</span><label for="cMxn">MXN</label><input id="cMxn" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+      </div>
+      <div id="dWarn" class="warn hide">Es menos del mínimo de <span class="minv">$35</span> USD. Escribe abajo el motivo.</div>
+      <div id="dSun" class="note hide" style="margin-top:8px">Los domingos no hay mínimo.</div>
+      <div class="sep">⛽ Gasolina</div>
+      <div class="seg full" id="dGasSel" role="group" aria-label="¿Cargaste gasolina este día?" style="margin-top:10px"><button type="button" data-gs="si" aria-pressed="true">⛽ Sí cargué</button><button type="button" data-gs="no" aria-pressed="false">🚫 No cargué</button></div>
+      <div id="dGasIn">
+      <label for="dGas" class="q">Cuánto cargaste <span class="note" style="font-weight:500">(opcional)</span></label>
+      <div class="meter"><label class="mrow" for="dGas"><span class="cc">MXN<small>gasolina</small></span><span class="sym">$</span><input id="dGas" class="amt" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      <div class="note" style="margin:10px 0 6px;font-weight:600">Foto del recibo de gasolina <span style="font-weight:400">(opcional)</span></div>
+      <input id="dGasFoto" class="vh" type="file" accept="image/*">
+      <label for="dGasFoto" class="fotobtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg>Elegir foto</label>
+      <div class="thumbs" id="dGasPrev"></div>
+      </div>
+      <p class="note hide" id="dGasNo" style="margin:10px 0 0">Se registrará que este día no cargaste gasolina.</p>
+      </div>
+      <div class="sep">📝 Comentario y fotos</div>
+      <label for="dCom" id="dComL">Comentario o sugerencia <span class="note">(opcional)</span></label>
+      <textarea id="dCom" maxlength="1000" placeholder="Ej.: la llanta trasera está baja, el aire no enfría, servicio de aceite pronto…"></textarea>
+      <label for="dFoto">Fotos <span class="note">(opcional, hasta 4)</span></label>
+      <input id="dFoto" class="vh" type="file" accept="image/*" multiple>
+      <label for="dFoto" class="fotobtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Tomar o elegir fotos</label>
+      <div class="thumbs" id="dThumbs"></div>
+    </form>
+    <div class="card" id="dCuo">
+      <h2>Cuotas del sindicato</h2>
+      <p class="note" style="margin-top:0">¿Pagaste una cuota? Tómale foto a la nota o elígela de tu galería. Se descuenta de tu próxima entrega.</p>
+      <input id="cFoto" class="vh" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+      <div class="cuoBtns"><div class="cuoRow"><div class="cuoTx"><b>Cuota semanal</b><small data-cm="semanal">$350 MXN</small></div><span class="cuoPair"><button type="button" data-cuota="semanal" data-cfuente="cam" aria-label="Cuota semanal: tomar foto de la nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span>Cámara</span></button><button type="button" data-cuota="semanal" data-cfuente="gal" aria-label="Cuota semanal: elegir foto de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg><span>Galería</span></button></span></div><div class="cuoRow"><div class="cuoTx"><b>Defunción</b><small data-cm="defuncion">$150 MXN</small></div><span class="cuoPair"><button type="button" data-cuota="defuncion" data-cfuente="cam" aria-label="Defunción: tomar foto de la nota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span>Cámara</span></button><button type="button" data-cuota="defuncion" data-cfuente="gal" aria-label="Defunción: elegir foto de la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg><span>Galería</span></button></span></div></div>
+      <div id="cMsg"></div>
+      <ul class="list" id="cList"></ul>
+    </div>
+    <div class="card" id="dEnviar">
+      <div id="dMsg"></div>
+      <button class="pri" id="dSend" type="submit" form="fDriver" style="margin-top:0">Enviar reporte</button>
+    </div>
+    <a class="wa hide" id="dWa" href="#" target="_blank" rel="noopener"><span class="waic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.2z"/></svg></span><span class="watx"><b>Escribir a Fernando</b><small id="dWaSub">por WhatsApp</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+    <div class="card" id="dPay">
+      <h2>Datos para transferencia</h2>
+      <dl class="pay" id="payList"></dl>
+      <form id="fAviso" novalidate>
+        <label for="aCap">Captura del comprobante</label>
+        <input id="aCap" class="vh" type="file" accept="image/*">
+        <label for="aCap" class="fotobtn" id="aCapBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg>Adjuntar captura</label>
+        <div class="thumbs" id="aCapPrev"></div>
+        <button type="submit" class="pri" id="aOk">Confirmar transferencia</button>
+      </form>
+      <div id="payMsg" style="margin-top:6px"></div>
+      <ul class="list" id="dAvisos"></ul>
+    </div>
+  </section>
+
+  <!-- VISTA DUEÑO -->
+  <section id="vOwner" class="stackv hide">
+    <div class="toolbar" id="drvBar">
+      <div><label for="oDrv">Chofer</label><select id="oDrv"></select></div>
+      <button id="oPaid" type="button">✓ Registrar entrega recibida</button>
+      <button id="oGasto" type="button">− Registrar un gasto</button>
+      <button id="oAdd" type="button">+ Registrar un reporte</button>
+      <button id="oCsv" type="button">Copiar datos (CSV)</button>
+      <span id="oCsvMsg" class="note"></span>
+    </div>
+    <form class="tcbar" id="fTc" novalidate><span id="oTcInfo">Tipo de cambio para sumar los pesos:</span><span id="oTcMan" class="tcman"><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button></span><button type="button" class="rowbtn" id="oTcProp">Usar mi propio tipo de cambio</button><button type="button" class="rowbtn hide" id="oTcSJ">Volver a San Jorge</button><span class="note" id="oTcMsg"></span></form>
+    <form class="tcbar" id="fMin" novalidate><span>Mínimo por día de reporte: <strong id="oMinV">$35 USD</strong> <span class="note"><span id="oMinH"></span> · domingos y días de turno sin mínimo. Un cambio aplica desde hoy; los días anteriores conservan su mínimo.</span></span><span id="oMinEd" class="tcman hide"><label for="oMin">Nuevo mínimo $</label><input id="oMin" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><span>USD</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oMinX">Cancelar</button></span><button type="button" class="rowbtn" id="oMinB">Cambiar mínimo</button><button type="button" class="rowbtn" id="oMinHB" aria-expanded="false">Ver historial</button><span class="note" id="oMinMsg"></span><div id="oMinHist" class="hide" style="flex-basis:100%"></div></form>
+    <form class="tcbar" id="fCuo" novalidate><span>Cuotas del sindicato: semanal <strong id="oCuoS">$350 MXN</strong> · defunción <strong id="oCuoD">$150 MXN</strong> <span class="note">Un cambio aplica a las cuotas que se registren desde hoy; las ya registradas conservan su monto.</span></span><span id="oCuoEd" class="tcman hide" style="flex-wrap:wrap;max-width:100%"><label for="oCuoSi">Semanal $</label><input id="oCuoSi" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><label for="oCuoDi">Defunción $</label><input id="oCuoDi" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oCuoX">Cancelar</button></span><button type="button" class="rowbtn" id="oCuoB">Cambiar cuotas</button><span class="note" id="oCuoMsg"></span></form>
+    <div id="oFix" class="hide"></div>
+    <div class="card hide" id="oFer" style="border-left:8px solid var(--y)"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="sep">📌 Pendientes y avisos</div>
+    <div class="card hide" id="oAtr" style="border-left:8px solid var(--y)"></div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Entregas · lunes y jueves</h2>
+        <div id="oDue"></div>
+      </div>
+      <div class="card">
+        <h2>Comentarios y avisos de Marco</h2>
+        <div id="cms" style="max-height:420px;overflow:auto"></div>
+      </div>
+    </div>
+    <div class="sep">📊 Gráficas</div>
+    <div class="card">
+      <h2 style="margin:0 0 10px">Entradas</h2>
+      <div class="seg full tabs" id="entModo" role="group" aria-label="Ver entradas por"><button type="button" data-em="dia" aria-pressed="true">Día</button><button type="button" data-em="sem" aria-pressed="false">Semana</button><button type="button" data-em="mes" aria-pressed="false">Mes</button><button type="button" data-em="ano" aria-pressed="false">Año</button></div>
+      <div id="entDia">
+      <div class="fig"><svg id="cDaily" role="img" aria-label="Gráfica de entradas diarias"></svg></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><b style="color:var(--red);font-size:13px">▼</b>&nbsp;Abajo del mínimo</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo <span class="minv">$35</span></span><span><i style="background:var(--sun);border:1px solid var(--line)"></i>Domingo (sin mínimo)</span><span><b style="color:var(--lib);font-size:13px">D · I · N</b>&nbsp;Descanso, incapacidad, no trabajó</span><span><b style="color:var(--lib);font-size:13px">T</b>&nbsp;De turno (sin mínimo)</span></div>
+      <p class="note">Últimos 30 días. La parte verde son los pesos, medidos en dólares con el tipo de cambio de prueba del día del reporte. Toca una barra para ver las cantidades reales.</p>
+      </div>
+      <div id="entSem" class="hide">
+      <div class="fig"><svg id="cWeek" role="img" aria-label="Gráfica de totales por semana"></svg></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i>Mínimo semanal <span class="minw">$210</span> (domingo sin mínimo)</span></div>
+      <p class="note">Semanas de lunes a domingo, últimas 12.</p>
+      </div>
+      <div id="entMes" class="hide">
+      <div class="fig"><svg id="cMes" role="img" aria-label="Gráfica de totales por mes, últimos 12 meses"></svg></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--line)"></i>Mismo mes, año anterior</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--ink);height:0;border-radius:0"></i>Mínimo esperado (<span class="minv">$35</span> por día trabajable, sin domingos ni descansos)</span></div>
+      <p class="note">Últimos 12 meses. Toca una barra para ver las cantidades.</p>
+      </div>
+      <div id="entAno" class="hide">
+      <div class="fig"><svg id="cAno" role="img" aria-label="Gráfica de totales por año"></svg></div>
+      <div class="legend"><span><i style="background:var(--y)"></i>Dólares</span><span><i style="background:var(--pes)"></i>Pesos (en USD)</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="background:repeating-linear-gradient(45deg,rgba(0,0,0,.55) 0 3px,rgba(255,255,255,.85) 3px 6px);border:1px solid var(--line)"></i>Egresos (cuotas y gastos)</span><span><i style="border-top:2px dashed var(--ink);height:0;border-radius:0"></i>Mínimo esperado (<span class="minv">$35</span> por día trabajable, sin domingos ni descansos)</span></div>
+      <p class="note">Por año (hasta 6 años). Toca una barra para ver las cantidades.</p>
+      </div>
+    </div>
+    <div class="sep">💸 Gastos y ganancia</div>
+    <div class="card" id="oEgr">
+      <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Egresos y ganancia</h2><button type="button" class="rowbtn" id="oGasto2">− Registrar un gasto</button></div>
+      <p class="note" style="margin-top:4px">Egresos = cuotas del sindicato + los gastos que registras tú. La gasolina que anota Marco es solo de control y no se resta. Los dólares y los pesos se muestran por separado, sin convertir: los egresos se restan de los pesos. Aquí se cuentan todos los choferes.</p>
+      <div class="kpis" id="egKpis" style="margin-bottom:16px"></div>
+      <div id="egBox" style="margin-bottom:20px;padding-top:18px;border-top:2px solid var(--line)">
+        <h3 style="font-size:20px;margin:0 0 10px">Egresos</h3>
+        <div class="seg full tabs" id="egModo" role="group" aria-label="Ver egresos por"><button type="button" data-xm="dia" aria-pressed="false">Día</button><button type="button" data-xm="sem" aria-pressed="false">Semana</button><button type="button" data-xm="mes" aria-pressed="true">Mes</button><button type="button" data-xm="ano" aria-pressed="false">Año</button></div>
+        <div class="fig" style="min-height:220px"><svg id="cEgr" role="img" aria-label="Gráfica de egresos"></svg></div>
+        <div class="legend"><span><i style="background:var(--lib)"></i>Cuotas del sindicato</span><span><i style="background:var(--red)"></i>Otros gastos</span><span><i style="background:var(--y);opacity:.5"></i>Periodo en curso (más claro)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i><span id="egAvgL">Promedio mensual</span></span></div>
+        <p class="note" style="margin:6px 0 0"><span id="egRango">Últimos 12 meses.</span> En pesos. Se actualiza solo cada vez que registras un gasto o Marco sube una cuota. Toca una barra para ver el detalle.</p>
+      </div>
+      <div id="gasBox" style="margin-bottom:20px;padding-top:18px;border-top:2px solid var(--line)">
+        <h3 style="font-size:20px;margin:0 0 10px">Gasolina</h3>
+        <div class="seg full tabs" id="gasModo" role="group" aria-label="Ver gasolina por"><button type="button" data-gm="dia" aria-pressed="false">Día</button><button type="button" data-gm="sem" aria-pressed="true">Semana</button><button type="button" data-gm="mes" aria-pressed="false">Mes</button><button type="button" data-gm="ano" aria-pressed="false">Año</button></div>
+        <div class="kpis" id="gasKpis" style="margin-bottom:10px"></div>
+        <div class="fig" style="min-height:220px"><svg id="cGas" role="img" aria-label="Gráfica de gasolina por semana, últimas 12 semanas"></svg></div>
+        <div class="legend"><span><i style="background:var(--gas)"></i>Gasolina (MXN)</span><span><i style="border-top:2px dashed var(--mute);height:0;border-radius:0"></i><span id="gasAvgL">Promedio semanal</span></span><span><b style="color:var(--yd)">?</b>&nbsp;Días trabajados sin gasolina anotada</span></div>
+        <p class="note" style="margin:6px 0 0"><span id="gasRango">Últimas 12 semanas, de lunes a domingo.</span> Toca una barra para ver el detalle. Solo de control.</p>
+      </div>
+      <div style="padding-top:18px;border-top:2px solid var(--line)">
+        <h3 style="font-size:20px;margin-bottom:8px">Últimos gastos registrados</h3><ul class="list" id="oGastos"></ul>
+        <p class="note" style="margin-bottom:0">El detalle por mes (ingresos, cuotas, gastos y ganancia) está en “Resumen por mes”.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Cuotas del sindicato</h2>
+      <div class="kpis" id="cuKpis" style="margin-bottom:12px"></div>
+      <ul class="list" id="oCuo"></ul>
+    </div>
+    <div class="sep">🗂️ Resúmenes</div>
+    <div class="card">
+      <h2 id="resTit">Resumen por mes</h2>
+      <div class="seg full tabs" id="resModo" role="group" aria-label="Ver resumen por"><button type="button" data-rm="sem" aria-pressed="false">Semana</button><button type="button" data-rm="mes" aria-pressed="true">Mes</button></div>
+      <div class="scroll"><table id="tMonth" class="stack"></table></div>
+      <p class="note" style="margin-bottom:0">Ganancia bruta = todo lo que entró. Ganancia neta = los dólares quedan en dólares y a los pesos se les restan las cuotas y otros gastos. Sin conversión. La gasolina es solo de control.</p>
+    </div>
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0" id="yTitle">Resumen anual</h2>
+        <div><label for="oYear">Año</label><select id="oYear"></select></div></div>
+      <div id="yKpis" style="margin-bottom:18px"></div>
+      <h3 style="font-size:20px;margin-bottom:8px">Todos los años</h3><div class="scroll"><table id="tYear" class="stack"></table></div>
+    </div>
+    <div class="sep">⚙️ Registros y ajustes</div>
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Récord de reportes</h2>
+        <div><label for="oMonth">Mes</label><select id="oMonth"></select></div></div>
+      <table class="stack" id="tAll"></table>
+    </div>
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Datos de pago</h2><button id="oBank" type="button" class="rowbtn">Editar</button></div>
+      <p class="note" style="margin-top:4px">Marco los ve en su vista para depositarte o transferirte.</p>
+      <dl class="pay" id="oPayList"></dl>
+    </div>
+  </section>
+</main>
+
+<div class="ov hide" id="ov">
+  <form class="card" id="fEdit" novalidate>
+    <h2 id="eTitle">Editar reporte</h2>
+    <label for="eDrv" id="eDrvL">Chofer</label><select id="eDrv" class="hide"></select><div class="seg full" id="eDrvB" role="group" aria-labelledby="eDrvL" style="margin-top:4px"></div>
+    <label for="eDate">Fecha</label><input id="eDate" type="date">
+    <label for="eTipo">Tipo de día</label><select id="eTipo"><option value="rep">Trabajó (reporte)</option><option value="descanso">Descanso</option><option value="incapacidad">Incapacidad</option><option value="otro">No trabajó (otro motivo)</option></select>
+    <div id="eMoney">
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-top:10px"><input type="checkbox" id="eTur" style="width:22px;min-height:22px;height:22px"> 🚕 De turno (sin mínimo)</label>
+    <label for="eAmt">Dólares (USD)</label><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.5">
+    <label for="ePes">Pesos (MXN)</label><input id="ePes" type="number" inputmode="decimal" min="0" step="1">
+    <label for="eGas">Gasolina (MXN) <span class="note">(solo registro, no se descuenta)</span></label><input id="eGas" type="number" inputmode="decimal" min="0" step="1">
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-top:10px"><input type="checkbox" id="eNoGas" style="width:22px;min-height:22px;height:22px"> No cargó gasolina este día</label>
+    </div>
+    <label for="eCom">Comentario</label><textarea id="eCom" maxlength="1000"></textarea>
+    <label id="ePaidL" style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" id="ePaid" style="width:22px;min-height:22px;height:22px"> Ya me lo entregó</label>
+    <div id="eMsg" class="warn"></div>
+    <div class="row"><button type="button" id="eDel" style="color:var(--red)">Borrar</button><button type="button" id="eCancel">Cancelar</button><button type="submit" class="pri" style="margin:0">Guardar</button></div>
+  </form>
+</div>
+
+<div class="ov hide" id="ovFoto" role="dialog" aria-label="Foto">
+  <div class="card" style="width:min(900px,100%)"><img id="fotoBig" alt="Foto enviada por el chofer"><div class="row"><button type="button" id="fotoClose">Cerrar</button></div></div>
+</div>
+<div class="ov hide" id="ovPay">
+  <form class="card" id="fPay" novalidate>
+    <h2>Registrar entrega recibida</h2>
+    <label for="pDrv" id="pDrvL">Chofer</label><select id="pDrv"></select>
+    <div id="pSum" style="margin-top:14px"></div>
+    <label id="pMetL">¿Cómo te pagó?</label>
+    <div class="seg full" id="pMetB" role="group" aria-labelledby="pMetL" style="margin-top:0"><button type="button" data-m="Efectivo" aria-pressed="true">Efectivo</button><button type="button" data-m="Transferencia" aria-pressed="false">Transferencia</button><button type="button" data-m="Depósito" aria-pressed="false">Depósito</button></div>
+    <p class="note" style="margin:4px 0 0">Si te pagó de dos formas, toca Efectivo y también la otra.</p>
+    <select id="pMet" class="hide" aria-hidden="true" tabindex="-1"><option>Efectivo</option><option>Transferencia</option><option>Depósito</option><option value="Efectivo + Transferencia">Efectivo + transferencia</option><option value="Efectivo + Depósito">Efectivo + depósito</option></select>
+    <div id="pMix" class="hide">
+      <label>En efectivo</label>
+      <div class="row" style="margin-top:0"><label style="flex:1;margin:0">USD<input id="pEfU" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label><label style="flex:1;margin:0">MXN<input id="pEfP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      <label id="pOtL">¿Cuánto por transferencia?</label>
+      <div class="row" style="margin-top:0"><label style="flex:1;margin:0">MXN<input id="pOtP" type="number" inputmode="decimal" min="0" step="1" value="0"></label></div>
+      <div id="pMixTxt" class="note" style="margin-top:6px"></div>
+    </div>
+    <label for="pDate">Fecha de la entrega</label>
+    <div class="row" style="margin-top:0;align-items:center"><div class="seg" id="pDia"><button type="button" data-d="0">Hoy</button><button type="button" data-d="-1">Ayer</button></div><input id="pDate" type="date" style="flex:1"></div>
+    <div id="pMsg" class="warn"></div>
+    <div class="row"><button type="button" id="pCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="pOk">Marcar como entregado</button></div>
+  </form>
+</div>
+<div class="ov hide" id="ovGasto">
+  <form class="card" id="fGasto" novalidate>
+    <h2 id="gTitle">Registrar un gasto</h2>
+    <label for="gDate">Fecha</label><input id="gDate" type="date">
+    <label for="gCat">Tipo de gasto</label><select id="gCat"></select>
+    <label for="gMonto">Monto (MXN)</label><input id="gMonto" type="number" inputmode="decimal" min="0" step="1">
+    <label for="gDesc">Descripción <span class="note">(opcional)</span></label><input id="gDesc" maxlength="200" placeholder="Ej.: cambio de aceite y filtro">
+    <label for="gFoto">Foto del ticket <span class="note">(opcional)</span></label>
+    <input id="gFoto" class="vh" type="file" accept="image/*">
+    <label for="gFoto" class="fotobtn" id="gFotoBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>Tomar o elegir foto</label>
+    <div class="thumbs" id="gFotoPrev"></div>
+    <div id="gMsg" class="warn"></div>
+    <div class="row"><button type="button" id="gDel" style="color:var(--red)">Borrar</button><button type="button" id="gCancel">Cancelar</button><button type="submit" class="pri" style="margin:0" id="gOk">Guardar</button></div>
+  </form>
+</div>
+<div class="ov hide" id="ovBank">
+  <form class="card" id="fBank" novalidate>
+    <h2>Datos de pago</h2>
+    <label for="bBen">Beneficiario</label><input id="bBen" maxlength="120">
+    <label for="bClabe">CLABE</label><input id="bClabe" inputmode="numeric" maxlength="22">
+    <label for="bInst">Banco o institución</label><input id="bInst" maxlength="80">
+    <label for="bCel">Celular para transferir (Dimo)</label><input id="bCel" inputmode="tel" maxlength="20">
+    <label for="bWa">WhatsApp de Fernando <span class="note">(para el botón de mensaje de Marco)</span></label><input id="bWa" inputmode="tel" maxlength="20" placeholder="Si lo dejas vacío se usa el celular de arriba">
+    <label for="bNota">Nota para el chofer <span class="note">(opcional)</span></label><input id="bNota" maxlength="200" placeholder="Ej.: manda captura del comprobante por WhatsApp">
+    <div id="bMsg" class="warn"></div>
+    <div class="row"><button type="button" id="bCancel">Cancelar</button><button type="submit" class="pri" style="margin:0">Guardar</button></div>
+  </form>
+</div>
+
+<script src="js/base.js"></script>
+<script src="js/chofer.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/fotos.js"></script>
+<script src="js/pagos.js"></script>
+<script src="js/finanzas.js"></script>
+<script src="js/anual.js"></script>
+<script src="js/graficas.js"></script>
+<script src="js/edicion.js"></script>
+<script src="js/inicio.js"></script>
+<script src="js/instalar.js"></script>
+<script src="js/ensayo.js"></script>
+</body>
+</html>

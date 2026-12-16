@@ -1,0 +1,5 @@
+#beta{background:#202124;color:white;padding:8px 14px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;font-size:15px}
+#beta b{color:#ffdf80;letter-spacing:.06em}
+#beta button{font:inherit;font-weight:700;min-height:40px;padding:7px 11px;background:#fff;color:#202124;border:0;border-radius:7px}
+#beta #limpiar{background:transparent;border:1px solid #aaa;color:white}
+@media(max-width:620px){#beta span{text-align:center;width:100%}}
