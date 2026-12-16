@@ -1,4 +1,4 @@
-const cacheName='taxi31-ensayo-141fbed86d338a97';
+const cacheName='taxi31-ensayo-db-3';
 const assets=[
   "./apple-touch-icon.png",
   "./css/base.css",

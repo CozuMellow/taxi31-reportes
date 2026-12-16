@@ -170,11 +170,13 @@ async function savePaid(e) {
   const uid = $('pDrv').value, p = pendOf(uid), f = $('pDate').value, metodo = $('pMet').value, detalle = mixPaid();
   if (!validDate(f)) { $('pMsg').textContent = 'Elige una fecha válida.'; return; }
   $('pOk').disabled = true;
-  try { for (const [d] of p) await db.doc('reportes/' + uid + '/dias/' + d).update({pagado: true, pagadoEl: f, metodo, detalle: detalle || null});
-    for (const c of cuotasPend(uid)) await db.doc('reportes/' + uid + '/cuotas/' + c.id).update({descontada: true, descontadaEl: f});
-    if (avisoRef) { await db.doc('reportes/' + avisoRef.uid + '/avisos/' + avisoRef.id).update({estado: 'confirmado', confirmado: new Date().toISOString()}); avisoRef = null; }
-    $('ovPay').classList.add('hide'); }
-  catch { $('pMsg').textContent = 'No se pudieron marcar todos. Intenta otra vez.'; }
-  $('pOk').disabled = false;
+  try {
+    const ops=p.map(([d])=>({k:'reportes/'+uid+'/dias/'+d,op:'update',v:{pagado:true,pagadoEl:f,metodo,detalle:detalle||null}}));
+    for(const c of cuotasPend(uid))ops.push({k:'reportes/'+uid+'/cuotas/'+c.id,op:'update',v:{descontada:true,descontadaEl:f}});
+    if(avisoRef)ops.push({k:'reportes/'+avisoRef.uid+'/avisos/'+avisoRef.id,op:'update',v:{estado:'confirmado',confirmado:new Date().toISOString()}});
+    if(!ops.length){$('pMsg').textContent='Sin entregas pendientes.';return}
+    await db.batch(ops);
+    avisoRef=null;$('ovPay').classList.add('hide');
+  } catch { $('pMsg').textContent='No se pudo confirmar la entrega. Recarga para comprobar el saldo.'; }
+  finally { $('pOk').disabled=false; }
 }
-

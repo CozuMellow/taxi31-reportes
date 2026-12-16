@@ -1,14 +1,11 @@
-# Taxi 31 · Ensayo privado
+# Taxi 31 · Base privada de ensayo
 
-La carpeta `ensayo/` es la única que se publica para pruebas. Los archivos de la raíz corresponden a la aplicación original. No publiques la raíz como ensayo. Los iconos se copiaron del taxi. Al comparar sus huellas con las imágenes de Tours y la guía no hubo coincidencias.
+El sitio privado tiene su propio servidor y almacenamiento. La carpeta ensayo es el cliente. El servidor, migraciones y pruebas se encuentran en base-ensayo. Los documentos se guardan en DB y las fotos en BUCKET. No compartir con el chofer ni usar información real. Ambas vistas son simulaciones para la cuenta titular. Cambiar entre vistas vuelve a leer los datos. Borrar prueba elimina el conjunto de ensayo de esta cuenta en todos sus dispositivos.
 
-El adaptador de sesión permite alternar entre dueño y chofer con datos ficticios en la misma pestaña. Reiniciar solo borra la prueba. Los roles son una simulación local y no protegen datos reales. Evita datos personales, recibos reales o cuentas bancarias. El tipo de cambio es manual. No conecta a Firebase ni envía mensajes.
+El servidor usa la identidad autenticada del sitio. La copia de GitHub deja el identificador del titular en ceros y deniega el acceso por defecto. La configuración del titular se conserva en el servidor privado. Para validar sin datos reales ejecuta `node tests/taxi.cjs`. Para probar el servidor en una copia temporal de base-ensayo coloca una copia del cliente en public y ejecuta `node build.cjs` y `node test.mjs taxi`. La prueba sustituye la huella por una de ejemplo y usa SQLite en memoria. No publiques la raíz del repositorio como ensayo.
 
-Los scripts clásicos dependen del orden de index.html. Comparten estado en js/base.js. Las vistas están en chofer.js y panel.js. Pagos, finanzas, fotos, edición, resumen anual y gráficas tienen archivos propios. Para actualizar desde la raíz ejecuta `python3 scripts/cache-ensayo.py` y `node tests/taxi.cjs` con Node 22 o posterior. Publica la carpeta completa bajo un origen separado.
+Las entregas actualizan días, descuentos y aviso en una operación. Las versiones antiguas se rechazan. Ante un conflicto, recarga y revisa los registros antes de reintentar. Las fotos y los registros se guardan en operaciones separadas. El ensayo requiere conexión, admite 1 500 000 bytes de datos estructurados por cuenta y no reemplaza la contabilidad real.
 
-## Revisión del código base del 16 de diciembre de 2026
+## Firebase
 
-- Las reglas de Firestore del repositorio conceden escritura general sobre el árbol del chofer autorizado. Reservar al dueño las confirmaciones, revisiones y liquidaciones. Probar las reglas por rol en un emulador antes de desplegarlas. No se consultó la configuración activa.
-- Al editar un reporte liquidado la sustitución completa podía perder el detalle del pago. En ensayo se conserva al mantenerlo pagado y el chofer no puede sobrescribirlo.
-- Las entregas actualizan varios documentos por separado. Conviene agrupar las escrituras para evitar confirmaciones parciales ante un corte de conexión. Los gastos se guardan juntos y dos ediciones simultáneas pueden sobrescribirse. Probar concurrencia en una base aislada.
-- La caché del ensayo contiene solo recursos estáticos. Los registros usan almacenamiento de sesión con espacio limitado para fotos. La autenticación, el intercambio entre celulares y la sincronización real quedan fuera de esta prueba.
+La propuesta en seguridad/firestore.ensayo.rules se dejó sin desplegar. Las reglas originales de la raíz siguen sin cambios. Antes de migrar hay que validar en el emulador la compatibilidad con registros antiguos, permisos del chofer, fotos, cuotas, correcciones, revisión de cambios, entregas y revocación de accesos. Adaptar también la interfaz de producción para limitar las correcciones de reportes liquidados y el borrado de cuotas. El acceso por enlace de la aplicación original no se ha migrado.

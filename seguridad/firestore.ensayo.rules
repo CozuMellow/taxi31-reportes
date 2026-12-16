@@ -1,0 +1,101 @@
+rules_version = '2';
+// Reglas de seguridad de Taxi 31 Reportes.
+// Candidato de ensayo. Validar en emulador antes de cualquier despliegue.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.uid == '8RBMogL8dNZo5Ma2YQ6EonRiV722';
+    }
+    function claveMarco() {
+      return get(/databases/$(database)/documents/privado/choferes).data.marco;
+    }
+    function isMarco() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/accesos/$(request.auth.uid))
+        && get(/databases/$(database)/documents/accesos/$(request.auth.uid)).data.clave == claveMarco();
+    }
+
+    // La clave secreta de la liga de Marco: solo el dueño.
+    match /privado/{d} {
+      allow read, write: if isOwner();
+    }
+
+    // Cada celular que abre la liga de Marco registra aquí la clave que usó.
+    match /accesos/{uid} {
+      allow read: if isOwner() || (request.auth != null && request.auth.uid == uid);
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.clave is string
+        && request.resource.data.clave == claveMarco();
+      allow delete: if isOwner();
+    }
+
+    // Datos de pago: Marco los lee, solo el dueño los cambia.
+    match /ajustes/{d} {
+      allow read: if isOwner() || (d in ['cuotas','cambio','minimo','pago'] && isMarco());
+      allow write: if isOwner();
+    }
+
+    function choferPropio(id) {
+      return id == 'marco' && isMarco();
+    }
+    function importe(n) {
+      return n is number && n >= 0 && n <= 10000000;
+    }
+    function reporteValido(fecha) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['fecha','turno','libre','monto','pesos','gasolina','tc','sinGas','comentario','fotos','gasFoto','cambios','revisado','creado','editado','por','leido','pagado','pagadoEl','metodo'])
+        && d.por == 'marco' && d.fecha == fecha
+        && fecha.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && importe(d.monto) && importe(d.pesos) && importe(d.gasolina)
+        && d.pagado == false && d.pagadoEl == null && d.metodo == null
+        && d.comentario is string && d.comentario.size() <= 5000
+        && d.fotos is list && d.cambios is list && d.cambios.size() <= 10
+        && (!('libre' in d) || (d.libre in ['descanso','incapacidad','otro']
+          && d.monto == 0 && d.pesos == 0 && d.gasolina == 0));
+    }
+    match /reportes/{id} {
+      allow read: if isOwner() || choferPropio(id);
+      allow create, update: if isOwner() || (choferPropio(id)
+        && request.resource.data.keys().hasOnly(['ultimo','actualizado'])
+        && request.resource.data.ultimo is string && request.resource.data.actualizado is string);
+      allow delete: if isOwner();
+      match /{sub}/{item} {
+        allow read, write: if isOwner();
+        allow read: if choferPropio(id) && sub in ['dias','avisos','cuotas','fotos'];
+      }
+      match /dias/{fecha} {
+        allow create: if choferPropio(id) && reporteValido(fecha)
+          && request.resource.data.leido == false && request.resource.data.cambios.size() == 0;
+        allow update: if choferPropio(id) && resource.data.pagado == false
+          && reporteValido(fecha) && request.resource.data.creado == resource.data.creado
+          && (request.resource.data.leido == false || resource.data.leido == true)
+          && (request.resource.data.revisado == false ||
+              (resource.data.revisado == true && !request.resource.data.diff(resource.data)
+                .affectedKeys().hasAny(['monto','pesos','gasolina','tc','comentario','turno','libre','fotos','gasFoto','sinGas'])))
+          && (!('libre' in request.resource.data) || 'libre' in resource.data);
+        allow delete: if choferPropio(id) && resource.data.pagado == false
+          && resource.data.libre in ['descanso','incapacidad','otro'];
+      }
+      match /avisos/{item} {
+        allow create: if choferPropio(id)
+          && request.resource.data.keys().hasOnly(['monto','pesos','metodo','ref','comprobante','fecha','creado','por','estado'])
+          && request.resource.data.por == 'marco' && request.resource.data.estado == null
+          && importe(request.resource.data.monto) && importe(request.resource.data.pesos)
+          && request.resource.data.comprobante is string;
+      }
+      match /cuotas/{item} {
+        allow create: if choferPropio(id)
+          && request.resource.data.keys().hasOnly(['tipo','monto','fecha','foto','creado','por','descontada','visto'])
+          && request.resource.data.por == 'marco' && request.resource.data.descontada == false
+          && request.resource.data.visto == false && request.resource.data.tipo in ['semanal','defuncion']
+          && importe(request.resource.data.monto) && request.resource.data.foto is string;
+      }
+      match /fotos/{item} {
+        allow create: if choferPropio(id)
+          && request.resource.data.keys().hasOnly(['img','fecha','creado','tipo'])
+          && request.resource.data.img is string && request.resource.data.img.size() < 1000000
+          && request.resource.data.img.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$');
+      }
+    }
+  }
+}
