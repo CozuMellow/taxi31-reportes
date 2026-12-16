@@ -13,8 +13,9 @@ App web (GitHub Pages: https://cozumellow.github.io/taxi31-reportes/) para que M
 - Fernando NO es chofer: todo se registra a nombre de Marco (`chIds()` excluye al dueño).
 - Marco empezó a entregar reportes el 13 dic 2026 (`INICIO`). Antes de esa fecha no hay atrasados.
 - Reporte atrasado: día pasado sin reporte ni aviso de descanso; el de hoy pasa a atrasado a las 10 pm (`REC_LIMITE`).
-- Mínimo diario (`ajustes/minimo` {usd, hist[{desde,usd}]}): domingos y días de turno sin mínimo. Un cambio aplica solo de hoy en adelante; NUNCA recalcular días pasados.
+- Mínimo diario (`ajustes/minimo` {usd, hist[{desde,usd}]}): domingos y días de turno sin mínimo; el día semilibre tiene su propio mínimo (`ajustes/semilibre` {usd, hist[{desde,usd}]}, en USD, 0 = sin mínimo; por ahora 0). Un cambio aplica solo de hoy en adelante; NUNCA recalcular días pasados.
 - Turno: en esos días Marco no puede trabajar los cruceros; lo marca en su reporte (`turno`). Sin mínimo por ahora; falta acordar uno (probablemente en pesos). Suele tocar cada 6 días (sin confirmar, no automatizar). En la app no se explica lo de los cruceros.
+- Semilibre (`semilibre`): el día después del turno; Marco lo elige en su reporte (Normal / Turno / Semilibre, excluyentes). Su mínimo lo cambia Fernando desde el panel; falta acordarlo (puede que sea en pesos).
 - Dinero: NO convertir dólares a pesos en ganancias. Mostrar USD y MXN por separado. Ganancia bruta = lo que entró; ganancia neta = USD igual y a los pesos se les restan cuotas + otros gastos. La gasolina es solo de control (no se resta). Las gráficas sí convierten pesos a USD solo para dibujar.
 - Colores: dólares en verde (`--pes`), pesos en blanco/tinta. Rojo de marca `--y` (#d71920). Ojo: `--red` en realidad es ámbar.
 - Entregas: lunes y jueves, efectivo o transferencia. Cada reporte muestra "💵 Entregado" o "⏳ Por entregar".
@@ -27,7 +28,7 @@ App web (GitHub Pages: https://cozumellow.github.io/taxi31-reportes/) para que M
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`: app instalable (service worker: red primero, caché si no hay señal).
 
 ## Datos (Firestore)
-- `reportes/{uid}/dias/{AAAA-MM-DD}`: monto (USD), pesos, tc, gasolina, sinGas, gasFoto, fotos[], comentario, turno (sí/no), libre (descanso/incapacidad/no trabajó), pagado, pagadoEl, metodo, cambios[].
+- `reportes/{uid}/dias/{AAAA-MM-DD}`: monto (USD), pesos, tc, gasolina, sinGas, gasFoto, fotos[], comentario, turno (sí/no), semilibre (sí/no), libre (descanso/incapacidad/no trabajó), pagado, pagadoEl, metodo, cambios[].
 - `reportes/{uid}/fotos/{id}`, `/cuotas` (semanal y defunción; montos en `ajustes/cuotas`), `/avisos` (transferencias).
 - `ajustes/cambio`, `ajustes/pago`, `ajustes/minimo`, `ajustes/cuotas` {semanal, defuncion}: montos editables por el dueño (por defecto 350 y 150); cada cuota guarda su monto al registrarse y no se recalcula; `privado/gastos`, `privado/gf_*`, `privado/choferes`.
 
