@@ -158,6 +158,77 @@ pre,.scroll{overflow-x:auto}
 @media(prefers-reduced-motion:no-preference){.ok,.kpi b{animation:in .4s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+body:has(#vOwner:not(.hide))>header{display:none}
+body:has(#vOwner:not(.hide))>main{padding:8px max(10px,3vw) calc(92px + env(safe-area-inset-bottom))}
+#vOwner{--txgreen:light-dark(#096b49,#81e2b4);--txwarm:light-dark(#fff0d6,#392d1c);--txamber:light-dark(#784604,#ffda9e);gap:10px;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+#vOwner [hidden]{display:none!important}
+#vOwner .txGroup{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#vOwner .sep{margin:8px 0}
+#vOwner .txUI{font:14px/1.3 system-ui,sans-serif;color:var(--ink)}
+#vOwner .txUI button{font:inherit;font-weight:600;padding:6px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:13px;overflow-wrap:anywhere}
+#vOwner .txUI button:hover{filter:brightness(.95)}
+#vOwner .txUI svg{width:18px;height:18px;flex:none}
+#vOwner .txUI small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+#vOwner .txRow{display:flex;gap:7px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#vOwner .txHead{max-width:800px;width:100%;margin:auto}
+#vOwner .txSign{color:white;background:#d71936;padding:6px 11px;border-radius:12px;font:bold italic 23px/1.15 system-ui}
+#vOwner .txSign:after{content:"";display:block;height:4px;background:repeating-linear-gradient(90deg,white 0 4px,transparent 4px 8px)}
+#vOwner .txHead b{font-size:17px;letter-spacing:-.5px}
+#vOwner .txHead button{min-width:42px}
+#vOwner .txTools{margin-top:6px}
+#vOwner .txTools button:first-child{flex:1}
+#vOwner .txHome{max-width:800px;width:100%;margin:auto;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#vOwner .txHome .txAlert{justify-content:flex-start;background:var(--txwarm);color:var(--txamber);padding:11px;text-align:left;border:0}
+#vOwner .txAlert small{color:inherit;margin-top:2px}
+#vOwner .txGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#vOwner .txGrid button{display:block;text-align:left;padding:10px 12px;border-radius:16px}
+#vOwner .txGrid b{display:block;font-size:19px;letter-spacing:-.5px;margin-top:5px}
+#vOwner .txGrid .txNet{background:radial-gradient(circle at 110% 70%,#ffffff09 0 24%,#ffffff12 24% 33%,transparent 33%),linear-gradient(115deg,#172631,#182029);color:white}
+#vOwner .txNet small{color:white}
+#vOwner .txNet b{color:#88edbd}
+#vOwner .txBox{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:12px}
+#vOwner .txActions{display:flex;gap:6px}
+#vOwner .txActions button{flex:1;font-size:13px;gap:4px}
+#vOwner .txActions button:first-child{background:#c41530;color:white;border:0}
+#vOwner .txPeriods{display:flex;background:var(--bg);border-radius:11px;padding:3px;margin:9px 0}
+#vOwner .txPeriods button{background:transparent;border:0;flex:1;font-size:12px;min-height:37px;padding:2px}
+#vOwner .txPeriods button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002;color:var(--ink)}
+#vOwner .txBars{display:flex;align-items:stretch;touch-action:pan-y}
+#vOwner .txBars button{flex:1;flex-direction:column;justify-content:flex-end;gap:5px;padding:3px 0;border:0;font-size:11px;background:transparent}
+#vOwner .txBars i{width:min(62%,38px);border-radius:6px 6px 2px 2px;background:var(--txgreen);opacity:.75}
+#vOwner .txBars .txPeak i{opacity:1}
+#vOwner .txBars small{font-size:11px}
+#vOwner .txFoot{display:flex;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,800px);padding:6px 2px calc(7px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:6;box-shadow:0 -3px 15px #00000008}
+#vOwner .txFoot button{flex:1;flex-direction:column;font-size:11px;border:0;color:var(--mute);border-radius:0;padding:5px 0;background:none}
+#vOwner .txFoot button[aria-current]{color:var(--yd);font-weight:750}
+#vOwner .txDetail{border:0;background:var(--card);color:var(--ink);width:min(94%,580px);max-height:90dvh;padding:16px;border-radius:20px}
+#vOwner .txDetail::backdrop{background:#080e1daa}
+#vOwner .txDetail .txRow{padding:7px 0}
+#vOwner .txDetail .txLine{padding:12px 0;border-bottom:1px solid var(--line)}
+#vOwner .txDetail button{margin-top:5px}
+#vOwner .txDetail .txBars i{max-height:36dvh}
+#vOwner .txCompare{height:8px;background:var(--line);border-radius:5px;margin-bottom:10px}
+#vOwner .txCompare i{display:block;height:100%;border-radius:5px;background:var(--txgreen)}
+#vOwner #drvBar{margin:0}
+#vOwner .txFilter:has(>.hide){display:none}
+@media(min-width:760px){#vOwner .txGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:365px){#vOwner .txGrid button{padding:8px}#vOwner .txGrid b{font-size:16px}#vOwner .txActions button{font-size:12px;padding:4px}#vOwner .txBox{padding:8px}#vOwner .txHead b{font-size:15px}}
+@media(max-width:300px){#vOwner .txActions button{flex-direction:column}#vOwner .txGrid small,#vOwner .txFoot button{font-size:10px}}
+#vOwner:not([data-page="ajustes"])>.card{display:none}
+#vOwner .txShort{display:flex;gap:8px;flex-wrap:wrap}
+#vOwner .txShort button{flex:auto}
+#vOwner .txGrid button>span{display:block;font-size:14px}
+#vOwner .txGrid button{overflow-wrap:anywhere}
+#vOwner .txHome button{margin:0}
+#vOwner .txFilter select{width:auto}
+#vOwner .txUI .txGrid small.txRow{display:flex}
+#vOwner .txBars button{font-variant-numeric:tabular-nums}
+#vOwner .txUI button:focus-visible{outline:3px solid var(--yd);outline-offset:2px}
+#vOwner .txDetail button{width:100%}
+#vOwner .txDetail button[data-tx=close]{width:44px}
+#vOwner .txDetail .txBars button,#vOwner .txDetail .txPeriods button,#vOwner .txDetail button[data-tx=unit]{width:auto}
+</style>
 </head>
 <body>
 <header>
@@ -261,7 +332,15 @@ pre,.scroll{overflow-x:auto}
 
   <!-- VISTA DUEÑO -->
   <section id="vOwner" class="stackv hide">
-    <div class="toolbar" id="drvBar">
+
+    <div id="txHeader" class="txUI txHead"></div>
+    <div id="txHome" class="txUI txHome" data-zone="inicio"></div>
+    <nav id="txNav" class="txUI txFoot" aria-label="Panel del propietario"></nav>
+    <dialog id="txDialog" aria-label="Detalle del panel" class="txUI txDetail"></dialog>
+    <div class="txUI txShort" data-zone="avisos" hidden><button type="button" data-tx="oPaid">Registrar entrega</button><button type="button" data-tx="gastos">Ver cuotas</button></div>
+    <div class="txUI txShort" data-zone="graficas historial" hidden><button type="button" data-tx="resumen">Resúmenes</button><button type="button" data-tx="avisos">Entregas y avisos</button></div>
+    <div class="txUI txShort" data-zone="resumen" hidden><button type="button" data-tx="graficas">Ver gráficas</button><button type="button" data-tx="historial">Ver reportes</button></div>
+<div class="txGroup" data-zone="historial" hidden>    <div class="toolbar" id="drvBar">
       <div><label for="oDrv">Chofer</label><select id="oDrv"></select></div>
       <button id="oPaid" type="button">✓ Registrar entrega recibida</button>
       <button id="oGasto" type="button">− Registrar un gasto</button>
@@ -269,14 +348,18 @@ pre,.scroll{overflow-x:auto}
       <button id="oCsv" type="button">Copiar datos (CSV)</button>
       <span id="oCsvMsg" class="note"></span>
     </div>
-    <form class="tcbar" id="fTc" novalidate><span id="oTcInfo">Tipo de cambio para sumar los pesos:</span><span id="oTcMan" class="tcman"><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button></span><button type="button" class="rowbtn" id="oTcProp">Usar mi propio tipo de cambio</button><button type="button" class="rowbtn hide" id="oTcSJ">Volver a San Jorge</button><span class="note" id="oTcMsg"></span></form>
+</div>
+<div class="txGroup" data-zone="ajustes" hidden>    <form class="tcbar" id="fTc" novalidate><span id="oTcInfo">Tipo de cambio para sumar los pesos:</span><span id="oTcMan" class="tcman"><label for="oTc">1 USD =</label><input id="oTc" type="number" inputmode="decimal" min="1" step="0.01"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button></span><button type="button" class="rowbtn" id="oTcProp">Usar mi propio tipo de cambio</button><button type="button" class="rowbtn hide" id="oTcSJ">Volver a San Jorge</button><span class="note" id="oTcMsg"></span></form>
     <form class="tcbar" id="fMin" novalidate><span>Mínimo por día de reporte: <strong id="oMinV">$35 USD</strong> <span class="note"><span id="oMinH"></span> · domingos y días de turno sin mínimo. Un cambio aplica desde hoy; los días anteriores conservan su mínimo.</span></span><span id="oMinEd" class="tcman hide"><label for="oMin">Nuevo mínimo $</label><input id="oMin" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><span>USD</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oMinX">Cancelar</button></span><button type="button" class="rowbtn" id="oMinB">Cambiar mínimo</button><button type="button" class="rowbtn" id="oMinHB" aria-expanded="false">Ver historial</button><span class="note" id="oMinMsg"></span><div id="oMinHist" class="hide" style="flex-basis:100%"></div></form>
     <form class="tcbar" id="fCuo" novalidate><span>Cuotas del sindicato: semanal <strong id="oCuoS">$350 MXN</strong> · defunción <strong id="oCuoD">$150 MXN</strong> <span class="note">Un cambio aplica a las cuotas que se registren desde hoy; las ya registradas conservan su monto.</span></span><span id="oCuoEd" class="tcman hide" style="flex-wrap:wrap;max-width:100%"><label for="oCuoSi">Semanal $</label><input id="oCuoSi" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><label for="oCuoDi">Defunción $</label><input id="oCuoDi" type="number" inputmode="decimal" min="1" step="1" style="width:90px"><span>MXN</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oCuoX">Cancelar</button></span><button type="button" class="rowbtn" id="oCuoB">Cambiar cuotas</button><span class="note" id="oCuoMsg"></span></form>
     <form class="tcbar" id="fSemi" novalidate><span>Mínimo de día semilibre: <strong id="oSemiV">sin mínimo</strong> <span class="note">Es el día después del turno. Un cambio aplica desde hoy; los días anteriores conservan el suyo.</span></span><span id="oSemiEd" class="tcman hide" style="flex-wrap:wrap;max-width:100%"><label for="oSemi">Nuevo mínimo $</label><input id="oSemi" type="number" inputmode="decimal" min="0" step="1" style="width:90px"><span>USD</span><button type="submit" class="rowbtn">Guardar</button><button type="button" class="rowbtn" id="oSemiX">Cancelar</button><span class="note" style="flex-basis:100%">Pon 0 si no hay mínimo.</span></span><button type="button" class="rowbtn" id="oSemiB">Cambiar mínimo</button><span class="note" id="oSemiMsg"></span></form>
-    <div id="oFix" class="hide"></div>
+</div>
+<div class="txGroup" data-zone="avisos" hidden>    <div id="oFix" class="hide"></div>
     <div class="card hide" id="oFer" style="border-left:8px solid var(--y)"></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="sep">📌 Pendientes y avisos</div>
+</div>
+<div class="txGroup" data-zone="graficas" hidden>    <div class="kpis" id="kpis"></div>
+</div>
+<div class="txGroup" data-zone="avisos" hidden>    <div class="sep">📌 Pendientes y avisos</div>
     <div class="card hide" id="oAtr" style="border-left:8px solid var(--y)"></div>
     <div class="grid2">
       <div class="card">
@@ -288,7 +371,8 @@ pre,.scroll{overflow-x:auto}
         <div id="cms" style="max-height:420px;overflow:auto"></div>
       </div>
     </div>
-    <div class="sep">📊 Gráficas</div>
+</div>
+<div class="txGroup" data-zone="graficas" hidden>    <div class="sep">📊 Gráficas</div>
     <div class="card">
       <h2 style="margin:0 0 10px">Entradas</h2>
       <div class="seg full tabs" id="entModo" role="group" aria-label="Ver entradas por"><button type="button" data-em="dia" aria-pressed="true">Día</button><button type="button" data-em="sem" aria-pressed="false">Semana</button><button type="button" data-em="mes" aria-pressed="false">Mes</button><button type="button" data-em="ano" aria-pressed="false">Año</button></div>
@@ -313,7 +397,8 @@ pre,.scroll{overflow-x:auto}
       <p class="note">Por año (hasta 6 años). Toca una barra para ver las cantidades.</p>
       </div>
     </div>
-    <div class="sep">💸 Gastos y ganancia</div>
+</div>
+<div class="txGroup" data-zone="gastos" hidden>    <div class="sep">💸 Gastos y ganancia</div>
     <div class="card" id="oEgr">
       <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Egresos y ganancia</h2><button type="button" class="rowbtn" id="oGasto2">− Registrar un gasto</button></div>
       <p class="note" style="margin-top:4px">Egresos = cuotas del sindicato + los gastos que registras tú. La gasolina que anota Marco es solo de control y no se resta. Los dólares y los pesos se muestran por separado, sin convertir: los egresos se restan de los pesos. Aquí se cuentan todos los choferes.</p>
@@ -343,7 +428,8 @@ pre,.scroll{overflow-x:auto}
       <div class="kpis" id="cuKpis" style="margin-bottom:12px"></div>
       <ul class="list" id="oCuo"></ul>
     </div>
-    <div class="sep">🗂️ Resúmenes</div>
+</div>
+<div class="txGroup" data-zone="resumen" hidden>    <div class="sep">🗂️ Resúmenes</div>
     <div class="card">
       <h2 id="resTit">Resumen por mes</h2>
       <div class="seg full tabs" id="resModo" role="group" aria-label="Ver resumen por"><button type="button" data-rm="sem" aria-pressed="false">Semana</button><button type="button" data-rm="mes" aria-pressed="true">Mes</button></div>
@@ -356,17 +442,20 @@ pre,.scroll{overflow-x:auto}
       <div id="yKpis" style="margin-bottom:18px"></div>
       <h3 style="font-size:20px;margin-bottom:8px">Todos los años</h3><div class="scroll"><table id="tYear" class="stack"></table></div>
     </div>
-    <div class="sep">⚙️ Registros y ajustes</div>
+</div>
+<div class="txGroup" data-zone="historial" hidden>    <div class="sep">Reportes</div>
     <div class="card">
       <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">Récord de reportes</h2>
         <div><label for="oMonth">Mes</label><select id="oMonth"></select></div></div>
       <table class="stack" id="tAll"></table>
     </div>
-    <div class="card">
+</div>
+<div class="txGroup" data-zone="ajustes" hidden>    <div class="card">
       <div class="toolbar" style="justify-content:space-between;margin:0"><h2 style="margin:0">Datos de pago</h2><button id="oBank" type="button" class="rowbtn">Editar</button></div>
       <p class="note" style="margin-top:4px">Marco los ve en su vista para depositarte o transferirte.</p>
       <dl class="pay" id="oPayList"></dl>
     </div>
+</div>
   </section>
 </main>
 
@@ -1056,6 +1145,7 @@ function renderOwner() {
   const cms = rs.filter(r => r.comentario || r.fotos.length).concat(ls).sort((a, b) => b.f.localeCompare(a.f)).slice(0, 60);
   $('cms').innerHTML = cms.length ? cms.map(r => `<div class="cm ${r.leido ? '' : 'new'}"><div class="note">${esc(nice(r.f))}${ids.length > 1 ? ' · ' + esc(nm(r.uid)) : ''} · ${r.libre ? libTag(r.libre) + ' no trabajó' : esc(amt(r.monto, r.pesos))}</div>${r.comentario ? `<p>${esc(r.comentario)}</p>` : ''}${r.fotos.length ? `<div class="thumbs" style="margin:6px 0 8px">${r.fotos.map(id => `<button type="button" class="thb" data-foto="${esc(r.uid)}|${esc(id)}" aria-label="Ver foto"><img class="th" alt=""></button>`).join('')}</div>` : ''}${r.leido ? '<span class="note">Leído</span>' : `<button class="rowbtn" data-read="${esc(r.uid)}|${esc(r.f)}">Marcar como leído</button>`}</div>`).join('') : '<p class="note">Cuando Marco escriba algo, mande fotos del taxi o avise un día de descanso o incapacidad, lo verás aquí.</p>';
   loadThumbs($('cms'));
+  txRender();
 }
 function fmtWhen(iso) { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('es-MX', {weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}); }
 function diffTxt(c) {
@@ -1848,6 +1938,111 @@ async function copyCsv() {
   catch { $('oCsvMsg').textContent = 'Tu navegador no permitió copiar.'; }
   setTimeout(() => $('oCsvMsg').textContent = '', 4000);
 }
+// Panel del propietario. Reutiliza los registros, cálculos y formularios de la app.
+let txPage='inicio', txPeriod=1, txMx=false, txPrivate=false, txStart=null;
+const txPages=['inicio','graficas','gastos','historial','ajustes','avisos','resumen'];
+const txTitles=['Inicio','Gráficas','Gastos','Historial','Ajustes','Pendientes','Resúmenes'];
+function txIcon(key){
+ const path={inicio:'M3 10L12 3L21 10V21H15V14H9V21H3Z',graficas:'M4 20V12H7V20ZM11 20V4H14V20ZM18 20V9H21V20Z',gastos:'M20 7H4Q2 7 3 4L17 2V7M3 6V20H21V7M21 12H15V16H21',historial:'M3 11A9 9 0 1 1 5 18M3 5V11H9M12 7V12L16 15',ajustes:'M3 6H8M12 6H21M3 17H14M18 17H21M8 3H12V9H8ZM14 14H18V20H14Z',eye:'M2 12Q12 -3 22 12Q12 27 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0',next:'M9 5L16 12L9 19',add:'M12 4V20M4 12H20',compare:'M3 7H21L16 2M21 17H3L8 22',up:'M3 17L10 10L14 14L21 6M14 6H21V13',expand:'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',close:'M5 5L19 19M19 5L5 19',car:'M3 17V10L6 4H18L21 10V17H3ZM3 10H21M6 13H8M16 13H18M5 17V20M19 17V20',theme:'M21 14A9 9 0 1 1 10 3A8 8 0 0 0 21 14Z',bell:'M4 17H20L18 13V9A6 6 0 0 0 6 9V13ZM10 20Q12 23 14 20'};
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="'+path[key]+'"/></svg>';
+}
+const txBtn=(k,s,c='',label='')=>'<button type="button" data-tx="'+k+'" class="'+c+'" '+(label?'aria-label="'+label+'"':'')+'>'+s+'</button>';
+const txCash=(v,u)=>(txPrivate?'•••':(v<0?'−':'')+money(Math.abs(v)))+' '+u;
+const txDual=(u,m)=>'<b>'+txCash(u,'USD')+'</b><span>'+txCash(m,'MXN')+'</span>';
+const txLine=(s,v)=>'<div class="txRow txLine"><span>'+s+'</span><strong>'+v+'</strong></div>';
+const txSpan=(a,b)=>nice(a)+(a===b?'':' – '+nice(b));
+function txBuckets(){
+ const t=today(),day=txPeriod<2,n=[4,7,4,5][txPeriod],rs=rows();
+ return Array.from({length:n},(_,j)=>{
+  const i=j-n+1;
+  let a,b,label;
+  if(day){a=b=addDays(t,i);label=DIA[parse(a).getDay()].slice(0,3)}
+  else if(txPeriod===2){a=addDays(monday(t),7*i);b=i?addDays(a,6):t;label=parse(a).getDate()+' '+MES[parse(a).getMonth()].slice(0,3)}
+  else{const d=parse(t);d.setDate(1);d.setMonth(d.getMonth()+i);a=ymd(d);label=MES[d.getMonth()].slice(0,3);d.setMonth(d.getMonth()+1);b=i?addDays(ymd(d),-1):t}
+  const r=rs.filter(x=>x.f>=a&&x.f<=b);
+  return {a,b,label,r,u:r.reduce((s,x)=>s+x.monto,0),m:r.reduce((s,x)=>s+x.pesos,0)};
+ });
+}
+function txChart(big=false){
+ const groups=txBuckets(),values=groups.map(g=>txMx?g.m:g.u),max=Math.max(0,...values);
+ const btns=['4 días','7 días','Semanas','Meses'].map((v,i)=>'<button type="button" data-tx="period'+i+'" aria-pressed="'+(i===txPeriod)+'">'+v+'</button>').join('');
+ return '<div class="txRow"><div style="flex:1"><strong>Ingresos'+(sel==='all'?'':' · '+esc(nm(sel)))+'</strong><small>'+txSpan(groups[0].a,today())+'</small></div>'+txBtn('unit',(txMx?'MXN':'USD')+txIcon('compare'))+(big?'':txBtn('expand',txIcon('expand'),'','Ampliar gráfica'))+'</div><div class="txPeriods">'+btns+'</div><div class="txBars">'+groups.map((g,i)=>{
+  const v=values[i],h=txPrivate?32:max?Math.round(v/max*(big?210:78)):0;
+  return txBtn('bar'+i,'<span>'+(txPrivate?'••':v.toLocaleString('es-MX',{maximumFractionDigits:2}))+'</span><i style="height:'+h+'px"></i><small>'+g.label+'</small>',!txPrivate&&max>0&&v===max?'txPeak':'');
+ }).join('')+'</div>';
+}
+function txRender(){
+ if(!amOwner)return;
+ const t=today(),wk=monday(t),f=finanzas(d=>d>=wk&&d<=t),rs=rows(),pend=rs.filter(r=>!r.pagado);
+ const ids=sel==='all'?chIds():[sel],cu=sumC(ids.flatMap(cuotasPend));
+ const alerts=ids.flatMap(id=>Object.values(drivers[id]?.avisos||{})).filter(a=>!a.estado).length;
+ const late=ids.filter(id=>id!==me).flatMap(atrasadosDe).length;
+ const fixes=rs.filter(r=>!r.revisado&&r.cambios.length).length;
+ const msgs=rs.concat(libres()).filter(r=>!r.leido&&(r.comentario||r.fotos?.length||r.libre)).length;
+ const todo=[alerts&&'Transferencias por revisar',late&&'Reportes atrasados',fixes&&'Correcciones pendientes',pend.length&&'Entrega pendiente',msgs&&'Mensajes nuevos',cu&&'Cuotas pendientes'].filter(Boolean);
+ const title=txTitles[txPages.indexOf(txPage)];
+ $('txHeader').innerHTML='<div class="txRow"><div class="txSign">31</div><div style="flex:1"><b>Taxi 31 · '+(txPage==='inicio'?'Propietario':title)+'</b><small>'+txSpan(wk,t)+(sel==='all'?'':' · Filtro de reportes activo')+'</small></div>'+txBtn('eye',txIcon('eye')+(txPrivate?' Ver':''),'',txPrivate?'Mostrar importes':'Ocultar importes')+'</div><div class="txRow txTools">'+txBtn('marco',txIcon('car')+'Ver panel de Marco','','Ver panel de Marco')+txBtn('font','Aa','','Tamaño de letra')+txBtn('theme',txIcon('theme'),'','Cambiar tema')+'</div>';
+ const tile=(k,name,body,icon)=>txBtn(k,'<small class="txRow">'+name+txIcon(icon)+'</small>'+body,k==='net'?'txNet':'');
+ $('txHome').innerHTML=txBtn('avisos',txIcon('bell')+'<span style="flex:1"><strong>'+(todo[0]||'Entregas y avisos')+'</strong><small>'+pend.length+(pend.length===1?' reporte por entregar':' reportes por entregar')+(todo.length>1?' · '+(todo.length-1)+' temas más':'')+'</small></span>'+txIcon('next'),'txAlert')+
+ '<div class="txGrid">'+tile('income',sel==='all'?'Ingresos':'Ingresos totales',txDual(f.usd,f.mxn),'up')+tile('gastos',sel==='all'?'Gastos':'Gastos totales','<b>'+txCash(f.egr,'MXN')+'</b><small>Cuotas incluidas</small>','gastos')+tile('net',sel==='all'?'Ganancia neta':'Neto total',txDual(f.usd,f.netP),'graficas')+tile('avisos',sel==='all'?'Por entregar':'Por entregar · '+esc(nm(sel)),txDual(pend.reduce((s,r)=>s+r.monto,0),pend.reduce((s,r)=>s+r.pesos,0)-cu),'historial')+'</div>'+
+ '<div class="txBox">'+txChart()+'</div><div class="txActions">'+txBtn('add',txIcon('add')+'Gasto')+txBtn('compare',txIcon('compare')+'Comparar')+txBtn('historial',txIcon('historial')+'Reportes')+'</div>';
+ $('txNav').innerHTML=txPages.slice(0,5).map((p,i)=>txBtn(p,txIcon(p)+txTitles[i])).join('');
+ $('txNav').querySelector('[data-tx="'+(txPage==='avisos'?'inicio':txPage==='resumen'?'graficas':txPage)+'"]').setAttribute('aria-current','page');
+}
+function txGo(page){
+ $('txDialog').close();
+ txPage=page; document.getElementById('vOwner').dataset.page=page;
+ for(const el of $('vOwner').querySelectorAll('[data-zone]'))el.hidden=!el.dataset.zone.split(' ').includes(page);
+ txRender();window.scrollTo(0,0);
+}
+function txPopup(title,html){
+ const d=$('txDialog');
+ d.innerHTML='<div class="txRow"><strong>'+title+'</strong>'+txBtn('close',txIcon('close'),'','Cerrar')+'</div>'+html;
+ if(!d.open)d.showModal();
+}
+function txCompare(){
+ const b=today(),a=monday(b),prev=addDays(a,-7),end=addDays(b,-7);
+ const r=rows(),tot=(k,x,y)=>r.filter(d=>d.f>=x&&d.f<=y).reduce((s,d)=>s+d[k],0);
+ txPopup('Ingresos · mismos días de la semana',['monto','pesos'].map((k,i)=>{
+  const m=i?'MXN':'USD',v=[tot(k,prev,end),tot(k,a,b)],max=Math.max(...v,1);
+  return '<h3>'+m+'</h3>'+v.map((n,j)=>txLine(j?txSpan(a,b):txSpan(prev,end),txCash(n,m))+'<div class="txCompare"><i style="opacity:'+(j?1:.5)+';width:'+100*n/max+'%"></i></div>').join('')+txLine('Diferencia',txCash(v[1]-v[0],m));
+ }).join('')+txBtn('resumen','Ver resúmenes'));
+}
+function txHandle(k){
+ if(k==='close')return $('txDialog').close();
+ if(k==='marco'&&txPrivate){txPopup('Importes ocultos',txBtn('eye','Mostrar importes'));return}
+ if(k==='marco'){document.querySelector('#views [data-view="chofer"]').click();window.scrollTo(0,0);return}
+ if(k==='theme'||k==='font')return $(k==='theme'?'tema':'letra').click();
+ if(k==='eye'){txPrivate=!txPrivate;txGo('inicio');return}
+ if(k==='unit'||k.startsWith('period')){
+  if(k==='unit')txMx=!txMx;else txPeriod=Number(k.slice(6));
+  txRender();if($('txDialog').open)txPopup('Gráfica ampliada',txChart(true));return
+ }
+ if(txPrivate&&k!=='inicio'){txPopup('Importes ocultos',txBtn('eye','Mostrar importes'));return}
+ if(txPages.includes(k))return txGo(k);
+ if(k==='oPaid')return $('oPaid').click();
+ if(k==='add')return $('oGasto').click();
+ if(k==='compare')return txCompare();
+ if(k==='expand')return txPopup('Gráfica ampliada',txChart(true));
+ if(k==='income'||k==='net'){
+  const t=today(),w=monday(t),f=finanzas(d=>d>=w&&d<=t);
+  txPopup(txSpan(w,t),txLine('Ingresos',txCash(f.usd,'USD')+' · '+txCash(f.mxn,'MXN'))+txLine('Cuotas',txCash(f.cuo,'MXN'))+txLine('Otros gastos',txCash(f.otr,'MXN'))+txLine('Ganancia neta',txCash(f.usd,'USD')+' · '+txCash(f.netP,'MXN'))+txLine('Gasolina · solo registro',txCash(f.gas,'MXN'))+txBtn('resumen','Ver resúmenes'));return
+ }
+ if(k.startsWith('bar')){
+  const g=txBuckets()[Number(k.slice(3))];if(!g)return;
+  const off=libres().filter(r=>r.f>=g.a&&r.f<=g.b);
+  txPopup(txSpan(g.a,g.b),txLine('Ingresos',txCash(g.u,'USD')+' · '+txCash(g.m,'MXN'))+
+   g.r.map(r=>txBtn('edit|'+esc(encodeURIComponent(r.uid))+'|'+r.f,esc(nice(r.f))+' · '+esc(amt(r.monto,r.pesos))+' · '+(r.pagado?'Entregado':'Por entregar'))).join('')+
+   off.map(r=>txLine(nice(r.f),esc(LIBRE[r.libre]))).join('')+(!g.r.length&&!off.length?'Sin reportes':'')+txBtn('historial','Ver historial'));return
+ }
+ if(k.startsWith('edit|')){const [,encoded,f]=k.split('|'),uid=decodeURIComponent(encoded);$('txDialog').close();if(drivers[uid]?.days?.[f])openEdit({uid,f})}
+}
+$('vOwner').addEventListener('click',e=>{const b=e.target.closest('button[data-tx]');if(b)txHandle(b.dataset.tx)});
+$('vOwner').addEventListener('touchstart',e=>{txStart=e.target.closest('.txBars')?e.touches[0]:null},{passive:true});
+$('vOwner').addEventListener('touchend',e=>{
+ if(!txStart)return;const t=e.changedTouches[0],dx=t.clientX-txStart.clientX,dy=t.clientY-txStart.clientY;txStart=null;
+ if(Math.abs(dx)>52&&Math.abs(dx)>Math.abs(dy)*1.5)txHandle('period'+((txPeriod+(dx<0?1:3))%4));
+},{passive:true});
 }
 </script>
 <script>
