@@ -3,7 +3,7 @@
 // este archivo entrega esas mismas funciones usando Firebase.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInAnonymously, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc as fdoc, collection as fcol, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot as fsnap } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { runTransaction, getFirestore, doc as fdoc, collection as fcol, getDoc, setDoc, updateDoc, deleteDoc, addDoc, onSnapshot as fsnap } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { firebaseConfig, OWNER_UID } from './config.js';
 
 const $ = id => document.getElementById(id);
@@ -52,7 +52,23 @@ function colRef(path) {
     onSnapshot: (next, err) => fsnap(r, q => next(wrapQuery(q)), e => err && err(mapErr(e)))
   };
 }
-const db = Object.freeze({ doc: docRef, collection: colRef });
+// La entrega solo se confirma si cada registro sigue igual que al revisarlo.
+function stable(value) {
+  return JSON.stringify(value, (_, v) => v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
+}
+async function confirmDelivery(items) {
+  if (!items.length) throw new Error('Entrega vacía');
+  const refs = items.map(item => fdoc(fs, item.path));
+  return runTransaction(fs, async tx => {
+    const snapshots = await Promise.all(refs.map(ref => tx.get(ref)));
+    if (snapshots.some((s, i) => !s.exists() || stable(s.data()) !== stable(items[i].before))) {
+      throw Object.assign(new Error('Registro actualizado'), {code: 'changed'});
+    }
+    items.forEach((item, i) => tx.update(refs[i], item.patch));
+  });
+}
+const db = Object.freeze({ doc: docRef, collection: colRef, confirmDelivery });
 
 function makeUser(role, uid) {
   const myId = role === 'marco' ? 'marco' : uid;

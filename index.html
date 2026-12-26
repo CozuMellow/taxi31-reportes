@@ -781,7 +781,7 @@ async function sendDriver(e) {
     const cambio = prev && !isOwnerView && (libreOf(prev) || (+prev.monto || 0) !== monto || (+prev.pesos || 0) !== pesos || (+prev.gasolina || 0) !== gasolina || String(prev.comentario || '') !== comentario || !!prev.turno !== turno || !!prev.semilibre !== semilibre || nuevas.length)
       ? {en: now, antes: {turno: !!prev.turno, semilibre: !!prev.semilibre, libre: libreOf(prev) || null, monto: +prev.monto || 0, pesos: +prev.pesos || 0, gasolina: +prev.gasolina || 0, comentario: String(prev.comentario || '')}, despues: {turno, semilibre, monto, pesos, gasolina, comentario}, fotos: nuevas.length, pagado: !!prev.pagado} : null;
     const cambios = cambio ? prevCambios.concat(cambio).slice(-10) : prevCambios, revisado = cambio ? false : (prev?.revisado ?? true);
-    await db.doc('reportes/' + uid + '/dias/' + fecha).set({turno, semilibre, cambios, revisado, fotos, gasFoto, monto, pesos, gasolina, sinGas, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (prev && !libreOf(prev) && prev.comentario === comentario ? !!prev.leido : false), pagado: !!prev?.pagado, pagadoEl: prev?.pagadoEl || null, metodo: prev?.metodo || null});
+    await db.doc('reportes/' + uid + '/dias/' + fecha).set({turno, semilibre, cambios, revisado, fotos, gasFoto, monto, pesos, gasolina, sinGas, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: isOwnerView ? true : (prev && !libreOf(prev) && prev.comentario === comentario ? !!prev.leido : false), pagado: !!prev?.pagado, pagadoEl: prev?.pagadoEl || null, metodo: prev?.metodo || null, detalle: prev?.pagado ? (prev.detalle ?? null) : null});
     await db.doc('reportes/' + uid).set({ultimo: fecha, actualizado: now});
     lastFilled = '';
     pendFotos = []; renderPend(); pendGas = null;
@@ -1297,7 +1297,7 @@ function setupOwnerPay() {
     const fb = e.target.closest('[data-foto]'); if (fb) { const img = fb.querySelector('img'); if (img.src) { $('fotoBig').src = img.src; $('ovFoto').classList.remove('hide'); $('fotoClose').focus(); } return; }
     const ok = e.target.closest('[data-avok]'), no = e.target.closest('[data-avdesc]');
     if (ok) { const [uid, id] = ok.dataset.avok.split('|'); const a = drivers[uid]?.avisos?.[id]; if (!a) return;
-      openPaid(); avisoRef = {uid, id}; $('pDrv').value = uid; $('pMet').value = a.metodo === 'Depósito' ? 'Depósito' : 'Transferencia'; if (validDate(a.fecha)) $('pDate').value = a.fecha; sumPaid();
+      openPaid(); avisoRef = {uid, id}; $('pDrv').disabled = true; $('pDrv').value = uid; $('pMet').value = a.metodo === 'Depósito' ? 'Depósito' : 'Transferencia'; if (validDate(a.fecha)) $('pDate').value = a.fecha; sumPaid();
       if (!pendOf(uid).length) { $('pOk').disabled = false; $('pSum').innerHTML = '<p class="note">No hay días pendientes; solo se confirmará el aviso.</p>'; } }
     if (no) { const [uid, id] = no.dataset.avdesc.split('|'); no.disabled = true; try { await db.doc('reportes/' + uid + '/avisos/' + id).update({estado: 'descartado'}); } catch { no.disabled = false; } }
   };
@@ -1305,7 +1305,12 @@ function setupOwnerPay() {
 }
 let avisoRef = null;
 const pendOf = uid => Object.entries(drivers[uid]?.days || {}).filter(([, r]) => !r.pagado && !libreOf(r)).sort((a, b) => a[0].localeCompare(b[0]));
+let deliveryReview = '', savingDelivery = false;
+function deliveryState(uid) {
+  return JSON.stringify([uid, pendOf(uid), cuotasPend(uid), avisoRef && drivers[uid]?.avisos?.[avisoRef.id], TC]);
+}
 function openPaid() {
+  avisoRef = null; $('pDrv').disabled = false;
   const ids = Object.keys(drivers);
   $('pDrv').innerHTML = ids.map(id => `<option value="${esc(id)}">${esc(nm(id))}</option>`).join('');
   $('pDrv').value = sel !== 'all' && ids.includes(sel) ? sel : (ids.find(id => id !== me && pendOf(id).length) || ids.find(id => pendOf(id).length) || ids[0] || '');
@@ -1314,6 +1319,7 @@ function openPaid() {
   sumPaid(); $('ovPay').classList.remove('hide');
 }
 function sumPaid() {
+  deliveryReview = deliveryState($('pDrv').value);
   const p = pendOf($('pDrv').value), tot = p.reduce((s, [, r]) => s + (+r.monto || 0), 0), totP = p.reduce((s, [, r]) => s + (+r.pesos || 0), 0), cu = cuotasPend($('pDrv').value), cuo = sumC(cu);
   $('pSum').innerHTML = p.length ? `<div class="kpi"><span class="l">Se marcarán como entregados</span><b>${esc(amt(tot, totP - cuo))}</b><span class="s">${p.length} ${p.length === 1 ? 'día' : 'días'}: del ${esc(nice(p[0][0]))} al ${esc(nice(p[p.length - 1][0]))}${cuo ? ' · reportes ' + esc(amt(tot, totP)) + ' menos ' + cu.length + (cu.length === 1 ? ' cuota' : ' cuotas') + ' del sindicato (−' + esc(money(cuo)) + ' MXN)' : ''}</span></div>` : '<p class="note">No hay reportes pendientes de entregar.</p>';
   $('pOk').disabled = !p.length;
@@ -1321,13 +1327,13 @@ function sumPaid() {
 }
 // Pago combinado: efectivo (USD y MXN) + transferencia o depósito (solo MXN).
 // Los dólares que no se dieron en efectivo se pasan a pesos con el tipo de cambio.
-let otManual = false;
+let otManual = false, mixedDifference = 0;
 function diaUI() { for (const b of $('pDia').querySelectorAll('[data-d]')) b.setAttribute('aria-pressed', String($('pDate').value === addDays(today(), +b.dataset.d))); }
 function mixPaid(e) {
   const met = $('pMet').value, mix = met.startsWith('Efectivo + ');
   for (const b of $('pMetB').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', String(met.split(' + ').includes(b.dataset.m)));
   $('pMix').classList.toggle('hide', !mix);
-  if (!mix) return null;
+  mixedDifference = 0; if (!mix) return null;
   const otro = met.slice(11), uid = $('pDrv').value, p = pendOf(uid);
   const u = p.reduce((s, [, r]) => s + (+r.monto || 0), 0), mx = p.reduce((s, [, r]) => s + (+r.pesos || 0), 0) - sumC(cuotasPend(uid));
   $('pOtL').textContent = 'Por ' + otro.toLowerCase() + ' (solo pesos)';
@@ -1336,21 +1342,48 @@ function mixPaid(e) {
   const eu = num('pEfU'), ep = num('pEfP'), faltaU = Math.max(0, u - eu);
   if (!otManual) $('pOtP').value = r2(Math.max(0, mx - ep) + faltaU * TC);
   const op = num('pOtP'), dif = r2(eu * TC + ep + op - (u * TC + mx));
+  mixedDifference = dif;
   $('pMixTxt').innerHTML = (faltaU ? `Los ${esc(money(faltaU))} USD que no fueron en efectivo se cuentan a ${esc(money(TC))} MXN por dólar. ` : '') +
-    `Total recibido: <strong>${esc(amt(eu, ep + op))}</strong>` + (Math.abs(dif) >= 1 ? ` · <span class="warn" style="display:inline">${dif < 0 ? 'faltan' : 'sobran'} ${esc(money(Math.abs(dif)))} MXN</span>` : ' · <span style="color:var(--grn)">completo ✓</span>');
+    `Total recibido: <strong>${esc(amt(eu, ep + op))}</strong>` + (dif !== 0 ? ` · <span class="warn" style="display:inline">${dif < 0 ? 'faltan' : 'sobran'} ${Math.abs(dif).toFixed(2)} MXN</span>` : ' · <span style="color:var(--grn)">completo ✓</span>');
   return {efectivo: {usd: eu, mxn: ep}, otro: {metodo: otro, usd: 0, mxn: op}, tc: TC};
 }
 async function savePaid(e) {
   e.preventDefault();
-  const uid = $('pDrv').value, p = pendOf(uid), f = $('pDate').value, metodo = $('pMet').value, detalle = mixPaid();
-  if (!validDate(f)) { $('pMsg').textContent = 'Elige una fecha válida.'; return; }
-  $('pOk').disabled = true;
-  try { for (const [d] of p) await db.doc('reportes/' + uid + '/dias/' + d).update({pagado: true, pagadoEl: f, metodo, detalle: detalle || null});
-    for (const c of cuotasPend(uid)) await db.doc('reportes/' + uid + '/cuotas/' + c.id).update({descontada: true, descontadaEl: f});
-    if (avisoRef) { await db.doc('reportes/' + avisoRef.uid + '/avisos/' + avisoRef.id).update({estado: 'confirmado', confirmado: new Date().toISOString()}); avisoRef = null; }
-    $('ovPay').classList.add('hide'); }
-  catch { $('pMsg').textContent = 'No se pudieron marcar todos. Intenta otra vez.'; }
-  $('pOk').disabled = false;
+  if (savingDelivery) return;
+  const uid = $('pDrv').value, p = pendOf(uid), f = $('pDate').value, metodo = $('pMet').value;
+  const msg = $('pMsg'), notice = avisoRef && drivers[uid]?.avisos?.[avisoRef.id];
+  if (!validDate(f) || f > today()) { msg.textContent = 'Elige una fecha válida hasta hoy.'; return; }
+  if ((!p.length && !notice) || (avisoRef && (avisoRef.uid !== uid || !notice || notice.estado)) ||
+      deliveryReview !== deliveryState(uid)) {
+    msg.textContent = 'Cambiaron los pendientes. Cierra y vuelve a revisar la entrega.'; return;
+  }
+  const detalle = mixPaid();
+  if (detalle && (mixedDifference !== 0 || ['pEfU','pEfP','pOtP'].some(id => {
+    const input = $(id); return input.validity.badInput || Number(input.value) < 0;
+  }))) {
+    msg.textContent = 'Revisa los importes. El total debe coincidir para liquidar la entrega.'; return;
+  }
+  const items = [], root = 'reportes/' + uid + '/';
+  for (const [day, before] of p) items.push({path: root + 'dias/' + day, before,
+    patch: {pagado: true, pagadoEl: f, metodo, detalle}});
+  if (p.length) for (const c of cuotasPend(uid)) items.push({path: root + 'cuotas/' + c.id,
+    before: drivers[uid].cuotas[c.id], patch: {descontada: true, descontadaEl: f}});
+  if (notice) items.push({path: root + 'avisos/' + avisoRef.id, before: notice,
+    patch: {estado: 'confirmado', confirmado: new Date().toISOString()}});
+  savingDelivery = true;
+  const controls = [...$('fPay').elements].filter(el => !el.disabled);
+  controls.forEach(el => el.disabled = true);
+  msg.textContent = 'Confirmando entrega…';
+  try {
+    await db.confirmDelivery(items);
+    avisoRef = null; msg.textContent = ''; $('ovPay').classList.add('hide');
+  } catch (err) {
+    msg.textContent = err.code === 'changed' ? 'Los registros cambiaron. Cierra y revisa la entrega.'
+      : 'No se pudo confirmar la entrega. Verifica tu conexión y revisa los pendientes antes de reintentar.';
+  } finally {
+    savingDelivery = false;
+    controls.forEach(el => el.disabled = false);
+  }
 }
 
 /* ---------- egresos y ganancia ---------- */
@@ -1795,7 +1828,7 @@ async function saveEdit(e) {
       await quitarViejo(); closeEdit(); return;
     }
     const pagado = $('ePaid').checked;
-    await db.doc('reportes/' + uid + '/dias/' + f).set({turno: $('eTur').value === 'turno', semilibre: $('eTur').value === 'semi', cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], gasFoto: !libreOf(prev) && typeof prev?.gasFoto === 'string' ? prev.gasFoto : null, sinGas: gasolina > 0 ? false : $('eNoGas').checked, monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null});
+    await db.doc('reportes/' + uid + '/dias/' + f).set({turno: $('eTur').value === 'turno', semilibre: $('eTur').value === 'semi', cambios: Array.isArray(prev?.cambios) ? prev.cambios : [], revisado: true, fotos: Array.isArray(prev?.fotos) ? prev.fotos : [], gasFoto: !libreOf(prev) && typeof prev?.gasFoto === 'string' ? prev.gasFoto : null, sinGas: gasolina > 0 ? false : $('eNoGas').checked, monto, pesos, gasolina, tc: pesos ? (prev?.pesos === pesos && +prev?.tc >= 1 ? +prev.tc : TC) : null, comentario, fecha: f, creado: prev?.creado || now, editado: prev ? now : null, por: me, leido: true, pagado, pagadoEl: pagado ? (prev?.pagadoEl || today()) : null, metodo: pagado ? (prev?.metodo || 'Efectivo') : null, detalle: pagado && prev?.pagado ? (prev.detalle ?? null) : null});
     if (!drivers[uid]) await db.doc('reportes/' + uid).set({ultimo: f, actualizado: now});
     await quitarViejo(); closeEdit();
   } catch { $('eMsg').textContent = 'No se pudo guardar. Intenta otra vez.'; }
@@ -1825,6 +1858,6 @@ if ('serviceWorker' in navigator) addEventListener('load', () => navigator.servi
   document.getElementById('instalarX').onclick = () => { box.classList.add('hide'); try { localStorage.setItem('taxi31_noinst', Date.now()); } catch {} };
   addEventListener('appinstalled', () => box.classList.add('hide')); })();
 </script>
-<script type="module" src="app-firebase.js?v=7194f565"></script>
+<script type="module" src="app-firebase.js?v=entregas-1"></script>
 </body>
 </html>
